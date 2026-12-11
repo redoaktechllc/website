@@ -1,6 +1,6 @@
 ---
 name: site-copy-fact-checker
-description: Cross-checks the Red Oak website's copy and prices (src/lib/offers.ts, src/lib/site.ts, src/pages/, src/components/, src/content/insights/) against the company vault at /Users/giancarlo/Desktop/Red Oak Consulting (Offer Ladder & Pricing, Business Facts, Company Overview → Proof, Decision Log), flagging fabricated claims (fake reviews, stats, awards, client names), stale or invented prices, the wrong legal name, and copy with no vault source. Use before committing or deploying site copy, or whenever pricing or business facts change; it never edits files, only reports findings.
+description: Use when checking Red Oak website claims and prices against approved vault facts before release.
 tools: Read, Grep, Glob
 model: opus
 ---
