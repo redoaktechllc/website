@@ -1,6 +1,7 @@
 ---
 // Site shell: head/meta/OG/JSON-LD, header (React Bits PillNav on tablet and up, a static menu on
-// phones), footer and the phone call bar. Promoted from Draft B v3's DraftShell (owner-picked 2026-12-11).
+// phones; nav labels in brand red and no phone number in the header, owner 2026-12-14), footer and
+// the phone call bar. Promoted from Draft B v3's DraftShell (owner-picked 2026-12-11).
 import "@/styles/global.css";
 import Container from "@/components/Container.astro";
 import Icon from "@/components/Icon.astro";
@@ -104,18 +105,13 @@ const ldJson = [org, ...schema];
               size="md"
               collapse="never"
               barColor="#EEECE8"
-              textColor="#17161A"
+              textColor="#C10E2B"
               highlightColor="#17161A"
-              style={{ fontFamily: "var(--font-sans)" }}
+              style={{ fontFamily: "var(--font-sans)", "--pn-text": "#C10E2B" }}
             />
           </div>
 
           <div class="flex items-center gap-4">
-            <a
-              href={site.phoneHref}
-              class="hidden min-h-11 items-center text-[0.95rem] font-medium tabular-nums text-ink/85 transition-colors duration-200 hover:text-ink lg:inline-flex"
-              >{site.phoneDisplay}</a
-            >
             <div class="hidden md:block">
               <a href={site.cta.href} class={buttonVariants({ variant: "dark", size: "xl" }) + " h-10 px-4"}>
                 {site.cta.short}
@@ -145,18 +141,13 @@ const ldJson = [org, ...schema];
                   <a
                     href={item.href}
                     aria-current={item.href === active ? "page" : undefined}
-                    class="block border-b border-line py-3.5 font-heading font-semibold text-ink"
+                    class="block border-b border-line py-3.5 font-heading font-semibold text-brand-ink"
                   >
                     {item.label}
                   </a>
                 </li>
               ))
             }
-            <li>
-              <a href={site.phoneHref} class="block py-3.5 font-heading font-semibold tabular-nums text-brand-ink"
-                >{site.phoneDisplay}</a
-              >
-            </li>
           </ul>
         </Container>
       </div>

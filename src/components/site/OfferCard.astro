@@ -13,8 +13,12 @@ interface Props {
   lift?: boolean;
   /** Where the button goes, when not the offer page (e.g. a waitlist before the page exists). */
   href?: string;
+  /** One line under the price that says what the money buys (home pricing). */
+  value?: string;
+  /** A short reassurance under the button (refund, cancel). */
+  assurance?: string;
 }
-const { offer: o, featured = false, badge = "Start here", lift = false, href } = Astro.props;
+const { offer: o, featured = false, badge = "Start here", lift = false, href, value, assurance } = Astro.props;
 const isDark = featured;
 ---
 
@@ -38,6 +42,18 @@ const isDark = featured;
 
   <div class="mt-[21px] lg:mt-[34px]">
     <Price offer={o} tone={isDark ? "dark" : "light"} />
+    {
+      value && (
+        <p
+          class:list={[
+            "mt-[13px] border-l-2 pl-[13px] text-sm leading-[1.5] text-pretty",
+            isDark ? "border-brand-300 text-white/85" : "border-brand text-ink",
+          ]}
+        >
+          {value}
+        </p>
+      )
+    }
   </div>
 
   <ul class:list={["mt-[21px] border-t lg:mt-[34px]", isDark ? "border-line-dark" : "border-line"]}>
@@ -60,5 +76,6 @@ const isDark = featured;
 
   <div class="mt-auto pt-[21px] lg:pt-[34px]">
     <a href={href ?? o.href} class={(isDark ? cta : outline) + " w-full"}>{o.action}</a>
+    {assurance && <p class:list={["mt-[8px] text-center text-xs", isDark ? "text-white/65" : "text-ink-70"]}>{assurance}</p>}
   </div>
 </li>

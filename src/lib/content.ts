@@ -141,37 +141,96 @@ export const copy = {
 // (context, limits, format), not client work or results.
 export type PartKind = PlaybookExample["parts"][number]["kind"];
 
-export interface CoachExample {
-  id: string;
-  label: string;
+export interface CoachPrompt {
   /** What most people type first. */
   vague: string;
   /** The same ask, rebuilt part by part. */
   parts: { kind: PartKind; text: string }[];
 }
 
+export interface CoachExample {
+  id: string;
+  label: string;
+  /** Three prompts per tab; the hero card rotates through them every 15 seconds. */
+  prompts: CoachPrompt[];
+}
+
 export const coach: CoachExample[] = [
   {
     id: "work",
     label: "At work",
-    vague: "Write a reply to this angry customer.",
-    parts: [
-      { kind: "Context", text: "I manage a small dental office. A patient is upset about a missed-appointment fee. " },
-      { kind: "Limits", text: "Stay kind but keep the fee, under 120 words, no legal language. " },
-      { kind: "Format", text: "Give me two versions: one email and one text message." },
+    prompts: [
+      {
+        vague: "Write a reply to this angry customer.",
+        parts: [
+          { kind: "Context", text: "I manage a small dental office. A patient is upset about a missed-appointment fee. " },
+          { kind: "Limits", text: "Stay kind but keep the fee, under 120 words, no legal language. " },
+          { kind: "Format", text: "Give me two versions: one email and one text message." },
+        ],
+      },
+      {
+        vague: "Summarize this meeting.",
+        parts: [
+          { kind: "Context", text: "These are my notes from a 45-minute project meeting with a client and two designers. " },
+          { kind: "Limits", text: "Keep only decisions, deadlines and who owns what. Skip the small talk. " },
+          { kind: "Format", text: "Give me a bulleted recap I can paste into an email to the team." },
+        ],
+      },
+      {
+        vague: "Fix my resume.",
+        parts: [
+          { kind: "Context", text: "I've managed a retail store for six years and I'm applying for an operations coordinator job. " },
+          { kind: "Limits", text: "Use only what's true in my resume below, one page, plain language. " },
+          { kind: "Format", text: "Rewrite my top five bullet points and explain each change in one line." },
+        ],
+      },
     ],
   },
   {
     id: "home",
     label: "At home",
-    vague: "Plan dinner for Saturday.",
-    parts: playbook[0].parts,
+    prompts: [
+      { vague: "Plan dinner for Saturday.", parts: playbook[0].parts },
+      {
+        vague: "Plan our trip.",
+        parts: [
+          { kind: "Context", text: "My partner and I have four days in Chicago in May. We love food and walking. " },
+          { kind: "Limits", text: "Keep it under $1,200 not counting flights, and nothing before 9 a.m. " },
+          { kind: "Format", text: "Lay it out day by day, with a morning, afternoon and evening plan." },
+        ],
+      },
+      {
+        vague: "Explain this letter.",
+        parts: [
+          { kind: "Context", text: "My health insurance sent me a letter about a denied claim and I don't understand it. " },
+          { kind: "Limits", text: "Plain English, no jargon, and tell me if there's a deadline. " },
+          { kind: "Format", text: "Give me a three-sentence summary, then a checklist of what to do next." },
+        ],
+      },
+    ],
   },
   {
     id: "idea",
     label: "Your idea",
-    vague: "Make me a website.",
-    parts: playbook[2].parts,
+    prompts: [
+      { vague: "Make me a website.", parts: playbook[2].parts },
+      {
+        vague: "Give me a business idea.",
+        parts: [
+          { kind: "Context", text: "I bake on weekends and friends keep asking to buy my sourdough. " },
+          { kind: "Limits", text: "I have about $500 and 10 hours a week, and I'm keeping my day job. " },
+          { kind: "Format", text: "List three ways to start selling, with first steps and costs for each." },
+        ],
+      },
+      {
+        vague: "Write a kids' book.",
+        parts: [
+          { kind: "Context", text: "I want to write a short picture book for my niece about a shy turtle. " },
+          { kind: "Limits", text: "About 300 words, for ages 3 to 5, with simple rhymes. " },
+          { kind: "Format", text: "Split it into 12 pages, with one line of picture notes per page." },
+        ],
+      },
+    ],
   },
 ];
 
@@ -195,9 +254,9 @@ export const homeC = {
   },
   more: {
     heading: "Also from Red Oak",
-    business: { label: "AI for your business", text: "Audits, setups and team training.", href: "/ai/business" },
-    build: { label: "Red Oak Build", text: "Websites, apps and custom AI tools, built for you.", href: "/build" },
-    labs: { label: "Red Oak Labs", text: "Our own products, like Explore Vieques.", href: "/labs" },
+    business: { division: "Red Oak AI", label: "AI for your business", text: "Audits, setups and team training.", href: "/ai/business" },
+    build: { division: "Red Oak Build", label: "Done for you", text: "Websites, apps and custom AI tools, built for you.", href: "/build" },
+    labs: { division: "Red Oak Labs", label: "Our own products", text: "Apps we build and run ourselves, like Explore Vieques.", href: "/labs" },
   },
   final: {
     heading: "Twenty minutes. Bring one thing you want AI to do.",
@@ -223,3 +282,24 @@ export const homeFaq = [
   { q: "Can I stop weekly coaching?", a: "Anytime. You keep your sessions and access until the end of the month you paid for. There are no refunds for part of a month." },
   { q: "Do you work with businesses?", a: "Yes, on a separate track: audits, setups and team training. See AI for your business." },
 ];
+
+// Home pricing cards: one value line under each price and one reassurance line above the button
+// (owner asked for "more value on the pricing cards", 2026-12-14). TODO(copy): placeholder words.
+// Every number is worked out from offers.ts and every promise is a rule in Offer Ladder & Pricing.md;
+// nothing here is a new discount.
+const cohortOffer = offer("cohort");
+const perSession = weekly.full! / 4;
+export const pricingValue: Record<string, { value: string; assurance?: string }> = {
+  "coaching-session": {
+    value: "Try one-on-one coaching on one real task, with no plan to sign up for.",
+    assurance: "Full refund if you cancel before the session.",
+  },
+  "weekly-coaching": {
+    value: `Works out to ${usd(perSession)} a session, ${usd(session.full! - perSession)} less than booking them one at a time, with the lessons and your playbook included.`,
+    assurance: "Cancel anytime. No contract.",
+  },
+  cohort: {
+    value: `Six hours of live coaching over four weeks, under ${usd(Math.ceil(cohortOffer.full! / 4))} a week.`,
+    assurance: "Full refund if the group doesn't fill.",
+  },
+};

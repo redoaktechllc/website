@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { CoachExample, PartKind } from "@/lib/content"
+import type { CoachExample, CoachPrompt, PartKind } from "@/lib/content"
 
 // Hero card for the consumer homepage draft (owner pick 2026-12-14: "prompt gets better").
 // Same card as PlaybookDemo, one new idea: it types what most people type, strikes it, then
@@ -10,6 +10,10 @@ import type { CoachExample, PartKind } from "@/lib/content"
 // Accessibility: the full before/after text is always in the DOM for screen readers and no-JS;
 // the animated layer is aria-hidden. Reduced motion shows the finished state at once. The final
 // height is reserved up front, so nothing below the card moves while it types.
+//
+// Rotation (owner, 2026-12-14): each tab holds three prompts and the card moves to the next one
+// every 15 seconds. It pauses while the pointer or keyboard focus is on the card, the dots let a
+// visitor pick one, and with reduced motion it never rotates on its own (WCAG 2.2.2).
 
 interface Props {
   examples: CoachExample[]
@@ -19,6 +23,7 @@ interface Props {
 const CPS = 70 // characters per second, same as PlaybookDemo
 const PAUSE_AFTER_VAGUE = 650
 const PAUSE_BETWEEN_PARTS = 320
+const ROTATE_MS = 15_000
 
 const mark: Record<PartKind, string> = {
   Context: "decoration-ink/25",
@@ -33,7 +38,7 @@ const dash: Record<PartKind, string> = {
 
 type Stage = { vague: number; struck: boolean; after: number }
 
-function useSequence(example: CoachExample, run: boolean): Stage {
+function useSequence(example: CoachPrompt, key: string, run: boolean): Stage {
   const afterLen = example.parts.reduce((n, p) => n + p.text.length, 0)
   const done: Stage = { vague: example.vague.length, struck: true, after: afterLen }
   const [stage, setStage] = useState<Stage>(done)
@@ -93,13 +98,26 @@ function useSequence(example: CoachExample, run: boolean): Stage {
       window.clearTimeout(timer.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [example.id, run])
+  }, [key, run])
 
   return stage
 }
 
-function Coached({ example, run, legend }: { example: CoachExample; run: boolean; legend: Record<PartKind, string> }) {
-  const { vague, struck, after } = useSequence(example, run)
+function Coached({
+  example,
+  id,
+  run,
+  legend,
+  reserve,
+}: {
+  example: CoachPrompt
+  id: string
+  run: boolean
+  legend: Record<PartKind, string>
+  /** Every prompt in this tab, laid out invisibly so the card is as tall as the longest one. */
+  reserve: CoachPrompt[]
+}) {
+  const { vague, struck, after } = useSequence(example, id, run)
   const afterFull = example.parts.map((p) => p.text).join("")
   const typingVague = vague < example.vague.length
   const typingAfter = struck && after < afterFull.length
@@ -122,7 +140,11 @@ function Coached({ example, run, legend }: { example: CoachExample; run: boolean
       <div aria-hidden="true">
         <p className="text-xs font-medium text-ink-70">What most people type</p>
         <div className="mt-[8px] grid rounded-lg bg-paper px-[13px] py-[8px] lg:px-[21px] lg:py-[13px]">
-          <p className="invisible col-start-1 row-start-1 text-[1.0625rem] leading-[1.618]">{example.vague}</p>
+          {reserve.map((r, i) => (
+            <p key={i} className="invisible col-start-1 row-start-1 text-[1.0625rem] leading-[1.618]">
+              {r.vague}
+            </p>
+          ))}
           <p
             className={`col-start-1 row-start-1 text-[1.0625rem] leading-[1.618] transition-colors duration-300 ${
               struck ? "text-ink-70 line-through decoration-brand decoration-2" : "text-ink"
@@ -135,7 +157,11 @@ function Coached({ example, run, legend }: { example: CoachExample; run: boolean
 
         <p className="mt-[21px] text-xs font-medium text-ink-70">After we work on it together</p>
         <div className="mt-[8px] grid rounded-lg bg-paper p-[13px] lg:p-[21px]">
-          <p className="invisible col-start-1 row-start-1 text-[1.0625rem] leading-[1.618]">{afterFull}</p>
+          {reserve.map((r, i) => (
+            <p key={i} className="invisible col-start-1 row-start-1 text-[1.0625rem] leading-[1.618]">
+              {r.parts.map((p) => p.text).join("")}
+            </p>
+          ))}
           <p className="col-start-1 row-start-1 text-[1.0625rem] leading-[1.618] text-ink">
             {example.parts.map((p, i) => {
               const visible = p.text.slice(0, Math.max(0, left))
@@ -172,25 +198,65 @@ function Caret() {
 
 export default function PromptCoach({ examples, legend }: Props) {
   const [value, setValue] = useState(examples[0].id)
-  const [interacted, setInteracted] = useState(false)
   const [mounted, setMounted] = useState(false)
+  // Which of the three prompts each tab is showing.
+  const [shown, setShown] = useState<Record<string, number>>({})
+  const [paused, setPaused] = useState(false)
+  // Bumped when a visitor picks a prompt, so the 15-second clock starts over.
+  const [clock, setClock] = useState(0)
   useEffect(() => setMounted(true), [])
 
+  const active = examples.find((e) => e.id === value) ?? examples[0]
+  const index = shown[value] ?? 0
+
+  useEffect(() => {
+    if (!mounted || paused || active.prompts.length < 2) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const t = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return
+      setShown((s) => ({ ...s, [value]: ((s[value] ?? 0) + 1) % active.prompts.length }))
+    }, ROTATE_MS)
+    return () => window.clearInterval(t)
+  }, [mounted, paused, value, active.prompts.length, clock])
+
   return (
-    <div className="relative rounded-[13px] border border-line bg-white p-[21px] shadow-soft lg:p-[34px]">
-      <div className="flex items-baseline justify-between gap-[13px]">
+    <div
+      className="relative rounded-[13px] border border-line bg-white p-[21px] shadow-soft lg:p-[34px]"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
+      }}
+    >
+      <div className="flex items-center justify-between gap-[13px]">
         <p className="font-heading text-[1.0625rem] font-bold">Watch a prompt get better</p>
-        <p className="text-xs text-ink-70">Example</p>
+        <div className="flex items-center" role="group" aria-label="Example prompts in this tab">
+          <span className="mr-[5px] text-xs text-ink-70">Example</span>
+          {active.prompts.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`Example ${i + 1} of ${active.prompts.length}`}
+              aria-pressed={i === index}
+              onClick={() => {
+                setShown((s) => ({ ...s, [value]: i }))
+                setClock((c) => c + 1)
+              }}
+              className="group inline-flex size-6 items-center justify-center rounded-full"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-[6px] rounded-full transition-all duration-300 ${
+                  i === index ? "w-[16px] bg-ink" : "w-[6px] bg-ink/25 group-hover:bg-ink/50"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
       </div>
 
-      <Tabs
-        value={value}
-        onValueChange={(v) => {
-          setValue(v as string)
-          setInteracted(true)
-        }}
-        className="mt-[21px] gap-[21px]"
-      >
+      <Tabs value={value} onValueChange={(v) => setValue(v as string)} className="mt-[21px] gap-[21px]">
         <TabsList aria-label="Example prompts">
           {examples.map((e) => (
             <TabsTrigger key={e.id} value={e.id}>
@@ -199,12 +265,21 @@ export default function PromptCoach({ examples, legend }: Props) {
           ))}
         </TabsList>
 
-        {examples.map((e) => (
-          <TabsContent key={e.id} value={e.id}>
-            {/* Play the first tab once on load, then every tab the visitor picks. */}
-            <Coached example={e} legend={legend} run={mounted && (interacted || e.id === examples[0].id)} />
-          </TabsContent>
-        ))}
+        {examples.map((e) => {
+          const i = shown[e.id] ?? 0
+          return (
+            <TabsContent key={e.id} value={e.id}>
+              {/* Plays in the open tab: on load, on a tab change and on every rotation. */}
+              <Coached
+                example={e.prompts[i]}
+                id={`${e.id}-${i}`}
+                reserve={e.prompts}
+                legend={legend}
+                run={mounted && e.id === value}
+              />
+            </TabsContent>
+          )
+        })}
       </Tabs>
     </div>
   )

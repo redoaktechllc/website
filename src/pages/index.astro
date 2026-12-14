@@ -17,7 +17,8 @@ import Price from "@/components/site/Price.astro";
 import Steps from "@/components/site/Steps.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
-import { copy, coach, homeC, homeFaq, homeSteps, promptParts } from "@/lib/content";
+import { copy, coach, homeC, homeFaq, homeSteps, promptParts, pricingValue } from "@/lib/content";
+import MagicBento from "@/components/islands/MagicBento.tsx";
 import { offer, usd } from "@/lib/offers";
 import { h2, h3, display, lede, section, split, cta, outline } from "@/lib/ui";
 
@@ -25,7 +26,14 @@ const session = offer("coaching-session");
 const weekly = offer("weekly-coaching");
 const cohort = offer("cohort");
 const circle = offer("circle");
-const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
+const more = [homeC.more.business, homeC.more.build, homeC.more.labs].map((m) => ({
+  label: m.division,
+  title: m.label,
+  description: m.text,
+  href: m.href,
+  // Red Oak AI is the priority division, so it gets the wide slot.
+  colSpan: m === homeC.more.business ? 2 : 1,
+}));
 ---
 
 <Base
@@ -40,7 +48,7 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
       <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center xl:grid-cols-[1fr_29rem]">
         <div>
           <p class="mb-[13px] text-sm font-semibold text-brand">{homeC.support}</p>
-          <h1 class={display + " max-w-[16ch] text-balance [word-spacing:0.06em]"}>{homeC.h1}</h1>
+          <h1 data-crosshair-target class={display + " max-w-[16ch] text-balance [word-spacing:0.06em]"}>{homeC.h1}</h1>
           <p class={lede + " mt-[21px] max-w-[34rem] text-ink-70"}>{homeC.lede}</p>
           <div class="mt-[34px] flex flex-col gap-[13px] lg:flex-row lg:items-center lg:gap-[21px]">
             <a href={copy.cta.href} data-primary-cta data-event="book_click" class={cta + " w-full lg:w-auto"}>{copy.cta.label}</a>
@@ -83,9 +91,9 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
 
       <Reveal>
       <ul class="mt-[34px] grid gap-[21px] md:mt-[55px] md:grid-cols-3 md:items-stretch md:gap-[13px] lg:gap-[21px]">
-        <OfferCard offer={session} />
-        <OfferCard offer={weekly} featured lift badge="Best value" />
-        <OfferCard offer={cohort} href={`/book?topic=${cohort.slug}`} />
+        <OfferCard offer={session} {...pricingValue[session.slug]} />
+        <OfferCard offer={weekly} featured lift badge="Best value" {...pricingValue[weekly.slug]} />
+        <OfferCard offer={cohort} href={`/book?topic=${cohort.slug}`} {...pricingValue[cohort.slug]} />
       </ul>
       </Reveal>
 
@@ -127,27 +135,26 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
     </Container>
   </section>
 
-  <!-- The rest of Red Oak: one ruled list, not the second screen any more -->
+  <!-- The rest of Red Oak: React Bits MagicBento (owner, 2026-12-14). Links only, no demo visuals. -->
   <section class="border-t border-line py-[55px] md:py-[89px]" aria-labelledby="more">
     <Container>
-      <div class={split}>
-        <h2 id="more" class={h3}>{homeC.more.heading}</h2>
-        <ul class="border-t border-line">
-          {
-            more.map((m) => (
-              <li class="border-b border-line">
-                <a href={m.href} class="group flex min-h-11 items-baseline justify-between gap-[21px] py-[13px]">
-                  <span>
-                    <span class="font-semibold text-ink">{m.label}</span>
-                    <span class="ml-[8px] text-ink-70">{m.text}</span>
-                  </span>
-                  <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <h2 id="more" class={h3}>{homeC.more.heading}</h2>
+      <MagicBento
+        client:visible
+        className="ro-bento mt-[21px] md:mt-[34px]"
+        items={more}
+        columns={4}
+        rowHeight={160}
+        gap={13}
+        radius={13}
+        theme="light"
+        glowColor="#D81E2C"
+        textAutoHide={false}
+        enableStars={false}
+        enableTilt={false}
+        enableMagnetism={false}
+        spotlightRadius={260}
+      />
     </Container>
   </section>
 
@@ -155,3 +162,34 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
 
   <FinalCta heading={homeC.final.heading} body={homeC.final.body} />
 </Base>
+
+<style is:global>
+  /* MagicBento on our type scale: Archivo titles, Inter body, red division label. */
+  .ro-bento .magic-bento__label {
+    color: var(--color-brand-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .ro-bento .magic-bento__title {
+    font-family: var(--font-heading);
+    font-size: 1.3125rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .ro-bento .magic-bento__description {
+    margin-top: 5px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-ink-70, rgba(23, 22, 26, 0.7));
+  }
+  .ro-bento .magic-bento__title::after {
+    content: "\2192";
+    display: inline-block;
+    margin-left: 0.3em;
+    transition: transform 200ms;
+  }
+  .ro-bento .magic-bento__card:hover .magic-bento__title::after {
+    transform: translateX(3px);
+  }
+</style>
