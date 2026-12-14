@@ -1,0 +1,23 @@
+---
+// From BRAIN 02 Offers/Offer Ladder & Pricing.md → Payment rules.
+import LegalPage from "@/components/site/LegalPage.astro";
+import { site } from "@/lib/site";
+---
+
+<LegalPage title="Refunds and rescheduling" description="Refund and rescheduling policy for Red Oak programs and services." path="/legal/refunds" updated="December 14, 2026">
+  <h2>Coaching programs and sessions</h2>
+  <p>
+    This covers the AI Power Session, AI Jumpstart, AI Jumpstart Gift, Build It With AI and the AI Opportunity Audit.
+  </p>
+  <ul>
+    <li>Cancel before your first session and we refund you in full.</li>
+    <li>After your first session, payments are not refundable.</li>
+    <li>You can reschedule any session with 24 hours' notice.</li>
+  </ul>
+  <h2>Sprints, builds and retainers</h2>
+  <p>
+    Implementation Sprints and custom builds are paid 50% to start and 50% on delivery. AI Partner retainers are billed monthly in advance with a 3-month minimum. The terms for each are set in your written agreement.
+  </p>
+  <h2>How to ask</h2>
+  <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>.</p>
+</LegalPage>

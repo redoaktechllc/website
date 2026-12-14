@@ -177,3 +177,59 @@ a, button, input, textarea, select, [role="button"] { touch-action: manipulation
 
 /* Section scroll offset under the sticky header */
 section[id], [id].scroll-anchor { scroll-margin-top: 84px; }
+
+/* Card spotlight (pointer devices) and the featured-card border beam. From Draft B v3. */
+
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-out);
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgb(216 30 44 / 0.07), transparent 65%);
+  }
+  [data-spotlight="dark"]::after {
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.07), transparent 65%);
+  }
+  @media (hover: hover) {
+    [data-spotlight]:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Featured card: a short red light travelling around the border. */
+  @property --beam {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  .beam::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: conic-gradient(from var(--beam), transparent 0 78%, rgb(242 97 107 / 0.9) 88%, #d81e2c 92%, transparent 96%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .beam::before {
+      animation: beam 7s linear infinite;
+    }
+  }
+  @keyframes beam {
+    to {
+      --beam: 360deg;
+    }
+  }

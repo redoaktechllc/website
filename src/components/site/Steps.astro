@@ -1,0 +1,40 @@
+---
+// Connected stepper. Use only when the content is a real sequence.
+import { h3 } from "@/lib/ui";
+
+interface Props {
+  steps: { title: string; text: string }[];
+  class?: string;
+}
+const { steps, class: className = "" } = Astro.props;
+const cols = steps.length === 4 ? "md:grid-cols-4" : "md:grid-cols-3";
+const right = steps.length === 4 ? "md:right-[12.5%]" : "md:right-[16.66%]";
+---
+
+<ol class:list={["relative grid gap-[34px] md:gap-[21px]", cols, className]}>
+  <span
+    aria-hidden="true"
+    class:list={[
+      "absolute top-[21px] bottom-[21px] left-[20px] w-px bg-line md:top-[21px] md:bottom-auto md:left-[21px] md:h-px md:w-auto",
+      right,
+    ]}
+  ></span>
+  {
+    steps.map((s, i) => (
+      <li class="relative grid grid-cols-[42px_1fr] gap-x-[21px] md:block">
+        <span
+          class:list={[
+            "relative z-10 flex size-[42px] items-center justify-center rounded-full border font-heading text-[1.0625rem] font-extrabold tabular-nums",
+            i === 0 ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink",
+          ]}
+        >
+          {i + 1}
+        </span>
+        <div class="md:mt-[21px]">
+          <h3 class={h3}>{s.title}</h3>
+          <p class="mt-[8px] max-w-[34ch] text-pretty text-ink-70">{s.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

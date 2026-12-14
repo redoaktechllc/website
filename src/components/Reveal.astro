@@ -1,0 +1,25 @@
+---
+// The one scroll reveal for the page: React Bits AnimatedContent (gsap) with Red Oak settings.
+// Below-the-fold content only. Hydrates on load so the hidden start state is set before the
+// reader scrolls to it (client:visible would flash the content, then hide it, then animate).
+// Without JS, or with reduced motion, the content is simply there.
+import AnimatedContent from "@/components/islands/AnimatedContent.tsx";
+
+interface Props {
+  class?: string;
+  delay?: number;
+}
+const { class: className = "", delay = 0 } = Astro.props;
+---
+
+<AnimatedContent
+  client:load
+  className={className}
+  distance={21}
+  duration={0.618}
+  ease="power3.out"
+  threshold={0.13}
+  delay={delay}
+>
+  <slot />
+</AnimatedContent>

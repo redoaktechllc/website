@@ -1,31 +1,188 @@
 ---
+// Homepage: Draft B v3 "Workbench" (owner-picked 2026-12-11), promoted 2026-12-14.
+//   hero      PlaybookDemo island (shadcn Tabs on Base UI)
+//   divisions bento grid, live status on Labs
+//   pricing   tier cards with cursor spotlight; featured card has a moving border beam
+//   steps     connected stepper · FAQ: shadcn Accordion on Base UI
+//   reveal    one scroll reveal (Reveal.astro → React Bits AnimatedContent, gsap) below the fold
+// TODO(copy): all copy until the copy deck is approved (task 1.1).
 import Base from "@/layouts/Base.astro";
-import Hero from "@/components/sections/Hero.astro";
-import HowItWorks from "@/components/sections/HowItWorks.astro";
-import WhatYouGet from "@/components/sections/WhatYouGet.astro";
-import Pricing from "@/components/sections/Pricing.astro";
-import CarePlan from "@/components/sections/CarePlan.astro";
-import FoundingOffer from "@/components/sections/FoundingOffer.astro";
-import About from "@/components/sections/About.astro";
-import Insights from "@/components/sections/Insights.astro";
-import Contact from "@/components/sections/Contact.astro";
+import Container from "@/components/Container.astro";
+import PlaybookDemo from "@/components/PlaybookDemo";
+import Reveal from "@/components/Reveal.astro";
+import OfferCard from "@/components/site/OfferCard.astro";
+import Price from "@/components/site/Price.astro";
+import Steps from "@/components/site/Steps.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { copy, faq, playbook, promptParts } from "@/lib/content";
+import { offer, foundingNote, isFoundingActive, usd } from "@/lib/offers";
+import { divisions } from "@/lib/site";
+import { display, h2, h3, lede, section, split, cta, outline } from "@/lib/ui";
+
+const founding = isFoundingActive();
+const tiers = ["power-session", "jumpstart", "build-it"].map(offer);
+const homeOffers = ["jumpstart", "power-session", "build-it", "audit"].map(offer);
+const audit = offer("audit");
+const [ai, build, labs] = divisions;
 ---
 
 <Base
-  title="Red Oak — Websites for Northeast Ohio businesses"
-  description="Red Oak builds fast, modern websites for local businesses across Northeast Ohio. See a free preview of your new site before you pay — and you own it when it's done."
+  title="Red Oak | Make AI work for you"
+  description="Red Oak helps people and small businesses actually use AI. 1:1 coaching, build-it-yourself programs, business audits and custom AI tools, in plain English."
   path="/"
-  ogTitle="Red Oak — Websites for Northeast Ohio businesses"
-  ogDescription="Fast, modern websites for local businesses. See a free preview before you pay, and own your site when it's done."
-  jsonLd
 >
-  <Hero />
-  <HowItWorks />
-  <WhatYouGet />
-  <Pricing />
-  <CarePlan />
-  <FoundingOffer />
-  <About />
-  <Insights />
-  <Contact />
+  <!-- Hero: words on the long side, the playbook card on the short side, golden spiral behind it -->
+  <section class="relative overflow-hidden pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
+    <Container>
+      <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center xl:grid-cols-[1fr_29rem]">
+        <div>
+          <h1 class={display + " max-w-[11ch] text-balance [word-spacing:0.06em]"}>{copy.h1}</h1>
+          <p class={h3 + " mt-[21px]"}>{copy.support}</p>
+          <p class={lede + " mt-[13px] max-w-[34rem] text-ink-70"}>{copy.lede}</p>
+          <div class="mt-[34px] flex flex-col gap-[13px] lg:flex-row lg:items-center lg:gap-[21px]">
+            <a href={copy.cta.href} data-primary-cta data-event="book_click" class={cta + " w-full lg:w-auto"}>{copy.cta.label}</a>
+            <a
+              href={copy.secondary.href}
+              class="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors duration-200 hover:decoration-ink lg:justify-start"
+              >{copy.secondary.label}<span aria-hidden="true" class="ml-1">&rarr;</span></a
+            >
+          </div>
+        </div>
+
+        <PlaybookDemo client:load examples={playbook} legend={promptParts} />
+      </div>
+    </Container>
+  </section>
+
+  <!-- Divisions: bento on a 1.618 : 1 grid -->
+  <section class={section + " border-t border-line"} aria-labelledby="ways">
+    <Container>
+      <h2 id="ways" class={h2 + " max-w-[22ch]"}>{copy.divisions.heading}</h2>
+      <Reveal>
+      <div class="mt-[34px] grid gap-[13px] md:mt-[55px] md:grid-cols-[1.618fr_1fr] md:grid-rows-[auto_auto] lg:gap-[21px]">
+        <!-- Red Oak AI: the big tile -->
+        <a
+          href={ai.href}
+          data-spotlight="dark"
+          class="group flex flex-col gap-[34px] rounded-[13px] bg-char p-[21px] text-white on-dark md:row-span-2 lg:p-[34px]"
+        >
+          <div>
+            <p class="text-sm text-white/65">Start here</p>
+            <h3 class="mt-[8px] font-heading text-[length:clamp(1.625rem,1.2rem+1.8vw,2.625rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">
+              {ai.name}
+            </h3>
+            <p class={lede + " mt-[13px] max-w-[30rem] text-white/80"}>{ai.text}</p>
+          </div>
+          <ul class="grid gap-x-[21px] sm:grid-cols-2">
+            {
+              homeOffers.map((o) => (
+                <li class="flex items-baseline justify-between gap-[13px] border-t border-line-dark py-[13px] text-[0.9375rem]">
+                  <span class="text-white/90">{o.name}</span>
+                  <span class="tabular-nums text-white/60">from {usd(founding && o.founding ? o.founding : o.full!)}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <span class="mt-auto inline-flex items-center gap-[8px] font-semibold text-brand-300">
+            Explore {ai.name}
+            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
+          </span>
+        </a>
+
+        <!-- Red Oak Build -->
+        <a href={build.href} data-spotlight class="group flex flex-col justify-between gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
+          <div>
+            <h3 class={h3}>{build.name}</h3>
+            <p class="mt-[8px] text-pretty text-ink-70">{build.text}</p>
+          </div>
+          <p class="flex items-end justify-between gap-[13px]">
+            <span class="text-sm text-ink-70">Custom AI tools, apps and automations from <span class="font-semibold text-ink tabular-nums">{usd(5000)}</span>, quoted after a call</span>
+            <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
+          </p>
+        </a>
+
+        <!-- Red Oak Labs, with the live product as proof -->
+        <div data-spotlight class="flex flex-col justify-between gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
+          <div>
+            <div class="flex items-center justify-between gap-[13px]">
+              <h3 class={h3}><a href={labs.href} class="underline-offset-4 hover:underline">{labs.name}</a></h3>
+              <span class="inline-flex items-center gap-[8px] rounded-full border border-line px-[13px] py-[3px] text-xs font-medium">
+                <span class="relative flex size-[8px]">
+                  <span class="absolute inline-flex size-full animate-ping rounded-full bg-[#1F9D55] opacity-60 motion-reduce:animate-none"></span>
+                  <span class="relative inline-flex size-[8px] rounded-full bg-[#1F9D55]"></span>
+                </span>
+                Live
+              </span>
+            </div>
+            <p class="mt-[8px] text-pretty text-ink-70">{copy.proof.body}</p>
+          </div>
+          <a
+            href={copy.proof.link.href}
+            rel="noopener"
+            target="_blank"
+            class="inline-flex min-h-11 items-center gap-[8px] self-start font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors duration-200 hover:decoration-ink"
+            >{copy.proof.link.label}<span aria-hidden="true">&nearr;</span></a
+          >
+        </div>
+      </div>
+      </Reveal>
+    </Container>
+  </section>
+
+  <!-- Pricing: three tiers, the middle one featured -->
+  <section class={section + " bg-sand/60"} aria-labelledby="pricing">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="pricing" class={h2}>{copy.offersHeading}</h2>
+        {founding && <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{foundingNote}</p>}
+      </div>
+
+      <Reveal>
+      <ul class="mt-[34px] grid gap-[21px] md:mt-[55px] md:grid-cols-3 md:items-stretch md:gap-[13px] lg:gap-[21px]">
+        {tiers.map((o) => <OfferCard offer={o} featured={!!o.featured} lift />)}
+      </ul>
+      </Reveal>
+
+      <!-- Businesses: one wide card, same 1.618 : 1 split -->
+      <Reveal>
+      <article data-spotlight class="mt-[34px] rounded-[13px] border border-line bg-white p-[21px] md:mt-[55px] lg:p-[34px]">
+        <div class={split}>
+          <div>
+            <p class="text-sm font-medium text-ink-70">{audit.audience}</p>
+            <h3 class={h3 + " mt-[5px]"}>{audit.name}</h3>
+            <ul class="mt-[13px]">
+              {
+                audit.includes.map((item) => (
+                  <li class="flex gap-[13px] py-[5px] text-[0.9375rem] leading-[1.45] text-pretty">
+                    <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                    <span class="min-w-0 flex-1">{item}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="flex flex-col justify-between gap-[21px] md:border-l md:border-line md:pl-[34px]">
+            <Price offer={audit} />
+            <a href={audit.href} class={outline + " w-full"}>{audit.action}</a>
+          </div>
+        </div>
+      </article>
+      </Reveal>
+    </Container>
+  </section>
+
+  <!-- How it works: a connected stepper (the content is a real sequence) -->
+  <section class={section} aria-labelledby="how">
+    <Container>
+      <h2 id="how" class={h2}>{copy.how.heading}</h2>
+      <Reveal>
+      <Steps steps={copy.how.steps} class="mt-[34px] md:mt-[55px]" />
+      </Reveal>
+    </Container>
+  </section>
+
+  <Faq items={faq} />
+
+  <FinalCta heading={copy.final.heading} body={copy.final.body} />
 </Base>

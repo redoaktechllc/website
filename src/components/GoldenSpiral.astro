@@ -1,0 +1,87 @@
+---
+// Hairline Fibonacci tiling (squares 89·55·34·21·13·8·5·3) with its golden spiral.
+// Decorative: aria-hidden. Draws itself once when it scrolls into view; fully drawn without JS
+// and under reduced motion.
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+
+const squares = [
+  [0, 0, 89],
+  [89, 0, 55],
+  [110, 55, 34],
+  [89, 68, 21],
+  [89, 55, 13],
+  [102, 55, 8],
+  [105, 63, 5],
+  [102, 65, 3],
+];
+const spiral =
+  "M0,89 A89,89 0 0 1 89,0 A55,55 0 0 1 144,55 A34,34 0 0 1 110,89 A21,21 0 0 1 89,68 A13,13 0 0 1 102,55 A8,8 0 0 1 110,63 A5,5 0 0 1 105,68 A3,3 0 0 1 102,65";
+---
+
+<svg class:list={["golden", className]} viewBox="-0.5 -0.5 145 90" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">
+    {
+      squares.map(([x, y, s], i) => (
+        <rect class="tile" x={x} y={y} width={s} height={s} style={`--i:${i}`} vector-effect="non-scaling-stroke" />
+      ))
+    }
+  </g>
+  <path class="spiral" d={spiral} pathLength="1" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+</svg>
+
+<script>
+  // Arm (hide) each spiral, then play it the first time it enters the viewport.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("play");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.35 }
+    );
+    document.querySelectorAll<SVGElement>("svg.golden").forEach((svg) => {
+      svg.classList.add("armed");
+      io.observe(svg);
+    });
+  }
+</script>
+
+<style>
+  .golden .tile {
+    opacity: 0.6;
+  }
+  .golden .spiral {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .golden.armed:not(.play) .tile {
+    opacity: 0;
+  }
+  .golden.armed:not(.play) .spiral {
+    stroke-dashoffset: 1;
+  }
+  .golden.play .tile {
+    animation: tile 700ms var(--ease-out, ease-out) both;
+    animation-delay: calc(var(--i) * 110ms);
+  }
+  .golden.play .spiral {
+    animation: draw 2100ms cubic-bezier(0.45, 0, 0.2, 1) 250ms both;
+  }
+  @keyframes tile {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+</style>

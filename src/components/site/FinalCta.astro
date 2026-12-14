@@ -1,0 +1,33 @@
+---
+// Closing dark band with the golden spiral. One primary action.
+import Container from "@/components/Container.astro";
+import GoldenSpiral from "@/components/GoldenSpiral.astro";
+import { site } from "@/lib/site";
+import { h2, lede, cta as ctaClass, split } from "@/lib/ui";
+
+interface Props {
+  heading?: string;
+  body?: string;
+  cta?: { label: string; href: string };
+}
+const {
+  heading = "Not sure where to start?",
+  body = "There are no dumb questions. Book a free 20-minute call and we'll point you to the right first step.",
+  cta = { label: site.cta.label, href: site.cta.href },
+} = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-char py-[55px] text-white on-dark md:py-[144px]">
+  <GoldenSpiral
+    class="pointer-events-none absolute top-1/2 right-[-34%] h-[78%] w-auto -translate-y-1/2 text-white/15 md:right-[3%] md:h-[78%]"
+  />
+  <Container class="relative">
+    <div class={split + " md:items-center"}>
+      <div>
+        <h2 class={h2}>{heading}</h2>
+        <p class={lede + " mt-[13px] max-w-[34rem] text-white/75"}>{body}</p>
+      </div>
+      <a href={cta.href} data-event="book_click" class={ctaClass + " h-auto min-h-12 w-full py-3 text-center whitespace-normal"}>{cta.label}</a>
+    </div>
+  </Container>
+</section>

@@ -1,0 +1,112 @@
+---
+// About. Facts and proof only from BRAIN (Company Overview, Business Facts).
+// TODO(owner): founder story and photo; Will Ryan's role (Business Facts TODO), so he is not listed yet.
+// TODO(copy): not yet approved by the copy deck (task 1.1).
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { site, proof, divisions } from "@/lib/site";
+import { h2, h3, section, split, textLink } from "@/lib/ui";
+
+const principles = [
+  { title: "Plain English", text: "If we have to use a tech word, we explain it with an everyday comparison." },
+  { title: "Honest about limits", text: "We'll tell you what AI is bad at, too, and how to double-check it." },
+  { title: "Packages, not hours", text: "You know the price before we start. No surprise invoices." },
+  { title: "We build what we teach", text: "Red Oak runs on its own AI systems. That's our best demo." },
+];
+const proofItems = [
+  { label: proof.vieques.name, text: proof.vieques.text, href: proof.vieques.href },
+  { label: "AI crews", text: proof.crews },
+  { label: "This website", text: proof.site },
+  { label: "Hands-on", text: proof.hours },
+];
+---
+
+<Base
+  title="About"
+  description="Red Oak Tech LLC is a software development and AI consulting firm. We teach people to use AI, build AI systems and software, and run our own products."
+  path="/about"
+>
+  <PageHero
+    title="Most AI coaches talk. We build."
+    lede={`Red Oak is a software development and AI consulting firm. Under one name we teach people to use AI, build AI systems and software for them, and run our own products. ${site.serviceArea}`}
+    cta={{ label: site.cta.label, href: site.cta.href }}
+  />
+
+  <section class={section + " border-t border-line"} aria-labelledby="proof">
+    <Container>
+      <h2 id="proof" class={h2 + " max-w-[20ch]"}>What we've built</h2>
+      <dl class="mt-[34px] border-t border-line md:mt-[55px]">
+        {
+          proofItems.map((p) => (
+            <div class="grid gap-[5px] border-b border-line py-[21px] md:grid-cols-[1fr_1.618fr] md:gap-[55px]">
+              <dt class={h3}>
+                {p.href ? (
+                  <a href={p.href} rel="noopener" target="_blank" class={textLink}>
+                    {p.label}
+                    <span aria-hidden="true" class="ml-1">&nearr;</span>
+                  </a>
+                ) : (
+                  p.label
+                )}
+              </dt>
+              <dd class="max-w-[44ch] text-pretty text-ink-70">{p.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Container>
+  </section>
+
+  <section class={section + " bg-sand/60"} aria-labelledby="how">
+    <Container>
+      <h2 id="how" class={h2}>How we work</h2>
+      <ul class="mt-[34px] grid gap-[34px] md:mt-[55px] md:grid-cols-2 lg:grid-cols-4 lg:gap-[21px]">
+        {
+          principles.map((p) => (
+            <li class="border-t border-ink pt-[21px]">
+              <h3 class={h3}>{p.title}</h3>
+              <p class="mt-[8px] text-pretty text-ink-70">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+
+  <section class={section} aria-labelledby="company">
+    <Container>
+      <div class={split}>
+        <div>
+          <h2 id="company" class={h2}>The company</h2>
+          <p class="mt-[13px] max-w-[40rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">
+            {site.legalName}, founded by {site.founder}. Three divisions under one brand:
+          </p>
+          <ul class="mt-[21px] border-t border-line">
+            {
+              divisions.map((d) => (
+                <li>
+                  <a href={d.href} class="group grid gap-[5px] border-b border-line py-[13px] sm:grid-cols-[13rem_1fr_auto] sm:items-baseline sm:gap-[21px]">
+                    <span class="font-heading font-bold">{d.name}</span>
+                    <span class="text-pretty text-ink-70">{d.text}</span>
+                    <span aria-hidden="true" class="hidden text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px] sm:inline">&rarr;</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="md:border-l md:border-line md:pl-[34px]">
+          <p class="font-heading font-bold">Contact</p>
+          <ul class="mt-[8px]">
+            <li><a href={`mailto:${site.email}`} class={textLink + " inline-flex min-h-11 items-center"}>{site.email}</a></li>
+            <li><a href={site.phoneHref} class={textLink + " inline-flex min-h-11 items-center tabular-nums"}>{site.phoneDisplay}</a></li>
+          </ul>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <FinalCta />
+</Base>

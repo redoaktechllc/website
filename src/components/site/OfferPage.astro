@@ -1,0 +1,130 @@
+---
+// Template for a buyable Red Oak AI offer. Brief order: who it's for → what you get → how it works
+// → price → buy → FAQ → book a call as the secondary action.
+// TODO(copy): headings and text not yet approved by the copy deck (task 1.1).
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Price from "@/components/site/Price.astro";
+import BuyButton from "@/components/site/BuyButton.astro";
+import Steps from "@/components/site/Steps.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { site } from "@/lib/site";
+import { isFoundingActive, foundingNote, refundPolicy, type Offer } from "@/lib/offers";
+import { h2, section, split } from "@/lib/ui";
+
+interface Props {
+  offer: Offer;
+  title: string;
+  metaTitle: string;
+  description: string;
+  stepsHeading?: string;
+  faq?: { q: string; a: string }[];
+}
+const { offer: o, title, metaTitle, description, stepsHeading = "How it works", faq = [] } = Astro.props;
+const founding = isFoundingActive() && o.founding !== undefined;
+const ready = !!o.paymentLink;
+
+const generalFaq = [
+  {
+    q: "How do I pay?",
+    a:
+      "Up front, by card, through secure Stripe checkout." +
+      (o.installment ? ` At full price you can split it into ${o.installment.replace(/^or /, "")}. The founding price is one payment.` : ""),
+  },
+  { q: "What if I need to cancel?", a: refundPolicy },
+  {
+    q: "Where do the sessions happen?",
+    a: "Online, on Zoom, Google Meet or the phone. We work with people anywhere in the US.",
+  },
+  ...(founding ? [{ q: "What is the founding price?", a: foundingNote }] : []),
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: o.name,
+  description: o.pitch,
+  provider: { "@type": "Organization", name: site.legalName },
+  areaServed: "US",
+  offers: {
+    "@type": "Offer",
+    price: String(founding ? o.founding : o.full),
+    priceCurrency: "USD",
+    url: new URL(o.href, site.url).href,
+  },
+};
+---
+
+<Base title={metaTitle} description={description} path={o.href} schema={[schema]}>
+  <PageHero title={title} lede={o.pitch} crumb={{ label: "Red Oak AI", href: "/ai" }}>
+    <div slot="aside" class="beam relative rounded-[13px] bg-char p-[21px] text-white shadow-soft on-dark lg:p-[34px]">
+      <p class="font-heading text-[1.0625rem] font-bold">{o.name}</p>
+      <div class="mt-[21px]"><Price offer={o} tone="dark" /></div>
+      <ul class="mt-[21px] border-t border-line-dark">
+        {
+          o.includes.map((item) => (
+            <li class="flex gap-[13px] border-b border-line-dark py-[13px] text-[0.9375rem] leading-[1.45] text-pretty text-white/90">
+              <span aria-hidden="true" class="select-none text-brand-300">&ndash;</span>
+              <span class="min-w-0 flex-1">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-[21px]"><BuyButton offer={o} primary /></div>
+      <p class="mt-[13px] text-sm text-pretty text-white/65">
+        {
+          ready ? (
+            "Secure checkout by Stripe. You book your first session right after."
+          ) : (
+            <>
+              Pay by card through secure Stripe checkout while we're on the call. Or call{" "}
+              <a href={site.phoneHref} class="whitespace-nowrap text-white underline decoration-white/35 underline-offset-4 hover:decoration-white">{site.phoneDisplay}</a>.
+            </>
+          )
+        }
+      </p>
+    </div>
+  </PageHero>
+
+  {
+    o.forWho && (
+      <section class={section + " border-t border-line"} aria-labelledby="for">
+        <Container>
+          <div class={split}>
+            <h2 id="for" class={h2 + " max-w-[16ch]"}>Who it's for</h2>
+            <ul class="border-t border-line md:col-start-1 md:max-w-[40rem]">
+              {o.forWho.map((line) => (
+                <li class="flex gap-[13px] border-b border-line py-[21px] text-[1.0625rem] leading-[1.5] text-pretty">
+                  <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                  <span class="min-w-0 flex-1">{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+    )
+  }
+
+  {
+    o.steps && (
+      <section class={section + " bg-sand/60"} aria-labelledby="how">
+        <Container>
+          <h2 id="how" class={h2}>{stepsHeading}</h2>
+          <Steps steps={o.steps} class="mt-[34px] md:mt-[55px]" />
+        </Container>
+      </section>
+    )
+  }
+
+  <slot />
+
+  <Faq items={[...faq, ...generalFaq]} />
+
+  <FinalCta
+    heading="Not sure it's the right fit?"
+    body={`Book a free 20-minute call. We'll ask about your goal and tell you honestly whether the ${o.name} is the right first step.`}
+  />
+</Base>

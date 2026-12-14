@@ -1,0 +1,73 @@
+---
+// TODO(copy): not yet approved by the copy deck (task 1.1).
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Price from "@/components/site/Price.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { offer } from "@/lib/offers";
+import { site } from "@/lib/site";
+import { h2, section, split } from "@/lib/ui";
+
+const o = offer("teams");
+---
+
+<Base
+  title="Team AI Training: train your team to use AI safely"
+  description="A half-day or full-day AI training for up to 15 people, live or remote, built around your team's real tasks."
+  path="/ai/teams"
+>
+  <PageHero
+    title="Train your team to use AI safely, on your real work."
+    lede={o.pitch}
+    crumb={{ label: "Red Oak AI", href: "/ai" }}
+    cta={{ label: "Book a call about training", href: site.cta.href }}
+  >
+    <div slot="aside" class="rounded-[13px] border border-line bg-white p-[21px] shadow-soft lg:p-[34px]">
+      <p class="font-heading text-[1.0625rem] font-bold">{o.name}</p>
+      <div class="mt-[21px]"><Price offer={o} /></div>
+      <ul class="mt-[21px] border-t border-line">
+        {
+          o.includes.map((item) => (
+            <li class="flex gap-[13px] border-b border-line py-[13px] text-[0.9375rem] leading-[1.45] text-pretty">
+              <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+              <span class="min-w-0 flex-1">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </PageHero>
+
+  <section class={section + " border-t border-line"} aria-labelledby="for">
+    <Container>
+      <div class={split}>
+        <h2 id="for" class={h2 + " max-w-[16ch]"}>Built for</h2>
+        <ul class="border-t border-line md:col-start-1 md:max-w-[40rem]">
+          {
+            [
+              "Companies, nonprofits, chambers, associations and schools.",
+              "Managers who want staff using AI the same, safe way.",
+              "Teams worried about data leaks or uneven adoption.",
+            ].map((line) => (
+              <li class="flex gap-[13px] border-b border-line py-[21px] text-[1.0625rem] leading-[1.5] text-pretty">
+                <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                <span class="min-w-0 flex-1">{line}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Container>
+  </section>
+
+  <Faq
+    items={[
+      { q: "Is it live or online?", a: "Either. We come to you or run it remotely, half day or full day." },
+      { q: "What does the session cover?", a: "We build the agenda around your team's real tasks, plus the safety rules: what never goes into AI and how to double-check what it says." },
+      { q: "What happens after?", a: "Many teams follow with an AI Opportunity Audit or an Implementation Sprint to set up the workflows they learned about." },
+    ]}
+  />
+  <FinalCta heading="Plan a training for your team." body="Book a free 20-minute call. Tell us about your team and their work, and we'll shape the session around it." />
+</Base>

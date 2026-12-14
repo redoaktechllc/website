@@ -1,0 +1,155 @@
+---
+// Business AI: Audit (buy) → Sprint → AI Partner (book a call). Anchor high: Pro/retainer shown.
+// TODO(copy): not yet approved by the copy deck (task 1.1). Content from BRAIN 05 Delivery/Playbook - Business AI.md.
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Price from "@/components/site/Price.astro";
+import BuyButton from "@/components/site/BuyButton.astro";
+import Steps from "@/components/site/Steps.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { offer, refundPolicy, isFoundingActive, foundingNote } from "@/lib/offers";
+import { h2, h3, section, split } from "@/lib/ui";
+
+const audit = offer("audit");
+const sprints = [offer("sprint-starter"), offer("sprint-pro")];
+const partners = [offer("partner"), offer("partner-pro")];
+const founding = isFoundingActive();
+
+const workflows = [
+  { task: "Lead response", how: "An instant, AI-drafted reply to new inquiries. You approve it before it goes." },
+  { task: "Quotes and proposals", how: "An assistant loaded with your pricing and templates." },
+  { task: "Email replies", how: "Drafts in your voice, ready for a quick check." },
+  { task: "Social content", how: "A month of posts drafted in one session." },
+  { task: "Review replies and requests", how: "Drafted replies, and automatic asks after a job." },
+  { task: "Meeting and call notes", how: "Recording to summary to task list." },
+  { task: "A company brain", how: "An assistant that knows your docs, prices, FAQs and how you do things." },
+];
+
+const auditSteps = [
+  { title: "We do our homework", text: "Before the call we study your website, reviews, socials and industry." },
+  { title: "Map your week", text: "90 minutes on every recurring task: hours a week, and who does it." },
+  { title: "Get the roadmap", text: "Within 3 business days: your top 5 opportunities, hours saved, tools and monthly cost, and a 30/60/90-day plan." },
+  { title: "Walk through it", text: "A 20-minute review call. Start a Sprint within 30 days and the Audit fee is fully credited." },
+];
+---
+
+<Base
+  title="AI for business: Opportunity Audit, Implementation Sprints, AI Partner"
+  description="Find the hours your business loses to repetitive work, set up AI to handle them, train your team and keep it running. Start with a 90-minute AI Opportunity Audit."
+  path="/ai/business"
+>
+  <PageHero
+    title="Find the hours AI can give back to your business."
+    lede="Quotes, emails, follow-ups, social posts, review replies. We find what's eating your week, set up AI to handle it with a human approving what goes out, then train your team and keep it running."
+    crumb={{ label: "Red Oak AI", href: "/ai" }}
+  >
+    <div slot="aside" class="beam relative rounded-[13px] bg-char p-[21px] text-white shadow-soft on-dark lg:p-[34px]">
+      <p class="text-sm text-white/65">Start here</p>
+      <p class="mt-[5px] font-heading text-[1.3125rem] font-extrabold">{audit.name}</p>
+      <div class="mt-[21px]"><Price offer={audit} tone="dark" /></div>
+      <ul class="mt-[21px] border-t border-line-dark">
+        {
+          audit.includes.map((item) => (
+            <li class="flex gap-[13px] border-b border-line-dark py-[13px] text-[0.9375rem] leading-[1.45] text-pretty text-white/90">
+              <span aria-hidden="true" class="select-none text-brand-300">&ndash;</span>
+              <span class="min-w-0 flex-1">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-[21px]"><BuyButton offer={audit} primary /></div>
+    </div>
+  </PageHero>
+
+  <section class={section + " border-t border-line"} aria-labelledby="what">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="what" class={h2 + " max-w-[20ch]"}>What we usually set up</h2>
+        <p class="max-w-[34ch] text-pretty text-ink-70">A human approves anything that goes to your customers. Sensitive data stays in business-grade tools.</p>
+      </div>
+      <dl class="mt-[34px] grid border-t border-line md:mt-[55px] md:grid-cols-2 md:gap-x-[55px]">
+        {
+          workflows.map((w) => (
+            <div class="grid gap-[5px] border-b border-line py-[21px] sm:grid-cols-[13rem_1fr] sm:gap-[21px]">
+              <dt class="font-heading font-bold">{w.task}</dt>
+              <dd class="text-pretty text-ink-70">{w.how}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Container>
+  </section>
+
+  <section class={section + " bg-sand/60"} aria-labelledby="audit-how">
+    <Container>
+      <h2 id="audit-how" class={h2}>How the Audit works</h2>
+      <Steps steps={auditSteps} class="mt-[34px] md:mt-[55px]" />
+    </Container>
+  </section>
+
+  <section class={section} aria-labelledby="after">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="after" class={h2 + " max-w-[18ch]"}>After the Audit</h2>
+        {founding && <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{foundingNote}</p>}
+      </div>
+
+      <h3 class={h3 + " mt-[34px] md:mt-[55px]"}>Implementation Sprints</h3>
+      <p class="mt-[8px] text-ink-70">50% to start, 50% on delivery.</p>
+      <ul class="mt-[21px] grid gap-[13px] md:grid-cols-2 lg:gap-[21px]">
+        {
+          [...sprints].reverse().map((o) => (
+            <li data-spotlight class="flex flex-col gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
+              <div>
+                <p class="font-heading text-[1.1875rem] font-extrabold">{o.name.replace("Implementation Sprint: ", "")}</p>
+                <p class="mt-[8px] text-pretty text-ink-70">{o.pitch}</p>
+              </div>
+              <Price offer={o} size="md" />
+              <ul class="border-t border-line">
+                {o.includes.map((i) => (
+                  <li class="flex gap-[13px] border-b border-line py-[13px] text-[0.9375rem] leading-[1.45] text-pretty">
+                    <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                    <span class="min-w-0 flex-1">{i}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3 class={h3 + " mt-[55px]"}>AI Partner retainers</h3>
+      <p class="mt-[8px] text-ink-70">Billed monthly in advance. 3-month minimum.</p>
+      <ul class="mt-[21px] grid gap-[13px] md:grid-cols-2 lg:gap-[21px]">
+        {
+          [...partners].reverse().map((o) => (
+            <li data-spotlight class="flex flex-col gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
+              <div>
+                <p class="font-heading text-[1.1875rem] font-extrabold">{o.name}</p>
+                <p class="mt-[8px] text-pretty text-ink-70">{o.pitch}</p>
+              </div>
+              <Price offer={o} size="md" />
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+
+  <Faq
+    items={[
+      { q: "What do I need to give you access to?", a: "Your own accounts, set up so we never need your passwords. Everything we build runs in tools you own." },
+      { q: "Is the Audit fee wasted if I don't do a Sprint?", a: "No. You keep the written roadmap and can use it yourself. If you start a Sprint within 30 days, the full Audit fee is credited." },
+      { q: "How do I pay?", a: "The Audit is paid up front by card through secure Stripe checkout. Sprints are 50% to start and 50% on delivery. Retainers are billed monthly in advance." },
+      { q: "What if I need to cancel the Audit?", a: refundPolicy.replace("your first session", "the Audit call").replace("any session", "it") },
+      { q: "Do you train our staff too?", a: "Yes. Every Sprint includes a training session, and Team AI Training is available on its own." },
+    ]}
+  />
+
+  <FinalCta
+    heading="Not sure where AI fits in your business?"
+    body="Book a free 20-minute call. Tell us what your week looks like and we'll tell you whether an Audit makes sense."
+  />
+</Base>

@@ -1,0 +1,126 @@
+---
+// Red Oak Build: custom software, AI tools and websites (website packages from the old site, trimmed).
+// TODO(copy): not yet approved by the copy deck (task 1.1).
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { build, usd } from "@/lib/offers";
+import { site, proof } from "@/lib/site";
+import { h2, h3, section, split, priceSize, textLink } from "@/lib/ui";
+
+const work = [
+  { title: "Custom AI tools and assistants", text: "An assistant that knows your business, answers from your docs, drafts your quotes or sorts your inbox." },
+  { title: "Web apps", text: "Booking, ordering, client portals, internal tools. The software your business runs on." },
+  { title: "Automations", text: "The repetitive steps between your tools, handled for you, with a human approving what matters." },
+  { title: "Websites", text: "Fast, modern sites that you own, with hosting and small edits covered every month." },
+];
+---
+
+<Base
+  title="Red Oak Build: custom AI tools, web apps and websites"
+  description="We build custom AI tools, web apps, automations and websites for you. Custom work from $5,000, websites from $997."
+  path="/build"
+>
+  <PageHero
+    title="Rather not learn it? We build it for you."
+    lede="Red Oak Build is our development studio. We build the AI tools, apps, automations and websites you'd otherwise have to hire a team for, and keep them running."
+    cta={{ label: "Book a free call to scope it", href: site.cta.href }}
+    secondary={{ label: "Or build it yourself with us", href: "/ai/build-it" }}
+  />
+
+  <section class={section + " border-t border-line"} aria-labelledby="what">
+    <Container>
+      <h2 id="what" class={h2}>What we build</h2>
+      <dl class="mt-[34px] grid border-t border-line md:mt-[55px] md:grid-cols-2 md:gap-x-[55px]">
+        {
+          work.map((w) => (
+            <div class="border-b border-line py-[21px] lg:py-[34px]">
+              <dt class={h3}>{w.title}</dt>
+              <dd class="mt-[8px] max-w-[38ch] text-pretty text-ink-70">{w.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="mt-[55px] grid gap-[21px] rounded-[13px] bg-char p-[21px] text-white on-dark md:grid-cols-[1.618fr_1fr] md:items-center lg:p-[34px]">
+        <div>
+          <p class={h3}>Custom AI tools, web apps and automations</p>
+          <p class="mt-[8px] max-w-[40ch] text-pretty text-white/75">{build.custom.text} Builds are 50% to start, 50% on delivery.</p>
+        </div>
+        <p class="flex items-baseline gap-[13px] md:justify-end">
+          <span class="text-sm text-white/60">from</span>
+          <span class={priceSize}>{usd(build.custom.from)}</span>
+        </p>
+      </div>
+    </Container>
+  </section>
+
+  <section class={section + " bg-sand/60"} aria-labelledby="sites">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="sites" class={h2 + " max-w-[16ch]"}>Websites</h2>
+        <p class="max-w-[34ch] text-sm text-pretty text-ink-70">50% to start, 50% before go-live. The care plan starts on launch day. You own the site after the final payment.</p>
+      </div>
+      <ul class="mt-[34px] grid gap-[13px] md:mt-[55px] md:grid-cols-2 lg:gap-[21px]">
+        {
+          build.websites.map((w) => (
+            <li data-spotlight class="flex flex-col rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
+              <h3 class={h3}>{w.name}</h3>
+              <p class="mt-[21px] flex flex-wrap items-baseline gap-x-[13px]">
+                <span class="text-sm text-ink-70">from</span>
+                <span class={priceSize}>{usd(w.setup)}</span>
+              </p>
+              <p class="mt-[8px] text-sm text-ink-70">
+                one-time build, plus <span class="font-semibold text-ink tabular-nums">{usd(w.monthly)}/mo</span> care plan
+              </p>
+              <ul class="mt-[21px] border-t border-line">
+                {w.includes.map((i) => (
+                  <li class="flex gap-[13px] border-b border-line py-[13px] text-[0.9375rem] leading-[1.45] text-pretty">
+                    <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                    <span class="min-w-0 flex-1">{i}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-[34px] md:mt-[55px]">
+        <h3 class={h3}>The {usd(build.care)}/mo care plan covers</h3>
+        <ul class="mt-[13px] grid gap-x-[34px] sm:grid-cols-2">
+          {
+            build.careIncludes.map((i) => (
+              <li class="flex gap-[13px] border-b border-line py-[13px] text-[0.9375rem] leading-[1.45] text-pretty">
+                <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                <span class="min-w-0 flex-1">{i}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Container>
+  </section>
+
+  <section class={section} aria-labelledby="proof">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <div>
+          <h2 id="proof" class={h2 + " max-w-[20ch]"}>We ship our own products, too.</h2>
+          <p class="mt-[13px] max-w-[36rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">{proof.vieques.name}: {proof.vieques.text}</p>
+        </div>
+        <a href="/labs" class={textLink + " inline-flex min-h-11 items-center gap-[8px] self-end"}>See Red Oak Labs<span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </Container>
+  </section>
+
+  <Faq
+    items={[
+      { q: "How much does a custom build cost?", a: "Custom AI tools, web apps and automations start at $5,000. We quote after an AI Opportunity Audit or a free discovery call, once we know what you need." },
+      { q: "How do I pay?", a: "50% to start and 50% on delivery for builds. Websites are 50% to start and 50% before go-live, then the monthly care plan." },
+      { q: "Can I learn to build it myself instead?", a: "Yes. Build It With AI is a 4-week program where you build your own site, app or tool with AI, and it's live by the end." },
+    ]}
+  />
+  <FinalCta heading="Tell us what you want built." body="Book a free 20-minute call. We'll ask what it needs to do and tell you how we'd build it." />
+</Base>

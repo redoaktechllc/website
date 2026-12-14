@@ -1,0 +1,51 @@
+---
+// One price, with founding price and strikethrough while the Founding Client Program is on.
+import { isFoundingActive, usd, type Offer } from "@/lib/offers";
+import { priceSize } from "@/lib/ui";
+
+interface Props {
+  offer: Offer;
+  tone?: "light" | "dark";
+  size?: "lg" | "md";
+}
+const { offer: o, tone = "light", size = "lg" } = Astro.props;
+const founding = isFoundingActive() && o.founding !== undefined;
+const muted = tone === "dark" ? "text-white/60" : "text-ink-70";
+const big = size === "lg" ? priceSize : "font-heading text-[1.625rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums";
+---
+
+{
+  o.full === null ? (
+    <p class={big}>Free</p>
+  ) : founding ? (
+    <div>
+      <p class="flex flex-wrap items-baseline gap-x-[13px]">
+        {o.from && <span class:list={["text-sm", muted]}>from</span>}
+        <span class="sr-only">Founding price </span>
+        <span class={big}>
+          {usd(o.founding!)}
+          {o.per && <span class:list={["ml-[3px] text-base font-semibold", muted]}>{o.per}</span>}
+        </span>
+        <s class:list={["tabular-nums", muted]}>
+          <span class="sr-only">Regular price </span>
+          {usd(o.full)}
+          {o.per}
+        </s>
+      </p>
+      <p class:list={["mt-[8px] text-sm", muted]}>
+        Founding price{o.foundingTerms && `, ${o.foundingTerms.toLowerCase()}`}
+      </p>
+    </div>
+  ) : (
+    <div>
+      <p class="flex items-baseline gap-x-[13px]">
+        {o.from && <span class:list={["text-sm", muted]}>from</span>}
+        <span class={big}>
+          {usd(o.full)}
+          {o.per && <span class:list={["ml-[3px] text-base font-semibold", muted]}>{o.per}</span>}
+        </span>
+      </p>
+      {o.installment && <p class:list={["mt-[8px] text-sm", muted]}>{o.installment}</p>}
+    </div>
+  )
+}
