@@ -169,7 +169,7 @@ const course = {
         </p>
       </div>
       <div class="mt-[34px] md:mt-[55px]">
-        <TopicExplorer client:visible topics={topics} levels={levels} learnIn={learnIn} />
+        <TopicExplorer client:idle topics={topics} levels={levels} learnIn={learnIn} />
       </div>
     </Container>
   </section>
@@ -228,7 +228,7 @@ const course = {
                           <td class="px-[2px] text-center">
                             <span
                               aria-hidden="true"
-                              class:list={["inline-block size-[13px] rounded-full", on ? "bg-ink" : "border border-ink/35"]}
+                              class:list={["inline-block size-[13px] rounded-full", on ? "bg-ink" : "border-[1.5px] border-ink/55"]}
                             />
                             <span class="sr-only">{on ? "Included" : "Not included"}</span>
                           </td>

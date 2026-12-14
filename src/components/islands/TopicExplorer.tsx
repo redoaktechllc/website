@@ -97,7 +97,7 @@ export default function TopicExplorer({ topics, levels, learnIn }: Props) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search: prompts, GitHub, tokens, agents"
             autoComplete="off"
-            className="h-12 w-full rounded-lg border border-line bg-white pr-[13px] pl-[42px] text-[1rem] text-ink placeholder:text-ink-70/80 transition-colors duration-200 hover:border-ink/40 focus-visible:border-ink focus-visible:outline-none"
+            className="h-12 w-full rounded-lg border border-line bg-white pr-[13px] pl-[42px] text-[1rem] text-ink placeholder:text-ink-70/80 transition-colors duration-200 hover:border-ink/40 focus-visible:border-ink"
           />
         </div>
         <div role="group" aria-label="Filter by level" className="flex flex-wrap gap-[8px]">
@@ -110,7 +110,7 @@ export default function TopicExplorer({ topics, levels, learnIn }: Props) {
                 aria-pressed={on}
                 onClick={() => setLevel(f.id)}
                 className={
-                  "h-10 shrink-0 cursor-pointer rounded-full border px-[16px] text-sm font-medium whitespace-nowrap transition-colors duration-200 active:scale-[0.98] " +
+                  "h-11 shrink-0 cursor-pointer rounded-full border px-[16px] text-sm font-medium whitespace-nowrap transition-colors duration-200 active:scale-[0.98] " +
                   (on ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40")
                 }
               >
@@ -132,20 +132,18 @@ export default function TopicExplorer({ topics, levels, learnIn }: Props) {
             <li key={t.slug} hidden={!visible(t)}>
               <details id={`topic-${t.slug}`} className="group border-b border-line scroll-mt-[96px]">
                 <summary className="grid cursor-pointer list-none grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-[13px] py-[21px] transition-colors duration-200 marker:hidden md:grid-cols-[4.5rem_1fr_9rem_auto] md:gap-x-[21px] md:px-[8px] [@media(hover:hover)]:hover:bg-sand/50 [&::-webkit-details-marker]:hidden">
-                  <span className="font-heading text-sm font-bold tabular-nums text-ink-70 md:text-[1.0625rem]">
+                  <span className="col-start-1 row-start-1 font-heading text-sm font-bold tabular-nums text-ink-70 md:text-[1.0625rem]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span>
-                    <span className="block font-heading text-[1.125rem] leading-[1.25] font-extrabold text-balance md:text-[1.3125rem]">
-                      <Highlight text={t.title} words={words} />
-                    </span>
-                    <span className="mt-[5px] block text-[0.9375rem] text-pretty text-ink-70">{t.outcome}</span>
-                  </span>
-                  <span className="hidden text-sm text-ink-70 md:block">{lv.label}</span>
+                  <h3 className="col-start-2 row-start-1 font-heading text-[1.125rem] leading-[1.25] font-extrabold text-balance md:text-[1.3125rem]">
+                    <Highlight text={t.title} words={words} />
+                  </h3>
+                  <span className="col-start-2 row-start-2 mt-[5px] text-[0.9375rem] text-pretty text-ink-70">{t.outcome}</span>
+                  <span className="col-start-3 row-start-1 hidden text-sm text-ink-70 md:block">{lv.label}</span>
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"
-                    className="size-5 self-center text-ink-70 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
+                    className="col-start-3 row-span-2 row-start-1 size-5 self-center text-ink-70 md:col-start-4 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -184,7 +182,7 @@ export default function TopicExplorer({ topics, levels, learnIn }: Props) {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-[13px] text-xs leading-[1.6] text-ink-70">Also searched as: {t.keywords.join(", ")}</p>
+                    <p className="mt-[13px] text-[0.8125rem] leading-[1.6] text-ink-70">Also searched as: {t.keywords.join(", ")}</p>
                   </div>
                 </div>
               </details>
@@ -214,6 +212,22 @@ export default function TopicExplorer({ topics, levels, learnIn }: Props) {
             </button>
             .
           </p>
+          <div className="mt-[21px] flex flex-wrap items-center gap-[8px]">
+            <span className="text-sm text-ink-70">Try</span>
+            {["prompts", "GitHub", "agents", "privacy"].map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => {
+                  setQuery(term);
+                  setLevel("all");
+                }}
+                className="h-11 cursor-pointer rounded-full border border-line bg-white px-[16px] text-sm font-medium transition-colors duration-200 hover:border-ink/40 active:scale-[0.98]"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
