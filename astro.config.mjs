@@ -10,5 +10,15 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          // Neutral, hash-only names. Vite otherwise names shared files after a page
+          // (e.g. "privacy.[hash].css"), and content blockers drop files with "privacy" in the URL.
+          assetFileNames: "_astro/s.[hash][extname]",
+          chunkFileNames: "_astro/c.[hash].js",
+        },
+      },
+    },
   },
 });
