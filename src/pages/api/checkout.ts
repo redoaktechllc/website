@@ -23,6 +23,27 @@ function returnOrigin(url: URL): string {
   return url.origin; // preview deployment URL, or localhost in dev
 }
 
+/**
+ * Cross-site form check (replaces Astro's checkOrigin, see astro.config.mjs). Browsers send
+ * Origin on every POST; a form posted from another site is refused. A missing Origin (old
+ * browsers, curl) is allowed: the worst case is being sent to a Stripe checkout page.
+ */
+function allowedOrigin(origin: string | null): boolean {
+  if (!origin) return true;
+  let host: string;
+  try {
+    host = new URL(origin).hostname;
+  } catch {
+    return false;
+  }
+  return (
+    PROD_HOSTS.has(host) ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    (vercelEnv() !== "production" && /^website-[a-z0-9-]+-read-oak-website\.vercel\.app$/.test(host))
+  );
+}
+
 // Product ids already known to exist in this Stripe account (per function instance).
 const knownProducts = new Set<string>();
 
@@ -66,6 +87,12 @@ const giftFields: Stripe.Checkout.SessionCreateParams.CustomField[] = [
 ];
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
+  const origin = request.headers.get("origin");
+  if (!allowedOrigin(origin)) {
+    console.warn(`checkout refused: cross-site POST from ${origin} (function url ${url.origin})`);
+    return new Response("Cross-site form submissions are forbidden", { status: 403 });
+  }
+
   let form: FormData;
   try {
     form = await request.formData();
@@ -79,7 +106,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
     return redirect("/ai", 303);
   }
   const { plan } = result;
-  const origin = returnOrigin(url);
+  const back = returnOrigin(url);
 
   try {
     const s = stripe();
@@ -109,8 +136,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       ...(plan.isGift ? { custom_fields: giftFields } : {}),
       // The founding price is the only discount (Offer Ladder & Pricing). No promo codes.
       allow_promotion_codes: false,
-      success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/checkout/cancelled?offer=${encodeURIComponent(plan.offer.slug)}`,
+      success_url: `${back}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${back}/checkout/cancelled?offer=${encodeURIComponent(plan.offer.slug)}`,
     });
 
     if (!session.url) throw new Error(`Checkout Session ${session.id} has no url`);

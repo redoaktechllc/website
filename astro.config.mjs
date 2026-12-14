@@ -32,6 +32,11 @@ export default defineConfig({
   // (src/pages/api/*) run as Vercel Functions.
   output: 'static',
   adapter: vercel(),
+  // Astro's built-in check compares the browser's Origin with the URL the function sees,
+  // which differs behind Vercel's proxy, so it refused genuine same-site buy forms (403).
+  // /api/checkout checks Origin against a fixed allowlist instead (allowedOrigin()).
+  // The webhook is JSON from Stripe and is authenticated by its signature.
+  security: { checkOrigin: false },
   integrations: [react(), neutralClientChunks],
   // Server-only secrets, read at runtime with getSecret() (src/lib/server/env.ts).
   // Optional so a build without them still passes: checkout then stays off and the
