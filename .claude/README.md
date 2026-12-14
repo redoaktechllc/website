@@ -22,3 +22,11 @@ Commits: `feat:`, `fix:`, `content:`, `chore:`. No pushes, live account actions,
 Full QA needs local @astrojs/check, TypeScript, Playwright/Chromium and Lighthouse; missing tools block, never auto-install.
 Agent safety hooks apply to Claude tool calls, not to commands a human runs independently.
 See `skills/SOURCES.md` for pins and notices. Open this worktree in a fresh Claude session to load its configuration.
+
+## Permissions (updated 2026-12-12)
+Normal project/brain reads, searches, screenshots and source/config edits use Claude's standard permissions.
+Installs (`npm`/`npx`, including component registries), GitHub/Stripe/Vercel actions and pushes ask first; nothing is installed or published by this settings change.
+Secrets/client records, production CLI deploys, force pushes, pushes to main/master and destructive reset/clean commands remain denied. `.claude/` remains edit-protected.
+Only Bash calls run our hook: it gates normal `git commit` invocations on local typecheck/build; it does not block other tools or commands.
+Read/Edit rules and command patterns are not an OS sandbox. They do not constrain arbitrary programs' internal file access or network activity.
+Some vendor/agent text still describes owner-run installs; this config enables approval prompts, not automatic installation or publication.

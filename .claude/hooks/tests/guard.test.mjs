@@ -48,58 +48,40 @@ function verdict(result, code, label) {
   if (code === 2) assert(result.stderr.trim(), label);
 }
 
-test('dry tool calls: local commands pass; external, destructive and unrecognized forms stop', t => {
+test('normal development commands reach Claude permissions rather than a hook hard deny', t => {
   const f = fixture(t);
-  for (const cmd of ['git status', 'git diff --stat', 'git worktree list', 'node .claude/scripts/qa.mjs']) verdict(f.bash(cmd), 0, cmd);
-  for (const cmd of ['vercel deploy --prod', 'vercel deploy', 'vercel', 'git push', 'gh pr create --draft', 'stripe version', 'npm install', 'npm ci', 'npx astro check', 'rm -rf dist', 'git clean -fd', 'git worktree remove old', 'git status && npm ci', 'node .claude/scripts/qa.mjs --prod', 'cat .env', 'git add .', 'git commit --amend']) verdict(f.bash(cmd), 2, cmd);
-  for (const name of ['mcp__plugin_vercel_vercel__deploy_to_vercel', 'mcp__github__create_pull_request', 'mcp__filesystem__read_file', 'PowerShell']) verdict(f.call(name, {}), 2, name);
-  verdict(f.call('Bash', { command: 'git status' }, f.brain), 2, 'unexpected cwd');
+  // These are inert hook payloads. No installs, deletes or deployment tools run.
+  for (const cmd of ['git status', 'git diff --stat && ls .claude/skills',
+    'npm run build', 'npx astro check', 'npx shadcn@latest --version',
+    'npm install --save-dev @astrojs/check lighthouse', 'node --test .claude/scripts/qa.test.mjs',
+    'git add src/app.ts', 'vercel deploy', 'gh pr view 1']) {
+    verdict(f.bash(cmd), 0, cmd);
+  }
+});
+
+test('configuration uses approval prompts for installs and external actions, not blanket bans', () => {
+  const { allow, ask = [], deny, additionalDirectories } = settings.permissions;
+  for (const rule of ['Bash(npx *)', 'Bash(npm install *)', 'Bash(vercel *)',
+    'Bash(git push *)', 'Bash(gh pr *)', 'Bash(stripe *)']) {
+    assert(ask.includes(rule), `missing approval: ${rule}`);
+    assert(!deny.includes(rule), `still hard-disabled: ${rule}`);
+  }
+  for (const rule of ['Read(//**/.env*)', 'Edit(//**/.env*)', 'Edit(/.claude/**)',
+    'Bash(vercel *--prod*)', 'Bash(git push *--force*)', 'Bash(git push * main*)']) {
+    assert(deny.includes(rule), `missing protection: ${rule}`);
+  }
+  for (const rule of ['Read(/dist/**)', 'Read(/node_modules/**)', 'Read(/package-lock.json)',
+    'Read(/shots/baseline-*/**)']) assert(!deny.includes(rule), `unnecessary read ban: ${rule}`);
+  assert(!allow.includes('Bash'), 'do not auto-approve arbitrary shell commands');
+  assert(additionalDirectories.includes('/Users/giancarlo/Desktop/Red Oak Consulting'));
+  assert.equal(settings.hooks.PreToolUse[0].matcher, 'Bash');
+  assert.equal(hook.onFailure, undefined, 'omit unsupported hook options');
+});
+
+test('malformed hook events fail closed', t => {
+  const f = fixture(t);
   verdict(f.raw('{bad json'), 2, 'malformed');
   verdict(f.raw('{}'), 2, 'missing fields');
-  assert.equal(hook.onFailure, 'block');
-});
-
-test('file tools: enforce canonical project and vault scope including multi-file searches', t => {
-  const f = fixture(t);
-  const file = (name, file_path, more = {}) => f.call(name, { file_path, ...more });
-  verdict(file('Read', 'src/app.ts'), 0, 'source read');
-  verdict(file('Edit', 'src/app.ts'), 0, 'source edit');
-  verdict(file('Read', path.join(f.brain, 'AGENTS.md')), 0, 'vault rules');
-  verdict(file('Read', path.join(f.brain, draft)), 0, 'inbox read');
-  verdict(file('Write', path.join(f.brain, draft)), 0, 'claude draft');
-  verdict(file('Edit', path.join(f.brain, log), { old_string: 'anchor', new_string: 'anchor\nentry' }), 0, 'log addition');
-  for (const rel of [log, '01 Company/Decision Log.md', '09 Agent Inbox/README.md', '09 Agent Inbox/2026-12-11 hermes research - Test.md']) verdict(file('Write', path.join(f.brain, rel)), 2, rel);
-  verdict(file('Edit', path.join(f.brain, log), { old_string: 'entry', new_string: '' }), 2, 'log deletion');
-  for (const p of ['.env', 'src/.ENV.example', '.git', 'node_modules/a/index.js', 'dist/index.html', 'brand/logo.png', 'shots/archive/390.png', 'package-lock.json', path.join(f.brain, '04 Sales/Clients/test.md'), path.join(f.brain, '_archive/private.md'), `${f.root}-other/file`]) {
-    for (const name of ['Read', 'Write', 'Edit']) verdict(file(name, p), 2, `${name} ${p}`);
-    verdict(f.call('NotebookEdit', { notebook_path: p }), 2, 'notebook');
-  }
-  verdict(file('Write', '.claude/hooks/pre-tool-use.mjs'), 2, 'self protection');
-  for (const name of ['Grep', 'Glob']) {
-    verdict(f.call(name, { path: 'src', pattern: name === 'Grep' ? 'app' : '**/*.ts' }), 0, name);
-    verdict(f.call(name, { path: f.brain, pattern: '**/*' }), 2, 'vault traversal');
-    verdict(f.call(name, { pattern: '**/*' }), 2, 'implicit whole-workspace search');
-  }
-  fs.symlinkSync(f.brain, path.join(f.root, 'src/link'));
-  verdict(file('Write', 'src/link/new.md'), 2, 'symlink parent');
-  verdict(f.call('Grep', { path: 'src', pattern: 'test' }), 2, 'search through nested link');
-  verdict(f.call('Glob', { path: 'src', pattern: '../**' }), 2, 'glob traversal');
-  f.put(path.join(f.root, 'src/.env.test'), 'fixture only');
-  fs.unlinkSync(path.join(f.root, 'src/link'));
-  verdict(f.call('Grep', { path: 'src', pattern: 'fixture' }), 2, 'directory containing environment file');
-});
-
-test('only direct report and screenshot reads from the newest QA run', t => {
-  const f = fixture(t);
-  const old = 'shots/qa-2026-12-10T12-34-56-789Z-abc123';
-  const latest = 'shots/qa-2026-12-11T12-34-56-789Z-def456';
-  for (const run of [old, latest]) for (const file of ['report.json', 'report.txt', '0-home-390.png', '1-insights-1440.png', 'build.log']) f.put(path.join(f.root, run, file));
-  for (const file of ['report.json', 'report.txt', '0-home-390.png', '1-insights-1440.png']) {
-    verdict(f.call('Read', { file_path: `${latest}/${file}` }), 0, file);
-    verdict(f.call('Read', { file_path: `${old}/${file}` }), 2, 'old run');
-    verdict(f.call('Write', { file_path: `${latest}/${file}` }), 2, 'callback owns output');
-  }
-  verdict(f.call('Read', { file_path: `${latest}/build.log` }), 2, 'arbitrary run file');
 });
 
 function gateFixture(t) {
@@ -139,6 +121,6 @@ test('commit gate: failed build blocks; unexpected build scripts are never invok
   f.stub(path.join(f.bin, 'npm'), 'exit 5');
   verdict(f.commit(), 2, 'failed build');
   f.put(f.file('package.json'), JSON.stringify({ scripts: { build: 'unexpected' } }));
-  verdict(f.bash('npm run build'), 2, 'changed build');
+  verdict(f.bash('npm run build'), 0, 'normal build reaches permissions');
   verdict(f.commit(), 2, 'changed build in gate');
 });
