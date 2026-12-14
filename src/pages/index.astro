@@ -10,6 +10,7 @@ import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PlaybookDemo from "@/components/PlaybookDemo";
 import Reveal from "@/components/Reveal.astro";
+import Crosshair from "@/components/Crosshair.astro";
 import OfferCard from "@/components/site/OfferCard.astro";
 import Price from "@/components/site/Price.astro";
 import Steps from "@/components/site/Steps.astro";
@@ -34,7 +35,8 @@ const [ai, build, labs] = divisions;
 >
   <!-- Hero: words on the long side, the playbook card on the short side, golden spiral behind it -->
   <section class="relative overflow-hidden pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
-    <Container>
+    <Crosshair />
+    <Container class="relative z-10">
       <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center xl:grid-cols-[1fr_29rem]">
         <div>
           <h1 class={display + " max-w-[11ch] text-balance [word-spacing:0.06em]"}>{copy.h1}</h1>
