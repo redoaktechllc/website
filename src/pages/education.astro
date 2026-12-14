@@ -1,0 +1,260 @@
+---
+// Education: what Red Oak teaches. The AI Journey (4 levels), the 20-topic index (searchable island),
+// and which way of learning covers which level. Owner request 2026-12-14.
+// Levels from BRAIN (curriculum in docs/designs/consumer-ai-coaching-rework.md, D19/D20); prices from
+// src/lib/offers.ts only.
+// TODO(copy): not yet approved by the copy deck (task 1.1). Draft in 09 Agent Inbox/.
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import Reveal from "@/components/Reveal.astro";
+import TopicExplorer from "@/components/islands/TopicExplorer.tsx";
+import { levels, topics, formatCoverage, educationFaq, type LevelId } from "@/lib/education";
+import { offer, isFoundingActive, usd, type Offer } from "@/lib/offers";
+import { site } from "@/lib/site";
+import { h2, h3, section, split, textLink } from "@/lib/ui";
+
+const founding = isFoundingActive();
+// AI Journey Live has no page yet; it books a call (same as /ai).
+const hrefOf = (o: Offer) => (o.slug === "cohort" ? `/book?topic=${o.slug}` : o.href);
+const priceOf = (o: Offer) => {
+  const n = founding && o.founding ? o.founding : o.full!;
+  return { text: `${o.from ? "from " : ""}${usd(n)}${o.per ?? ""}`, founding: founding && !!o.founding };
+};
+
+const formats = formatCoverage.map((f) => ({ ...f, o: offer(f.slug) }));
+const journey = levels.filter((l) => l.id !== "teams");
+const topicsOf = (id: LevelId) => topics.filter((t) => t.level === id);
+const firstNumber = (id: LevelId) => topics.findIndex((t) => t.level === id) + 1;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// "Learn it in" links per level, for the topic index (names and links only; no prices in the island).
+const learnIn = Object.fromEntries(
+  levels.map((l) => {
+    const ways = formats
+      .filter((f) => f.covers === "any" || f.covers.includes(l.id))
+      .map((f) => ({ name: f.o.name, href: hrefOf(f.o) }));
+    if (l.id === "teams") ways.push({ name: offer("audit").name, href: offer("audit").href });
+    return [l.id, ways];
+  })
+) as Record<LevelId, { name: string; href: string }[]>;
+
+const course = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  name: "The AI Journey",
+  description:
+    "A four-level AI curriculum in plain English: AI basics and safety, everyday systems, builder tools (AI agents, GitHub, Claude Code) and shipping a real website or app.",
+  url: `${site.url}/education`,
+  provider: { "@type": "Organization", name: site.legalName, url: site.url + "/" },
+  inLanguage: "en-US",
+  educationalLevel: "Beginner",
+  teaches: topics.map((t) => t.title),
+  syllabusSections: journey.map((l) => ({
+    "@type": "Syllabus",
+    name: `${l.label}: ${l.name}`,
+    description: topicsOf(l.id)
+      .map((t) => t.title)
+      .join("; "),
+  })),
+};
+---
+
+<Base
+  title="Learn AI: prompt engineering, AI agents, GitHub and more"
+  description="What we teach: 20 practical AI topics, from prompt engineering, privacy and token usage to AI agents, GitHub, Claude Code and launching your own app. One-on-one, in a group or self-paced."
+  path="/education"
+  schema={[course]}
+>
+  <PageHero
+    title="Learn AI, one useful skill at a time."
+    lede="Twenty topics we teach, from your first good prompt to AI agents, GitHub and launching your own app. Plain English, on your real work. Pick one topic, or follow the AI Journey level by level."
+    cta={{ label: site.cta.label, href: site.cta.href }}
+    secondary={{ label: `Browse all ${topics.length} topics`, href: "#topics" }}
+  >
+    <nav slot="aside" aria-label="Topics by level" class="border-t border-ink">
+      <ul>
+        {
+          levels.map((l) => {
+            const n = topicsOf(l.id).length;
+            const from = firstNumber(l.id);
+            return (
+              <li>
+                <a
+                  href={`#topic-${topicsOf(l.id)[0].slug}`}
+                  class="group grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-[13px] border-b border-line py-[13px] transition-colors duration-200 [@media(hover:hover)]:hover:bg-sand/50"
+                >
+                  <span class="text-sm tabular-nums text-ink-70">
+                    {pad(from)}–{pad(from + n - 1)}
+                  </span>
+                  <span>
+                    <span class="block text-sm text-ink-70">{l.label}</span>
+                    <span class="block font-heading font-extrabold">{l.name}</span>
+                  </span>
+                  <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">
+                    &rarr;
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </PageHero>
+
+  <!-- The curriculum: the AI Journey, four levels as one track -->
+  <section id="journey" class={section + " bg-char text-white on-dark"} aria-labelledby="journey-h">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="journey-h" class={h2 + " max-w-[16ch]"}>The AI Journey: four levels, one path.</h2>
+        <p class="max-w-[38ch] text-pretty text-white/70">
+          Our curriculum. Each level ends with something you can do that you couldn't before. Follow it 1:1, in a small group or on your own.
+        </p>
+      </div>
+      <Reveal>
+        <div class="relative mt-[55px] md:mt-[89px]">
+        <span aria-hidden="true" class="absolute top-[22px] bottom-[22px] left-[21px] w-px bg-line-dark md:top-[21px] md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto"></span>
+        <ol class="relative grid gap-[34px] md:grid-cols-4 md:gap-[21px] lg:gap-[34px]">
+          {
+            journey.map((l) => (
+              <li class="relative grid grid-cols-[42px_1fr] gap-x-[21px] md:block">
+                <span class="relative z-10 flex size-[42px] items-center justify-center rounded-full border border-white/40 bg-char font-heading font-extrabold tabular-nums">
+                  {l.id}
+                </span>
+                <div class="md:mt-[34px]">
+                  <p class="text-sm text-white/60">{l.label}</p>
+                  <h3 class={h3 + " mt-[3px]"}>{l.name}</h3>
+                  <p class="mt-[13px] text-pretty text-white/75">{l.after}</p>
+                  <ul class="mt-[21px] grid gap-[2px] border-t border-line-dark pt-[13px]">
+                    {topicsOf(l.id).map((t) => (
+                      <li>
+                        <a
+                          href={`#topic-${t.slug}`}
+                          class="group inline-flex min-h-9 items-baseline gap-[8px] text-[0.9375rem] text-white/85 transition-colors duration-200 hover:text-white"
+                        >
+                          <span class="text-xs tabular-nums text-white/50">{pad(topics.indexOf(t) + 1)}</span>
+                          <span class="underline decoration-white/0 underline-offset-4 transition-colors duration-200 group-hover:decoration-white/50">
+                            {t.title}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        </div>
+      </Reveal>
+      <p class="mt-[55px] max-w-[60ch] text-pretty text-white/70 md:mt-[89px]">
+        Run a business or a team? Three more topics cover where AI saves you hours, a company brain, and AI rules for your staff.
+        <a href={`#topic-${topicsOf("teams")[0].slug}`} class="font-medium whitespace-nowrap text-white underline decoration-white/35 underline-offset-4 hover:decoration-white">
+          See the team topics <span aria-hidden="true">&rarr;</span>
+        </a>
+      </p>
+    </Container>
+  </section>
+
+  <!-- The topic index -->
+  <section id="topics" class={section + " scroll-mt-[68px]"} aria-labelledby="topics-h">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="topics-h" class={h2}>All {topics.length} topics</h2>
+        <p class="max-w-[38ch] text-pretty text-ink-70">
+          Open any topic to see what we cover and where you can learn it. Don't see yours? Ask on the free call.
+        </p>
+      </div>
+      <div class="mt-[34px] md:mt-[55px]">
+        <TopicExplorer client:visible topics={topics} levels={levels} learnIn={learnIn} />
+      </div>
+    </Container>
+  </section>
+
+  <!-- Ways to learn: which format covers which level -->
+  <section id="ways" class={section + " bg-sand/60"} aria-labelledby="ways-h">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="ways-h" class={h2 + " max-w-[18ch]"}>Ways to learn it</h2>
+        <p class="max-w-[38ch] text-pretty text-ink-70">
+          Same topics, different pace and price. Self-paced lessons open level by level, starting with Level 1.
+        </p>
+      </div>
+
+      <div class="mt-[34px] md:mt-[55px]">
+        <table class="w-full border-collapse text-left">
+          <caption class="sr-only">Which AI Journey levels each way of learning covers, with prices</caption>
+          <thead>
+            <tr class="border-b border-ink">
+              <th scope="col" class="py-[13px] pr-[13px] text-sm font-semibold">Way to learn</th>
+              {
+                levels.map((l) => (
+                  <th scope="col" class="w-[30px] px-[2px] py-[13px] text-center text-sm font-semibold md:w-[84px]">
+                    <span class="md:hidden" aria-hidden="true">{l.id === "teams" ? "T" : l.id}</span>
+                    <span class="sr-only md:not-sr-only">{l.label}</span>
+                  </th>
+                ))
+              }
+              <th scope="col" class="hidden py-[13px] pl-[21px] text-right text-sm font-semibold md:table-cell">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              formats.map(({ o, covers, note }) => {
+                const p = priceOf(o);
+                return (
+                  <tr class="border-b border-line align-middle">
+                    <th scope="row" class="py-[21px] pr-[13px] font-normal">
+                      <a href={hrefOf(o)} class="font-heading text-[1.0625rem] font-extrabold underline decoration-ink/0 underline-offset-4 transition-colors duration-200 hover:decoration-ink md:text-[1.1875rem]">
+                        {o.name}
+                      </a>
+                      <span class="mt-[3px] block text-sm text-pretty text-ink-70">{note}</span>
+                      <span class="mt-[5px] block text-sm font-medium tabular-nums md:hidden">
+                        {p.text}
+                        {p.founding && <span class="font-normal text-ink-70"> founding price</span>}
+                      </span>
+                    </th>
+                    {covers === "any" ? (
+                      <td colspan={levels.length} class="px-[2px] text-center text-sm text-ink-70">
+                        <span class="inline-block rounded-full border border-dashed border-ink/30 px-[13px] py-[3px]">Any one topic</span>
+                      </td>
+                    ) : (
+                      levels.map((l) => {
+                        const on = covers.includes(l.id);
+                        return (
+                          <td class="px-[2px] text-center">
+                            <span
+                              aria-hidden="true"
+                              class:list={["inline-block size-[13px] rounded-full", on ? "bg-ink" : "border border-ink/35"]}
+                            />
+                            <span class="sr-only">{on ? "Included" : "Not included"}</span>
+                          </td>
+                        );
+                      })
+                    )}
+                    <td class="hidden py-[21px] pl-[21px] text-right whitespace-nowrap md:table-cell">
+                      <span class="font-heading text-[1.1875rem] font-extrabold tabular-nums">{p.text}</span>
+                      {p.founding && <span class="block text-xs text-ink-70">Founding price</span>}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+        <p class="mt-[21px] text-sm text-pretty text-ink-70">
+          Not sure which fits? <a href="/ai" class={textLink}>Compare every option on Red Oak AI</a>, or book the free call and we'll tell you honestly.
+        </p>
+      </div>
+    </Container>
+  </section>
+
+  <Faq items={educationFaq} heading="Questions about learning AI" />
+  <FinalCta
+    heading="Not sure where to start?"
+    body="Tell us what you want AI to do for you. On a free 20-minute call we'll pick your first topic and the right way to learn it."
+  />
+</Base>
