@@ -16,13 +16,13 @@ import { site } from "@/lib/site";
 import { h2, h3, section, split, outline } from "@/lib/ui";
 
 const founding = isFoundingActive();
-const tiers = ["power-session", "jumpstart", "build-it"].map(offer);
+const tiers = ["coaching-session", "weekly-coaching", "build-it"].map(offer);
 const audit = offer("audit");
 
 // From BRAIN 02 Offers/Ideal Clients.md + the routing table in Offer Ladder & Pricing.
 const routes = [
-  { who: "You're new to AI and want to feel confident using it", o: offer("jumpstart") },
-  { who: "You have one specific task or question", o: offer("power-session") },
+  { who: "You're new to AI and want to feel confident using it", o: offer("weekly-coaching") },
+  { who: "You have one specific task or question", o: offer("coaching-session") },
   { who: "You want to build a site, app, tool or side hustle", o: offer("build-it") },
   { who: "You're buying for a parent, partner or friend", o: offer("gift") },
   { who: "You run a business and want hours back", o: audit },

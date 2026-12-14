@@ -54,7 +54,7 @@ export const promptParts: Record<PlaybookExample["parts"][number]["kind"], strin
 export const faq = [
   {
     q: "Which one should I start with?",
-    a: "New to AI and want to feel confident: the AI Jumpstart. One specific task or question: an AI Power Session. Want to build a site, app, tool or side hustle: Build It With AI. Running a business: the AI Opportunity Audit. Not sure: book the free 20-minute call and we'll tell you.",
+    a: "New to AI and want to feel confident: Weekly AI Coaching. One specific task or question: an AI Coaching Session. Want to build a site, app, tool or side hustle: Build It With AI. Running a business: the AI Opportunity Audit. Not sure: book the free 20-minute call and we'll tell you.",
   },
   {
     q: "What if I need to cancel?",

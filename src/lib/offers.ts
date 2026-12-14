@@ -1,5 +1,5 @@
 // Every Red Oak offer and price. Mirrored from BRAIN:
-//   02 Offers/Offer Ladder & Pricing.md (updated 2026-12-10)
+//   02 Offers/Offer Ladder & Pricing.md (updated 2026-12-14, Decision Log D20)
 // Red Oak Build website packages from the Website Design vault, 02 Business Model/Offer & Pricing.md
 // (named by Offer Ladder & Pricing as their source).
 // Change a price only after the vault note changes (and a Decision Log entry). This is the only
@@ -66,29 +66,68 @@ export interface Offer {
 }
 
 export const offers: Offer[] = [
+  // D20 (2026-12-14): the AI Power Session is retired; /ai/power-session redirects to /ai/coaching.
+  // D20 offers have no founding price.
   {
-    slug: "power-session",
-    name: "AI Power Session",
-    href: "/ai/power-session",
-    full: 197,
-    founding: 147,
+    slug: "coaching-session",
+    name: "AI Coaching Session",
+    href: "/ai/coaching",
+    full: 75,
     audience: "people",
-    pitch: "90 minutes, one on one, on one goal. You leave with it done, a recording and your own prompt playbook.",
-    fit: "For one specific task or question.",
-    includes: ["90 minutes, 1:1, on one goal", "A recording of the session", "A personal prompt playbook, emailed after"],
-    action: "Book a Power Session",
+    featured: true,
+    pitch: "60 minutes, one on one, on whatever you want AI to help with. The first paid step after your free Clarity Call.",
+    fit: "For one goal, one question, or a first real session.",
+    includes: ["60 minutes, 1:1, on your goal", "You book a time right after you pay", "Online, on Zoom, Google Meet or the phone"],
+    action: "Book a coaching session",
     start: "buy",
     forWho: [
       "You have one task you want AI to handle: a report, a resume, a plan, a spreadsheet.",
       "You've tried ChatGPT and got stuck.",
-      "You'd rather pay for an answer than an hourly rate.",
+      "You want to see what working with a coach is like before you commit.",
     ],
     steps: [
       { title: "Pay and pick a time", text: "Checkout takes a minute. You book the session right after." },
       { title: "Tell us the goal", text: "A short form so we come prepared with your real task." },
-      { title: "Do it together", text: "90 minutes on Zoom, Google Meet or the phone. We work on your real task, start to finish." },
-      { title: "Keep the playbook", text: "The recording and the prompts that worked land in your inbox." },
+      { title: "Do it together", text: "60 minutes on your real task, start to finish." },
     ],
+  },
+  {
+    slug: "weekly-coaching",
+    name: "Weekly AI Coaching",
+    href: "/ai/coaching",
+    full: 260,
+    per: "/mo",
+    audience: "people",
+    featured: true,
+    pitch: "A 60-minute 1:1 session every week, plus the AI Journey lessons and your own playbook. Cancel anytime.",
+    fit: "For getting good at AI week by week, with someone in your corner.",
+    includes: [
+      "4 × 60-minute 1:1 sessions per billing month (no rollover)",
+      "AI Journey access: lessons, homework, progress map",
+      "My Playbook: your prompts and setups, kept for you",
+      "Billed monthly; cancel anytime, effective at the end of the paid month",
+    ],
+    action: "Start weekly coaching",
+    // TODO(T2): monthly subscriptions aren't sold online yet (Checkout runs in payment mode only).
+    // Until the subscription flow ships, this offer books the free Clarity Call.
+    start: "call",
+  },
+  {
+    slug: "cohort",
+    name: "AI Journey Live",
+    href: "/ai/cohort",
+    full: 297,
+    audience: "people",
+    pitch: "Four weeks, one 90-minute live group call a week, following the AI Journey with 8 to 12 people.",
+    fit: "For learning with a group at a lower price than 1:1.",
+    includes: [
+      "4 weeks, one 90-minute live group call a week",
+      "8 to 12 seats",
+      "Runs with at least 6 people; otherwise a full refund",
+    ],
+    action: "Join the waitlist",
+    // TODO(T3/E1): seat cap, cohort_id and dates arrive with the cohort build. Waitlist until then.
+    start: "waitlist",
   },
   {
     slug: "jumpstart",
@@ -190,10 +229,11 @@ export const offers: Offer[] = [
     full: 49,
     per: "/mo",
     audience: "people",
-    pitch: "A monthly live group Q&A, a new-tools briefing and the recordings. Keep up without keeping track.",
-    fit: "For staying current after a program.",
-    includes: ["A monthly live group Q&A", "A new-tools briefing every month", "Recordings of every session"],
+    pitch: "Learn at your own pace with the AI Journey lessons, plus a monthly live group Q&A and the recordings.",
+    fit: "For learning on your own, with a monthly live Q&A.",
+    includes: ["AI Journey access: lessons, homework, progress map", "A monthly live group Q&A", "Recordings of every session"],
     action: "Join the waitlist",
+    // Opens with the 2027-01-25 launch (D20). TODO(T2): subscription checkout; waitlist until then.
     start: "waitlist",
   },
   {

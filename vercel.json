@@ -6,6 +6,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ai/power-session",
+      "destination": "/ai/coaching",
+      "permanent": true
+    },
+    {
       "source": "/insights",
       "destination": "/build",
       "permanent": false

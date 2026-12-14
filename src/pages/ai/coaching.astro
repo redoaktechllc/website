@@ -1,0 +1,25 @@
+---
+// TODO(copy): placeholder until the copy deck for /ai/coaching is approved. The redesign replaces
+// this with a page that sells the AI Coaching Session and Weekly AI Coaching side by side.
+import OfferPage from "@/components/site/OfferPage.astro";
+import { offer, usd } from "@/lib/offers";
+const session = offer("coaching-session");
+const weekly = offer("weekly-coaching");
+---
+
+<OfferPage
+  offer={session}
+  title="One hour, one on one, on what you want AI to do for you."
+  metaTitle="AI Coaching Session: 60 minutes 1:1"
+  description="A 60-minute one-on-one AI coaching session on your goal. Book a time right after you pay."
+  faq={[
+    {
+      q: "What's your hourly rate?",
+      a: `We don't bill by the hour. The AI Coaching Session is the closest thing: 60 minutes on your goal for ${usd(session.full!)}.`,
+    },
+    {
+      q: "Can I meet every week?",
+      a: `Yes. Weekly AI Coaching is four 60-minute sessions a month for ${usd(weekly.full!)}, billed monthly, cancel anytime.`,
+    },
+  ]}
+/>
