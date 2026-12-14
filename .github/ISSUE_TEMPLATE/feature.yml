@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose an improvement and define how we will verify it.
+title: "feat: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who needs this and what are they trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change and affected routes
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How will we know it works?
+    validations:
+      required: true

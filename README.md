@@ -1,19 +1,19 @@
-# Red Oak — company website
+# Red Oak: website
 
-The official marketing site for **Red Oak LLC**, a web-design studio for local businesses in Northeast Ohio.
+The website of **Red Oak Tech LLC** at [redoakllc.tech](https://redoakllc.tech): home of Red Oak AI, Red Oak Build and Red Oak Labs, with Stripe-hosted checkout for fixed-price offers.
 
-Bespoke, zero-dependency static site (HTML + CSS + vanilla JS). No framework, no build step. Hosted on Vercel; custom domain `redoakllc.tech`.
+Astro 5 (static) + React islands + Tailwind v4 + shadcn/ui, hosted on Vercel.
 
 ## Develop
-
 ```bash
-node scripts/serve.mjs      # http://localhost:4321
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # static output in dist/
+npm run preview   # serve dist/ locally
 ```
 
 ## Deploy
+Work on a branch → Vercel preview → owner review → merge to `main` → Vercel builds production. Nobody deploys production by hand.
 
-Push to `main` → Vercel auto-deploys.
-
-## Notes
-
-Business model, pricing and brand live in the Obsidian vault (see `CLAUDE.md`). Never invent facts about the business; quote prices only from the vault's `Offer & Pricing` note.
+## Where things come from
+Business facts, offers, prices and voice live in the company vault (`~/Desktop/Red Oak Consulting`), not in this repo. Rules for AI agents: [`CLAUDE.md`](CLAUDE.md) (Claude Code) and [`AGENTS.md`](AGENTS.md) (Codex and others). Where to edit what: [`EDITING.md`](EDITING.md).

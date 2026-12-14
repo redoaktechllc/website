@@ -1,0 +1,19 @@
+---
+// TODO(legal): owner review. Plain-English draft describing what this site actually does today.
+import LegalPage from "@/components/site/LegalPage.astro";
+import { site } from "@/lib/site";
+---
+
+<LegalPage title="Privacy" description="What Red Oak collects on this website and how we use it." path="/legal/privacy" updated="December 14, 2026">
+  <p>{site.legalName} ("Red Oak", "we") runs redoakllc.tech. This page explains what we collect and why, in plain English.</p>
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>What you send us.</strong> If you use our contact form, we receive your name, email, phone (if given) and message. The form is delivered to our inbox by Web3Forms.</li>
+    <li><strong>Payments.</strong> Payments are handled by Stripe. We never see or store your full card number.</li>
+    <li><strong>Basic server logs.</strong> Our host, Vercel, keeps standard technical logs (such as IP address and pages requested) to run and protect the site.</li>
+  </ul>
+  <h2>How we use it</h2>
+  <p>To reply to you, deliver what you bought, and run our business. We don't sell your information, and we don't use advertising trackers on this site.</p>
+  <h2>Your choices</h2>
+  <p>Ask us to see, correct or delete what we hold about you at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+</LegalPage>

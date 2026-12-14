@@ -1,0 +1,70 @@
+---
+// Clarity Call booking. TODO(owner): Cal.com event → set site.calLink and the embed replaces the form.
+// TODO(copy): not yet approved by the copy deck (task 1.1).
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import ContactForm from "@/components/islands/ContactForm";
+import { site } from "@/lib/site";
+import { h1, h3, lede, cta, textLink } from "@/lib/ui";
+
+const expect = [
+  { title: "Tell us your goal", text: "For you, your business or someone else. Nothing to prepare." },
+  { title: "Get one quick win", text: "Something you can use with AI the same day." },
+  { title: "Hear the right next step", text: "An honest recommendation, even if it's free resources." },
+];
+---
+
+<Base
+  title="Book a free 20-minute AI Clarity Call"
+  description="A free 20-minute call. Tell us your goal, leave with one quick win and an honest recommendation for your next step."
+  path="/book"
+>
+  <section class="pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
+    <Container>
+      <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,29rem)] lg:items-start">
+        <div>
+          <h1 class={h1 + " max-w-[16ch]"}>Book a free 20-minute AI Clarity Call.</h1>
+          <p class={lede + " mt-[21px] max-w-[34rem] text-ink-70"}>
+            There are no dumb questions. Call us now, or send a note and we'll reply within one business day to set a time.
+          </p>
+          <div class="mt-[34px] flex flex-col gap-[13px] sm:flex-row sm:items-center sm:gap-[21px]">
+            <a href={site.phoneHref} data-primary-cta data-event="book_click" class={cta + " w-full tabular-nums sm:w-auto"}>
+              Call {site.phoneDisplay}
+            </a>
+            <a href={`mailto:${site.email}`} class={textLink + " inline-flex min-h-11 items-center justify-center sm:justify-start"}>{site.email}</a>
+          </div>
+
+          <ol class="mt-[55px] border-t border-line">
+            {
+              expect.map((e, i) => (
+                <li class="grid grid-cols-[34px_1fr] gap-x-[13px] border-b border-line py-[21px]">
+                  <span class="font-heading font-extrabold tabular-nums text-ink-70">{i + 1}</span>
+                  <div>
+                    <h2 class={h3}>{e.title}</h2>
+                    <p class="mt-[5px] text-pretty text-ink-70">{e.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mt-[21px] text-sm text-ink-70">On Zoom, Google Meet or the phone. Anywhere in the US.</p>
+        </div>
+
+        <div id="form">
+          {
+            site.calLink ? (
+              <iframe
+                src={site.calLink}
+                title="Pick a time for your free AI Clarity Call"
+                class="h-[680px] w-full rounded-[13px] border border-line bg-white"
+                loading="lazy"
+              />
+            ) : (
+              <ContactForm client:load />
+            )
+          }
+        </div>
+      </div>
+    </Container>
+  </section>
+</Base>

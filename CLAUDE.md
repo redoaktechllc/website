@@ -1,97 +1,83 @@
-# CLAUDE.md — Red Oak company website
+> **Company brain:** `/Users/giancarlo/Desktop/Red Oak Consulting` is now the source of truth for the business, offers, prices and facts. Read its `AGENTS.md` first, then `08 Roadmap/Projects/Website Rework/`. Anything below that points to `~/Desktop/Website Design` is outdated (task 0.3 rewrites it).
 
-This repo is **Red Oak's own marketing site** (the site that sells Red Oak's services). It is **not** a client site.
+# CLAUDE.md: Red Oak website (redoakllc.tech)
 
-## Source of truth: the Obsidian vault
+The website of **Red Oak Tech LLC**, a software development and AI consulting firm with three divisions: **Red Oak AI** (coaching and implementation; the priority), **Red Oak Build** (dev studio) and **Red Oak Labs** (products). The site is the firm's home and **takes payments** through Stripe-hosted checkout. You are the coding agent for this repo.
 
-Red Oak's business model, pricing, and brand are the source of truth in the Obsidian vault at:
+## Source of truth: BRAIN (the Obsidian vault)
+BRAIN = `/Users/giancarlo/Desktop/Red Oak Consulting`. It beats this file, the code and your memory. Newest Decision Log entry wins. Use the `red-oak-brain` skill (`.claude/skills/red-oak-brain/`) to find the right note.
 
-```
-/Users/giancarlo/Desktop/Website Design
-```
-
-**Before changing copy or pricing, read** that vault's `CLAUDE.md` and `02 Business Model/Offer & Pricing.md`. Other key notes: `02 Business Model/Ownership & Hosting Models.md`, `08 Roadmap/Decision Log.md` (newest decision wins), `10 AI Team/Design Playbook.md` + `Niche Design Recipes.md` (design taste + anti-slop list).
-
-**Hard rule — never invent facts** about the business: no fake reviews, ratings, review counts, stats, "years in business", awards, or clients. If something is unknown, leave a visible `TODO:` or ask. Quote prices **only** from `Offer & Pricing.md`.
-
-## Confirmed facts (from the owner, 2026-11-04)
-
-| Field | Value |
+| Read | Path (inside BRAIN) |
 |---|---|
-| Legal name (footer) | **Red Oak LLC** *(owner wrote "Read Oak LLC" — treated as a typo; confirm vs "Red Oak Tech LLC" given the `redoaktechllc` GitHub org)* |
-| Domain | `redoakllc.tech` |
-| Email | `redoakllc@proton.me` (display + Web3Forms destination) |
-| Phone | (234) 237-8715 → `tel:+12342378715` |
-| Social | none yet (skipped — no footer icons) |
-| Founders | Giancarlo Zaccaudelli (founder, raised in Cleveland, OH) + Will Ryan; launched Fall 2026 |
-| Market | Northeast Ohio |
-| Proof assets | none yet — do NOT fabricate testimonials/portfolio |
-| Founding offer | featured: $497 setup (first 3 clients) + $79/mo, for a testimonial + 2 referrals |
-| Repo | `github.com/redoaktechllc/website` |
-| Host | Vercel (owner's existing/"already built" project) |
-| Form backend | Web3Forms (public access key `3c1c8805-9c09-4215-b9ce-2c5383b1d6e6`) |
+| Rules (override everything) | `AGENTS.md` |
+| Website plan, site map, design direction | `08 Roadmap/Projects/Website Rework/Website Rework - Brief.md` |
+| Website tasks (check a box only when its **Done when** is true) | `08 Roadmap/Projects/Website Rework/Website Rework - Tasks.md` |
+| Session log (one dated entry per session) | `08 Roadmap/Projects/Website Rework/Website Rework - Log.md` |
+| **Prices** (the only source) | `02 Offers/Offer Ladder & Pricing.md` |
+| Legal name, contact, accounts | `01 Company/Business Facts.md` |
+| Voice, tagline, CTAs, banned words | `03 Marketing/Messaging & Brand Voice.md` |
+| Segments and which offer fits whom | `02 Offers/Ideal Clients.md` |
+| Proof (the only allowed proof) | `01 Company/Company Overview.md` → Proof |
+| Payments and division separation | `07 Operations/Payments & Revenue Architecture.md` |
+| Decisions | `01 Company/Decision Log.md` |
+| Agent lanes, folders, cron registry | `07 Operations/AI Operating System.md` · `07 Operations/Workspace Registry.md` |
+| Approved page copy | `09 Agent Inbox/` (copy deck with `status: approved`) |
 
-### Pricing shown on the site (from `Offer & Pricing.md` — "starting at" framing)
-- **Launch** (most popular): from **$997** setup + **$79/mo** care plan — 1-page site, 2 revisions.
-- **Growth**: from **$1,997** setup + **$99/mo** — up to 5 pages, 3 revisions.
-- **Subscription**: from **$199** setup + **$129/mo** (12-month min; studio-owned until ~$500 buyout).
-- Care plan ($79/mo): hosting + SSL, domain/DNS management, up to 30 min edits/mo, uptime + broken-link checks, support within 1 business day, quarterly health check.
+Facts you'll use constantly (verify in BRAIN if in doubt): legal name **Red Oak Tech LLC** · redoakllc@proton.me · (234) 237-8715 → `tel:+12342378715` · remote-first US, home market Northeast Ohio · tagline "Make AI work for you" · primary CTA "Book a free 20-minute AI Clarity Call".
+
+## Rules
+1. **Prices only from `Offer Ladder & Pricing.md`**, mirrored in **one** code file (`src/lib/offers.ts`, header comment names the vault note). Founding prices: on until 2027-01-31 **or** the manual `foundingOpen` switch is off (D14). Never invent a discount.
+2. **Never invent proof or facts.** No testimonials, reviews, stats, client logos, credentials or years in business that BRAIN doesn't list. Unknown → visible `TODO:` + a note in the Log.
+3. **Copy comes from the approved copy deck** in `09 Agent Inbox/`. Until it's approved, use placeholder copy clearly marked `TODO(copy):`.
+4. **Secrets only in Vercel environment variables.** Never in code, `.env` files in git, BRAIN or logs. Stripe: test mode until the owner switches.
+5. **Branches only** (`rework/*`, `feat/*`). Never push `main`, merge, or deploy to production without the owner's OK. Never send emails or spend money.
+6. **One code repo:** all Red Oak code lives here. If something needs a new repo, propose it in `09 Agent Inbox/`; the owner creates it.
+7. **Lanes:** StarNet writes copy and marketing into BRAIN; Hermes maintains `.claude/` tools (in its own worktree) and runs all schedules. Don't edit their files; suggest changes in `09 Agent Inbox/` (agent name `claude`).
+8. When BRAIN is unclear or contradicts itself, ask the owner once with a recommended answer.
 
 ## Tech stack
+**Astro 5** (static output) + **React islands** (`@astrojs/react`) + **Tailwind v4** (`@tailwindcss/vite`) + **shadcn/ui** (Base UI primitives, `base-nova` style; `src/components/ui/`). Ships zero JS except React islands (today only the contact form); the header menu uses a small inline script. Hosted on Vercel (preset Astro, output `dist`).
+- **Payments:** Phase 2 = buy buttons link to Stripe **Payment Links** (no server code). Phase 3 = add `@astrojs/vercel`, keep pages prerendered, add only `/api/checkout` (Checkout Sessions) and `/api/stripe-webhook` (signature verified, idempotent). Card data never touches our pages.
+- Booking: Cal.com embed · Email list: Kit forms · Workshops: Luma or Kit · Analytics: Vercel Web Analytics (`book_click`, `buy_click`, `signup`) · Fallback "ask a question" form: Web3Forms island.
+- TODO: Astro 5 has open security advisories whose fix is Astro 7 (see the Log, 2026-12-10). Upgrade decision is part of the Phase 1 plan.
 
-**Astro 5** (static output) + **React islands** (`@astrojs/react`) + **Tailwind v4** (`@tailwindcss/vite`) + **shadcn/ui** (Base UI primitives, `base-nova` style; components in `src/components/ui/`). Prerendered to static HTML by `astro build`; ships **zero JS except the contact-form island** (the header mobile menu + scroll-state use a small inline vanilla `<script>`, not React). Deployed on Vercel (framework preset: Astro, output `dist`).
-
-> This stack **overrides Decision Log D8** (previously zero-dependency static HTML/CSS/JS). See the newest Decision Log entry. Brand colors/tokens live in `src/styles/global.css` (`@theme` + shadcn CSS variables remapped to red/black/white), not a hand-written stylesheet.
-
-### Design direction — Red / Black / White (brand identity)
-- From the owner's logo sheet `brand/Red Oak Monogram Concepts.png` (**Concept 1 chosen**). Logo mark extracted to `public/assets/logo-mark.png` (R + red oak leaf, transparent); favicons `favicon-64.png` + `apple-touch-icon.png`; social card `og.png`.
-- Colors (CSS vars in `src/styles/global.css`): `--paper #F7F6F4`, `--sand #EEECE8`, `--ink #17161A`, `--char #161419` (hero/header), `--char-800 #1F1C24` (care-plan dark), `--oxblood #2A0E14` (contact dark), `--brand #D81E2C` (brand red, actions), `--brand-300 #F2616B` (red on dark). Also mapped onto shadcn tokens (`--primary` = brand red, etc.). White text on brand red = 5:1.
-- Type: **Archivo** (display/headings) + **Inter** (body). No serif.
-- Follow the vault's anti-slop list. Judge the 390px phone view first. The call action is the most visible thing on a phone; phone number is a `tel:` link.
-- **Design engine:** the **ui-ux-pro-max** skill is installed at `.claude/skills/` (run `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system`). Its output is a recommendation only — the vault's anti-slop rules and the owner's explicit choices win on conflict.
+## Design
+- Keep the **R + oak leaf monogram** (`public/assets/logo-mark.png`; source art in `brand/`, not served), **red/black/white**, **Archivo** (display) + **Inter** (body). No serif. Tokens live in `src/styles/global.css` (`@theme` + shadcn variables): `--paper #F7F6F4`, `--sand #EEECE8`, `--ink #17161A`, `--char #161419`, `--char-800 #1F1C24`, `--oxblood #2A0E14`, `--brand #D81E2C`, `--brand-300 #F2616B` (red on dark).
+- Direction (Brief): a modern tech firm that builds things. Real screenshots, confident type, fewer boxes and checkmark lists, clear pricing cards. **Phone (390px) first; one primary action per screen.**
+- Anti-slop: no gradient blobs, glassmorphism, icon-in-rounded-square grids, emoji, fake dashboards. Tools: `unslop-ui` skill, `ui-ux-pro-max` (`python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system`, recommendations only), `red-oak-design-reviewer` agent. Scoring rubric: `~/Desktop/Website Design/10 AI Team/Design Playbook.md` (design reference only, never business facts).
 
 ## Layout
-
 ```
-src/pages/index.astro        landing page — composes the section components below
-src/pages/insights/          index.astro (hub) + [...slug].astro (renders articles)
-src/pages/404.astro
-src/content/insights/*.md    the 3 articles (Astro content collection; see src/content.config.ts)
-src/components/sections/     Hero, HowItWorks, WhatYouGet, Pricing, CarePlan,
-                             FoundingOffer, About, Insights, Contact (.astro)
-src/components/              Header, Footer, CallBar, Container, SectionHead,
-                             PageHero, Icon, RingMark (.astro)
-src/components/islands/      ContactForm.tsx  (the only React island — Web3Forms + sonner toast)
-src/components/ui/           shadcn components (button, card, input, textarea, label, badge, sonner…)
-src/layouts/Base.astro       HTML shell: head/meta/OG/JSON-LD + Header/Footer/CallBar
-src/lib/site.ts              site constants + all section content (phone, pricing, steps, posts…)
-src/styles/global.css        Tailwind v4 theme: brand tokens + shadcn vars + type/space/elevation
-public/                      static assets served as-is: logo-mark.png, favicons, og.png,
-                             robots.txt, sitemap.xml (NO HTML — pages come from src/)
-brand/                       source brand art — NOT served
-.claude/skills/              ui-ux-pro-max design engine — NOT served
-astro.config.mjs             react() + tailwindcss() vite plugin, output: 'static'
-vercel.json                  framework=astro, outputDirectory=dist, cleanUrls, headers, caching
+src/pages/                   routes (site map: see the Brief). Today: index, insights/, 404
+src/components/sections/     page sections (.astro)
+src/components/              Header, Footer, CallBar, Container, SectionHead, PageHero, Icon, RingMark
+src/components/islands/      React islands (ContactForm.tsx)
+src/components/ui/           shadcn components
+src/content/insights/*.md    articles (content collection, src/content.config.ts)
+src/layouts/Base.astro       head/meta/OG/JSON-LD + Header/Footer/CallBar
+src/lib/site.ts              site constants + section content (→ site config with divisions, task 1.2)
+src/lib/offers.ts            (task 1.3) every offer and price, mirrored from BRAIN
+src/styles/global.css        Tailwind v4 theme + brand tokens
+public/                      static assets (logo, favicons, og.png, robots.txt, sitemap.xml)
+shots/                       screenshots (git-ignored); baseline in shots/baseline-2026-12/
+astro.config.mjs · vercel.json
 ```
-
-To edit copy or pricing, change `src/lib/site.ts` (most content) or the relevant section component; article text lives in `src/content/insights/*.md`.
 
 ## Run locally
-
 ```
 npm install
-npm run dev        # http://localhost:4321  (astro dev, hot reload)
-npm run build      # → dist/  (static output that actually deploys)
-npm run preview    # serve the built dist/ locally
+npm run dev        # http://localhost:4321
+npm run build      # → dist/ (what deploys)
+npm run preview    # serve dist/ locally
 ```
+Node: v26 locally (Vercel default 26.x).
 
-## Quality gates (before deploy)
-
-1. `npm run build` must pass clean (no type/content errors).
-2. Phone (390px) + desktop screenshots of the built site — read them, fix anything generic/broken.
-3. Playwright browser check: nav (mobile menu toggle), `tel:`/`mailto:` links, contact-form hydration, console errors, keyboard focus, reduced-motion, phone + desktop widths.
-4. Score against the vault Design Playbook rubric (8+/10 to ship).
+## Quality gates (before asking for a preview review)
+1. `npm run build` passes clean.
+2. Phone (390px) + desktop (1440px) screenshots of the built site; read them and fix anything generic or broken.
+3. Playwright check at both widths: nav + mobile menu, `tel:`/`mailto:` links, buy and book buttons go to the right place, islands hydrate, no console errors, keyboard focus, reduced motion.
+4. Lighthouse mobile ≥ 90 for performance, accessibility and SEO.
+5. Design score ≥ 8/10 (`red-oak-design-reviewer`). Prices match BRAIN (`site-copy-fact-checker`).
 
 ## Deploy
-
-Push to `main` on `github.com/redoaktechllc/website` → Vercel builds (`astro build`) and deploys `dist/`. Custom domain `redoakllc.tech` connected in the Vercel project (set DNS at the registrar). Verify HTTPS + domain resolve before calling it live.
+Work on a branch → Vercel **preview** deployment → owner reviews → owner OKs the merge to `main` → Vercel builds production at redoakllc.tech. Never run a production deploy yourself.

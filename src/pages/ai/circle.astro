@@ -1,0 +1,43 @@
+---
+// AI Circle: waitlist until it opens (opens once 10 clients have finished a program).
+// TODO(copy): not yet approved by the copy deck (task 1.1). TODO(owner): Kit waitlist form.
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Price from "@/components/site/Price.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import { offer } from "@/lib/offers";
+
+const o = offer("circle");
+---
+
+<Base
+  title="AI Circle: a monthly AI membership"
+  description="A monthly live group Q&A, a new-tools briefing and recordings. Opening soon; join the waitlist."
+  path="/ai/circle"
+>
+  <PageHero
+    title="Keep up with AI without keeping track."
+    lede={o.pitch + " The Circle opens once our first 10 clients have finished a program."}
+    crumb={{ label: "Red Oak AI", href: "/ai" }}
+    cta={{ label: "Join the waitlist", href: "/book?topic=circle" }}
+  >
+    <div slot="aside" class="rounded-[13px] border border-line bg-white p-[21px] shadow-soft lg:p-[34px]">
+      <div class="flex items-baseline justify-between gap-[13px]">
+        <p class="font-heading text-[1.0625rem] font-bold">{o.name}</p>
+        <span class="rounded-full border border-line px-[13px] py-[3px] text-xs font-medium">Opening soon</span>
+      </div>
+      <div class="mt-[21px]"><Price offer={o} /></div>
+      <ul class="mt-[21px] border-t border-line">
+        {
+          o.includes.map((item) => (
+            <li class="flex gap-[13px] border-b border-line py-[13px] text-[0.9375rem] leading-[1.45] text-pretty">
+              <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+              <span class="min-w-0 flex-1">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </PageHero>
+  <FinalCta heading="Want to start now?" body="The AI Jumpstart gets you using AI with confidence in three weeks. Book a free call and we'll help you pick." />
+</Base>

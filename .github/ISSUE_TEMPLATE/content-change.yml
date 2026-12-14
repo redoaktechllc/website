@@ -1,0 +1,24 @@
+name: Content change
+description: Align page content with an approved vault source.
+title: "content: "
+body:
+  - type: input
+    id: route
+    attributes:
+      label: Page route and section
+    validations:
+      required: true
+  - type: input
+    id: vault
+    attributes:
+      label: Approved vault note link and heading
+      description: Use a note reference only. Do not paste private copy or client details.
+      placeholder: '[[Note title#Section]]'
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What no longer matches the approved source?
+    validations:
+      required: true

@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible website problem.
+title: "fix: "
+body:
+  - type: input
+    id: route
+    attributes:
+      label: Affected route, browser and viewport
+      placeholder: /insights, Safari, 390px
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include steps and any safe screenshot. Omit client information and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected versus actual behavior
+    validations:
+      required: true

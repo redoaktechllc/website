@@ -1,0 +1,59 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "/Users/giancarlo/Desktop/Red Oak Consulting"
+    ],
+    "allow": [
+      "Bash(git status)",
+      "Bash(git status --short)",
+      "Bash(git diff --stat)",
+      "Bash(git log -1 --oneline)",
+      "Bash(git worktree list)",
+      "Bash(npm run dev)",
+      "Bash(npm run preview)",
+      "Bash(npm run build)",
+      "Bash(node .claude/hooks/check.mjs)",
+      "Bash(node .claude/scripts/qa.mjs)",
+      "Read(//Users/giancarlo/Desktop/Red Oak Consulting/AGENTS.md)",
+      "Read(//Users/giancarlo/Desktop/Red Oak Consulting/08 Roadmap/Projects/Website Rework/Website Rework - Brief.md)"
+    ],
+    "deny": [
+      "Read(//**/.env*)",
+      "Edit(//**/.env*)",
+      "Read(//Users/giancarlo/Desktop/Red Oak Consulting/04 Sales/Clients/**)",
+      "Edit(//Users/giancarlo/Desktop/Red Oak Consulting/04 Sales/Clients/**)",
+      "Read(/node_modules/**)",
+      "Read(/dist/**)",
+      "Read(/brand/*.png)",
+      "Read(/shots/baseline-*/**)",
+      "Read(/shots/archive/**)",
+      "Read(/package-lock.json)",
+      "Edit(/.claude/**)",
+      "Bash(vercel *)",
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "Bash(stripe *)",
+      "Bash(npm install *)",
+      "Bash(npm ci *)",
+      "Bash(npx *)",
+      "Bash(rm *)",
+      "mcp__plugin_vercel_vercel__*",
+      "mcp__vercel__*"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-tool-use.mjs\" || exit 2",
+            "timeout": 240,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

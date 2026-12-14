@@ -1,0 +1,25 @@
+---
+// TODO(legal): owner review. Plain-English draft from BRAIN payment and refund rules.
+import LegalPage from "@/components/site/LegalPage.astro";
+import { site } from "@/lib/site";
+---
+
+<LegalPage title="Terms" description="The terms for using redoakllc.tech and buying Red Oak programs and services." path="/legal/terms" updated="December 14, 2026">
+  <p>These terms cover redoakllc.tech and the programs and services sold by {site.legalName} ("Red Oak", "we").</p>
+  <h2>What you're buying</h2>
+  <p>Each program and service is described on its page, including what's included and the price. Prices are in US dollars.</p>
+  <h2>Payment</h2>
+  <ul>
+    <li>Programs and sessions are paid up front by card through Stripe.</li>
+    <li>Build It With AI at full price can be paid in 2 payments. Founding prices are one payment.</li>
+    <li>Sprints and custom builds are 50% to start and 50% on delivery. Retainers are billed monthly in advance.</li>
+  </ul>
+  <h2>Refunds and rescheduling</h2>
+  <p>See our <a href="/legal/refunds">refund policy</a>.</p>
+  <h2>About AI</h2>
+  <p>
+    AI tools can make mistakes, including confidently making things up. We teach you to double-check what they produce, and you are responsible for how you use the results, especially for health, legal, financial or other important decisions.
+  </p>
+  <h2>Questions</h2>
+  <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>.</p>
+</LegalPage>

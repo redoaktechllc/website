@@ -1,0 +1,32 @@
+---
+// After Stripe checkout (Phase 2 Payment Links / Phase 3 Checkout Sessions point here).
+// TODO(owner): once Cal.com exists, the button books session 1 directly.
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Steps from "@/components/site/Steps.astro";
+import { site } from "@/lib/site";
+import { h2, section } from "@/lib/ui";
+---
+
+<Base title="You're in" description="Payment received. Book your first session." path="/checkout/success" noindex>
+  <PageHero
+    title="You're in. Let's book your first session."
+    lede="Your payment went through and a receipt is on its way to your email. Pick a time for session one now."
+    cta={{ label: "Book your first session", href: site.calLink || "/book" }}
+    secondary={{ label: `Or call ${site.phoneDisplay}`, href: site.phoneHref }}
+  />
+  <section class={section + " border-t border-line"} aria-labelledby="next">
+    <Container>
+      <h2 id="next" class={h2}>What happens next</h2>
+      <Steps
+        class="mt-[34px] md:mt-[55px]"
+        steps={[
+          { title: "Book session one", text: "Pick a time that suits you. Online, anywhere in the US." },
+          { title: "Tell us your goal", text: "A short note on what you want from it, so we come prepared." },
+          { title: "Start", text: "We work on your real tasks from the first session. Need to move it? Give us 24 hours' notice." },
+        ]}
+      />
+    </Container>
+  </section>
+</Base>

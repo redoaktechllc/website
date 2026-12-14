@@ -1,0 +1,14 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import { site } from "@/lib/site";
+---
+
+<Base title="Checkout cancelled" description="No payment was taken." path="/checkout/cancelled" noindex>
+  <PageHero
+    title="No problem. Nothing was charged."
+    lede="Not sure it's the right fit, or have a question first? Book the free 20-minute call and we'll help you pick, no pressure."
+    cta={{ label: site.cta.label, href: site.cta.href }}
+    secondary={{ label: "Back to Red Oak AI", href: "/ai" }}
+  />
+</Base>

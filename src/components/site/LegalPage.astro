@@ -1,0 +1,50 @@
+---
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import { h1 } from "@/lib/ui";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  updated: string;
+}
+const { title, description, path, updated } = Astro.props;
+---
+
+<Base title={title} description={description} path={path}>
+  <article class="pt-[34px] pb-[89px] lg:pt-[89px] lg:pb-[144px]">
+    <Container>
+      <h1 class={h1}>{title}</h1>
+      <p class="mt-[13px] text-sm text-ink-70">Last updated {updated}</p>
+      <div class="legal mt-[34px] max-w-[68ch] border-t border-line pt-[34px]">
+        <slot />
+      </div>
+    </Container>
+  </article>
+</Base>
+
+<style>
+  .legal :global(h2) {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.3125rem;
+    line-height: 1.2;
+    margin-top: 2.125rem;
+  }
+  .legal :global(p),
+  .legal :global(ul) {
+    margin-top: 0.8125rem;
+    line-height: 1.618;
+    color: var(--color-ink-70);
+  }
+  .legal :global(ul) {
+    list-style: disc;
+    padding-left: 1.3rem;
+  }
+  .legal :global(a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

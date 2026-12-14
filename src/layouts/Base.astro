@@ -1,47 +1,48 @@
 ---
+// Site shell: head/meta/OG/JSON-LD, header (React Bits PillNav on tablet and up, a static menu on
+// phones), footer and the phone call bar. Promoted from Draft B v3's DraftShell (owner-picked 2026-12-11).
 import "@/styles/global.css";
-import { site } from "@/lib/site";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import CallBar from "@/components/CallBar.astro";
+import Container from "@/components/Container.astro";
+import Icon from "@/components/Icon.astro";
+import PillNav from "@/components/islands/PillNav.tsx";
+import { buttonVariants } from "@/components/ui/button";
+import { site, nav, divisions, legal } from "@/lib/site";
 
 interface Props {
   title: string;
   description: string;
+  /** Canonical path, e.g. "/ai/jumpstart". Defaults to the current URL path. */
   path?: string;
-  ogTitle?: string;
-  ogDescription?: string;
-  jsonLd?: boolean;
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page (an Offer, an FAQ). */
+  schema?: Record<string, unknown>[];
 }
 
-const {
-  title,
-  description,
-  path = "/",
-  ogTitle = title,
-  ogDescription = description,
-  jsonLd = false,
-} = Astro.props;
-
-const canonical = new URL(path, site.url).href;
+const { title, description, noindex = false, schema = [] } = Astro.props;
+const path = Astro.props.path ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
+const canonical = new URL(path || "/", site.url).href;
 const ogImage = new URL("/assets/og.png", site.url).href;
+const fullTitle = path === "/" || path === "" ? title : `${title} | Red Oak`;
 
-const schema = {
+// Which top-level section this page belongs to, for the nav highlight.
+const current = "/" + (path.split("/")[1] ?? "");
+const active = nav.find((n) => n.href === current)?.href ?? "";
+
+const org = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: site.legalName,
-  description:
-    "Web design studio building fast, modern websites for local businesses in Northeast Ohio.",
+  alternateName: site.name,
+  description: "Red Oak teaches people and small businesses to use AI, builds AI tools and software, and runs its own products.",
+  slogan: site.tagline,
   url: site.url + "/",
+  logo: new URL("/assets/logo-mark.png", site.url).href,
   email: site.email,
-  telephone: "+1-234-237-8715",
-  areaServed: site.region,
-  founder: [
-    { "@type": "Person", name: "Giancarlo Zaccaudelli" },
-    { "@type": "Person", name: "Will Ryan" },
-  ],
-  foundingDate: "2026",
+  telephone: site.phoneSchema,
+  areaServed: "US",
+  founder: { "@type": "Person", name: site.founder },
 };
+const ldJson = [org, ...schema];
 ---
 
 <!doctype html>
@@ -49,32 +50,254 @@ const schema = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/assets/favicon-64.png" sizes="any" type="image/png" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F7F6F4" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Red Oak" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={ogTitle} />
-    <meta property="og:description" content={ogDescription} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ldJson.length === 1 ? org : ldJson)} />
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
-  <body class="min-h-dvh pb-[74px] md:pb-0">
+  <body class="min-h-dvh pb-[84px] md:pb-0">
     <a
       href="#main"
       class="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-1/2 focus-visible:top-2 focus-visible:z-[100] focus-visible:-translate-x-1/2 focus-visible:rounded-md focus-visible:bg-ink focus-visible:px-4 focus-visible:py-2 focus-visible:font-semibold focus-visible:text-white"
       >Skip to content</a
     >
-    <Header />
+
+    <header id="site-header" class="sticky top-0 z-50 border-b border-line bg-background text-ink">
+      <Container>
+        <div class="flex min-h-[68px] items-center justify-between gap-4">
+          <a
+            href="/"
+            aria-label="Red Oak home"
+            class="inline-flex min-h-11 items-center gap-2.5 whitespace-nowrap font-heading text-[1.2rem] font-extrabold tracking-[-0.02em] text-ink"
+          >
+            <!-- TODO(owner): a dark-R version of the mark for light grounds (source art in brand/). -->
+            <span class="inline-flex size-9 items-center justify-center rounded-md bg-char">
+              <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="h-[17px] w-auto" />
+            </span>
+            Red Oak
+          </a>
+
+          <div class="hidden md:block">
+            <PillNav
+              client:load
+              items={nav.map((n) => ({ label: n.label, href: n.href }))}
+              activeHref={active}
+              ariaLabel="Primary"
+              theme="light"
+              surface="solid"
+              itemStyle="plain"
+              hoverEffect="glide"
+              indicator="dot"
+              size="md"
+              collapse="never"
+              barColor="#EEECE8"
+              textColor="#17161A"
+              highlightColor="#17161A"
+              style={{ fontFamily: "var(--font-sans)" }}
+            />
+          </div>
+
+          <div class="flex items-center gap-4">
+            <a
+              href={site.phoneHref}
+              class="hidden min-h-11 items-center text-[0.95rem] font-medium tabular-nums text-ink/85 transition-colors duration-200 hover:text-ink lg:inline-flex"
+              >{site.phoneDisplay}</a
+            >
+            <div class="hidden md:block">
+              <a href={site.cta.href} class={buttonVariants({ variant: "dark", size: "xl" }) + " h-10 px-4"}>
+                {site.cta.short}
+              </a>
+            </div>
+            <button
+              type="button"
+              id="nav-toggle"
+              aria-label="Open menu"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+              class="inline-flex size-11 items-center justify-center rounded-md border border-line bg-card text-ink transition-colors duration-200 hover:bg-sand md:hidden"
+            >
+              <Icon name="menu" class="size-[22px] [.open_&]:hidden" />
+              <Icon name="close" class="hidden size-[22px] [.open_&]:block" />
+            </button>
+          </div>
+        </div>
+      </Container>
+
+      <div id="mobile-menu" hidden class="border-t border-line bg-background md:hidden">
+        <Container>
+          <ul class="grid py-2">
+            {
+              nav.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={item.href === active ? "page" : undefined}
+                    class="block border-b border-line py-3.5 font-heading font-semibold text-ink"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={site.phoneHref} class="block py-3.5 font-heading font-semibold tabular-nums text-brand-ink"
+                >{site.phoneDisplay}</a
+              >
+            </li>
+          </ul>
+        </Container>
+      </div>
+    </header>
+
     <main id="main">
       <slot />
     </main>
-    <Footer />
-    <CallBar />
+
+    <footer class="bg-char text-white/80 on-dark">
+      <Container class="py-[55px] md:py-[89px]">
+        <div class="grid gap-10 md:grid-cols-12">
+          <div class="md:col-span-5">
+            <a href="/" class="inline-flex items-center gap-2.5 font-heading text-lg font-extrabold text-white">
+              <img src="/assets/logo-mark.png" alt="" width="430" height="244" loading="lazy" class="h-[22px] w-auto" />
+              Red Oak
+            </a>
+            <p class="mt-3 font-heading text-[1.3125rem] font-extrabold leading-[1.2] text-white">{site.tagline}</p>
+            <p class="mt-3 max-w-[40ch] text-pretty">{site.serviceArea}</p>
+          </div>
+          <div class="md:col-span-3">
+            <p class="font-heading font-bold text-white">Divisions</p>
+            <ul class="mt-2">
+              {
+                divisions.map((d) => (
+                  <li>
+                    <a href={d.href} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300">
+                      {d.name}
+                    </a>
+                  </li>
+                ))
+              }
+              <li>
+                <a href="/about" class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300">About</a>
+              </li>
+            </ul>
+          </div>
+          <div class="md:col-span-4">
+            <p class="font-heading font-bold text-white">Contact</p>
+            <ul class="mt-2">
+              <li>
+                <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300"
+                  >{site.email}</a
+                >
+              </li>
+              <li>
+                <a href={site.phoneHref} class="inline-flex min-h-11 items-center tabular-nums text-white transition-colors duration-200 hover:text-brand-300"
+                  >{site.phoneDisplay}</a
+                >
+              </li>
+              <li>
+                <a href={site.cta.href} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300"
+                  >{site.cta.short}</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-12 flex flex-col gap-2 border-t border-line-dark pt-6 text-sm md:flex-row md:items-center md:justify-between">
+          <p>&copy; {new Date().getFullYear()} {site.legalName}</p>
+          <ul class="flex flex-wrap gap-x-5">
+            {
+              legal.map((l) => (
+                <li>
+                  <a href={l.href} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300">
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Container>
+    </footer>
+
+    <!-- Phones: one sticky "Book a free call". Hidden while a page's own primary button is on screen
+         ([data-primary-cta]), so the first screen never shows two red buttons. -->
+    <div
+      id="call-bar"
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-[var(--ease-out)] md:hidden"
+    >
+      <a href={site.cta.href} class={buttonVariants({ variant: "default", size: "xl" }) + " w-full"}>{site.cta.short}</a>
+    </div>
+
+    <script>
+      const toggle = document.getElementById("nav-toggle");
+      const menu = document.getElementById("mobile-menu");
+      if (toggle && menu) {
+        const setOpen = (open: boolean) => {
+          menu.hidden = !open;
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+          toggle.classList.toggle("open", open);
+        };
+        toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+        menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !menu.hidden) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+      }
+
+      // Cursor spotlight on [data-spotlight] cards: pointer devices only.
+      if (window.matchMedia("(hover: hover)").matches) {
+        document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((el) => {
+          el.addEventListener("pointermove", (e) => {
+            const r = el.getBoundingClientRect();
+            el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            el.style.setProperty("--my", `${e.clientY - r.top}px`);
+          });
+        });
+      }
+
+      const bar = document.getElementById("call-bar");
+      const primaries = document.querySelectorAll("[data-primary-cta]");
+      if (bar && primaries.length && "IntersectionObserver" in window) {
+        const seen = new Set<Element>();
+        const sync = () => {
+          const hide = seen.size > 0;
+          bar.style.transform = hide ? "translateY(110%)" : "translateY(0)";
+          bar.toggleAttribute("inert", hide);
+        };
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+          sync();
+        });
+        primaries.forEach((p) => io.observe(p));
+      }
+    </script>
   </body>
 </html>
+
+<style is:global>
+  /* Start hidden when the page has its own primary button on screen; the script takes over. */
+  html.js:has([data-primary-cta]) #call-bar {
+    transform: translateY(110%);
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-brand-300);
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+// Page opener for every inner page: optional breadcrumb, h1, lede, one primary action
+// (marked data-primary-cta so the phone call bar steps aside while it's on screen), an optional
+// quiet secondary link, and an optional aside (a price card, a fact list).
+import Container from "@/components/Container.astro";
+import { h1, lede, cta as ctaClass, textLink } from "@/lib/ui";
+
+interface Props {
+  title: string;
+  lede?: string;
+  crumb?: { label: string; href: string };
+  cta?: { label: string; href: string; external?: boolean };
+  secondary?: { label: string; href: string };
+  tone?: "light" | "dark";
+}
+const { title, lede: ledeText, crumb, cta, secondary, tone = "light" } = Astro.props;
+const isDark = tone === "dark";
+const hasAside = Astro.slots.has("aside");
+---
+
+<section class:list={["relative overflow-hidden", isDark ? "bg-char text-white on-dark" : ""]}>
+  <slot name="background" />
+  <Container class="relative">
+    <div
+      class:list={[
+        "grid gap-[34px] pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[89px]",
+        hasAside && "lg:grid-cols-[1.618fr_1fr] lg:items-center lg:gap-[55px]",
+      ]}
+    >
+      <div>
+        {
+          crumb && (
+            <a
+              href={crumb.href}
+              class:list={[
+                "mb-[21px] inline-flex min-h-11 items-center gap-[8px] text-sm font-medium transition-colors duration-200",
+                isDark ? "text-white/70 hover:text-white" : "text-ink-70 hover:text-ink",
+              ]}
+            >
+              <span aria-hidden="true">&larr;</span>
+              {crumb.label}
+            </a>
+          )
+        }
+        <h1 class={h1 + " max-w-[18ch]"}>{title}</h1>
+        {ledeText && <p class:list={[lede, "mt-[21px] max-w-[36rem]", isDark ? "text-white/75" : "text-ink-70"]}>{ledeText}</p>}
+        <slot />
+        {
+          (cta || secondary) && (
+            <div class="mt-[34px] flex flex-col gap-[13px] sm:flex-row sm:items-center sm:gap-[21px]">
+              {cta && (
+                <a
+                  href={cta.href}
+                  data-primary-cta
+                  class={ctaClass + " w-full sm:w-auto"}
+                  {...(cta.external ? { rel: "noopener", target: "_blank" } : {})}
+                >
+                  {cta.label}
+                </a>
+              )}
+              {secondary && (
+                <a
+                  href={secondary.href}
+                  class:list={[
+                    "inline-flex min-h-11 items-center justify-center sm:justify-start",
+                    isDark ? "font-medium text-white underline decoration-white/35 underline-offset-4 hover:decoration-white" : textLink,
+                  ]}
+                >
+                  {secondary.label}
+                  <span aria-hidden="true" class="ml-1">&rarr;</span>
+                </a>
+              )}
+            </div>
+          )
+        }
+      </div>
+      {hasAside && <div><slot name="aside" /></div>}
+    </div>
+  </Container>
+</section>

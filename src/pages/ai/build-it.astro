@@ -1,0 +1,45 @@
+---
+import OfferPage from "@/components/site/OfferPage.astro";
+import Container from "@/components/Container.astro";
+import { offer } from "@/lib/offers";
+import { proof } from "@/lib/site";
+import { h2, lede, section, split, textLink } from "@/lib/ui";
+---
+
+<OfferPage
+  offer={offer("build-it")}
+  title="Build your website, app or side hustle with AI in 4 weeks."
+  metaTitle="Build It With AI: build your own site, app or tool in 4 weeks"
+  description="Four weeks, four 90-minute sessions. You build your own website, app, tool or side-hustle asset with AI, and it's live by the end. No developer needed."
+  stepsHeading="Four weeks, one session each"
+  faq={[
+    {
+      q: "Do I need to know how to code?",
+      a: "No. We pick tools that match your skill level, from AI site and app builders for beginners to coding assistants if you're comfortable. You don't have to choose.",
+    },
+    {
+      q: "Who owns what I build?",
+      a: "You do. It runs on your own accounts, and you leave with a doc on how to update it yourself.",
+    },
+    {
+      q: "What if I'd rather you build it for me?",
+      a: "That's Red Oak Build. Book a free call and we'll quote it.",
+    },
+  ]}
+>
+  <section class={section + " border-t border-line"} aria-labelledby="proof">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <div>
+          <h2 id="proof" class={h2 + " max-w-[20ch]"}>We build this way every day.</h2>
+          <p class={lede + " mt-[13px] max-w-[36rem] text-ink-70"}>
+            {proof.vieques.name}: {proof.vieques.text}
+          </p>
+        </div>
+        <a href={proof.vieques.href} rel="noopener" target="_blank" class={textLink + " inline-flex min-h-11 items-center gap-[8px] self-end"}
+          >See {proof.vieques.name}<span aria-hidden="true">&nearr;</span></a
+        >
+      </div>
+    </Container>
+  </section>
+</OfferPage>

@@ -1,0 +1,22 @@
+---
+import OfferPage from "@/components/site/OfferPage.astro";
+import { offer } from "@/lib/offers";
+---
+
+<OfferPage
+  offer={offer("jumpstart")}
+  title="Use AI every day, with confidence, in three weeks."
+  metaTitle="AI Jumpstart: 1:1 AI coaching for beginners"
+  description="Three one-on-one sessions over three weeks. Set up safely, learn to ask great questions and use AI for your real life and work. A custom playbook and 14 days of support."
+  stepsHeading="Three sessions, then support"
+  faq={[
+    {
+      q: "I've never used AI. Is this too advanced?",
+      a: "No. Most people start here having tried ChatGPT once or never. There are no dumb questions, and you go at your own pace.",
+    },
+    {
+      q: "What will I be able to do after?",
+      a: "Use AI safely on your phone and computer for everyday things like writing, planning, research and learning, and keep going with your own playbook of prompts that work for you.",
+    },
+  ]}
+/>

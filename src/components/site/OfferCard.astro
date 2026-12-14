@@ -1,0 +1,62 @@
+---
+// A pricing tier card. The featured card is dark with a moving border beam (styles in global.css).
+import Price from "@/components/site/Price.astro";
+import { type Offer } from "@/lib/offers";
+import { h3, cta, outline } from "@/lib/ui";
+
+interface Props {
+  offer: Offer;
+  /** Make this the dark, featured card. */
+  featured?: boolean;
+  badge?: string;
+  /** Lift the featured card out of the row (home pricing). */
+  lift?: boolean;
+}
+const { offer: o, featured = false, badge = "Start here", lift = false } = Astro.props;
+const isDark = featured;
+---
+
+<li
+  data-spotlight={isDark ? "dark" : ""}
+  class:list={[
+    "flex flex-col rounded-[13px] p-[21px] lg:p-[34px]",
+    isDark ? "beam order-first bg-char text-white shadow-soft on-dark md:order-none" : "border border-line bg-white",
+    isDark && lift && "md:-my-[21px] md:py-[34px] lg:py-[55px]",
+  ]}
+>
+  <div class="flex items-baseline justify-between gap-[13px]">
+    <h3 class={h3}>{o.name}</h3>
+    {
+      isDark && badge && (
+        <span class="shrink-0 rounded-full border border-white/25 px-[13px] py-[3px] text-xs font-medium text-white/85">{badge}</span>
+      )
+    }
+  </div>
+  <p class:list={["mt-[8px] text-sm text-pretty", isDark ? "text-white/70" : "text-ink-70"]}>{o.fit}</p>
+
+  <div class="mt-[21px] lg:mt-[34px]">
+    <Price offer={o} tone={isDark ? "dark" : "light"} />
+  </div>
+
+  <ul class:list={["mt-[21px] border-t lg:mt-[34px]", isDark ? "border-line-dark" : "border-line"]}>
+    {
+      o.includes.map((item) => (
+        <li
+          class:list={[
+            "flex gap-[13px] border-b py-[13px] text-[0.9375rem] leading-[1.45] text-pretty",
+            isDark ? "border-line-dark text-white/90" : "border-line",
+          ]}
+        >
+          <span aria-hidden="true" class:list={["select-none", isDark ? "text-brand-300" : "text-ink-70"]}>
+            &ndash;
+          </span>
+          <span class="min-w-0 flex-1">{item}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mt-auto pt-[21px] lg:pt-[34px]">
+    <a href={o.href} class={(isDark ? cta : outline) + " w-full"}>{o.action}</a>
+  </div>
+</li>

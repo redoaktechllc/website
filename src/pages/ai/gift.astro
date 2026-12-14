@@ -1,0 +1,21 @@
+---
+import OfferPage from "@/components/site/OfferPage.astro";
+import { offer } from "@/lib/offers";
+---
+
+<OfferPage
+  offer={offer("gift")}
+  title="Give the gift of AI confidence."
+  metaTitle="AI Jumpstart Gift: give 1:1 AI coaching"
+  description="Give a parent, partner or friend the AI Jumpstart: three one-on-one sessions, their own AI playbook and 14 days of support, with a printable gift certificate."
+  faq={[
+    {
+      q: "How does the person I'm giving it to start?",
+      a: "You get a printable gift certificate. They contact us to book their first session, and we take it from there at their pace.",
+    },
+    {
+      q: "What do they get?",
+      a: "The full AI Jumpstart: three one-on-one sessions over three weeks, a custom AI playbook and 14 days of email and text support.",
+    },
+  ]}
+/>

@@ -1,0 +1,36 @@
+---
+import Container from "@/components/Container.astro";
+import FaqAccordion from "@/components/FaqAccordion";
+import { site } from "@/lib/site";
+import { h2, section } from "@/lib/ui";
+
+interface Props {
+  items: { q: string; a: string }[];
+  heading?: string;
+}
+const { items, heading = "Questions, answered" } = Astro.props;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+};
+---
+
+<section class={section + " border-t border-line"} aria-labelledby="faq">
+  <Container>
+    <div class="grid gap-x-[55px] gap-y-[34px] md:grid-cols-[1fr_1.618fr]">
+      <div>
+        <h2 id="faq" class={h2}>{heading}</h2>
+        <p class="mt-[13px] max-w-[30ch] text-pretty text-ink-70">
+          Something else? Call <a
+            href={site.phoneHref}
+            class="font-medium whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+            >{site.phoneDisplay}</a
+          >.
+        </p>
+      </div>
+      <FaqAccordion client:visible items={items} />
+    </div>
+  </Container>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+</section>

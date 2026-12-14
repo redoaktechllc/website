@@ -1,7 +1,19 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "exclude": [
+    "dist",
+    "src/pages/_drafts",
+    "src/pages/_insights",
+    "src/components/drafts",
+    "src/components/sections",
+    "src/components/Header.astro",
+    "src/components/Footer.astro",
+    "src/components/CallBar.astro",
+    "src/components/PageHero.astro",
+    "src/components/RingMark.astro",
+    "src/components/islands/*.jsx"
+  ],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
