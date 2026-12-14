@@ -132,7 +132,7 @@
     line-height: 1.08;
   }
   :focus-visible {
-    outline: 3px solid var(--brand);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
     border-radius: 3px;
   }
