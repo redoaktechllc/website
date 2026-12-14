@@ -80,11 +80,11 @@ Node: v26 locally (Vercel default 26.x).
 5. Design score ≥ 8/10 (`red-oak-design-reviewer`). Prices match BRAIN (`site-copy-fact-checker`).
 
 ## Deploy
-**Auto-ship is on (owner, 2026-12-14, D18).** No pull requests for normal changes. A push to `main` makes Vercel build production at redoakllc.tech (~1 min); no `vercel` CLI needed. When a change is done, without being asked:
+**Auto-ship is on (owner, 2026-12-14, D18), same system as Explore Vieques.** No pull requests for normal changes. A push to `main` makes Vercel build production at redoakllc.tech (~1 min); no `vercel` CLI needed. When a code task is done and verified, dispatch the `red-oak-deployer` agent (or `/deploy`) with the files you edited; don't wait to be told. It runs `scripts/ship/changes.sh` (risk tags), builds, commits only those files, pushes `main`, waits with `scripts/ship/wait-live.sh` and spot-checks the live page. `NEEDS REVIEW` → show the owner, re-dispatch with `owner ok` only after they agree. Without the agent, the same steps by hand:
 1. Work on `main` (pull first: `git pull --ff-only`).
-2. `npm run build` and `npx astro check` pass (0 errors). For visual changes, look at the route at 390px and 1440px.
+2. `npm run build` and `npm run check` pass (0 errors). For visual changes, look at the route at 390px and 1440px.
 3. Commit only the files you changed, then `git push origin main`.
-4. Wait for the Vercel deployment (`gh api repos/redoaktechllc/website/commits/main/status` or the deployment check), then `curl` the changed page on redoakllc.tech to confirm it's live.
+4. Wait for the Vercel deployment (`scripts/ship/wait-live.sh <sha>`), then `curl` the changed page on redoakllc.tech to confirm it's live.
 5. Tell the owner in one line what went live. Append a short entry to the Website Rework Log at session end.
 
 Exceptions (branch + owner OK first): prices, payments/Stripe, legal pages, secrets/env vars, deleting pages, or the owner says "hold". If production breaks, revert the commit with `git revert` and push; never force-push.
