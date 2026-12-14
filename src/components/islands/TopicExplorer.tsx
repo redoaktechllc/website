@@ -21,7 +21,7 @@ function Highlight({ text, words }: { text: string; words: string[] }) {
     <>
       {text.split(re).map((part, i) =>
         i % 2 === 1 ? (
-          <mark key={i} className="rounded-[3px] bg-brand/12 px-[2px] text-inherit">
+          <mark key={i} className="rounded-[3px] bg-ink/10 px-[2px] text-inherit">
             {part}
           </mark>
         ) : (
@@ -97,8 +97,20 @@ export default function TopicExplorer({ topics, levels, learnIn }: Props) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search: prompts, GitHub, tokens, agents"
             autoComplete="off"
-            className="h-12 w-full rounded-lg border border-line bg-white pr-[13px] pl-[42px] text-[1rem] text-ink placeholder:text-ink-70/80 transition-colors duration-200 hover:border-ink/40 focus-visible:border-ink"
+            className="h-12 w-full rounded-lg border border-line bg-white pr-[76px] pl-[42px] [&::-webkit-search-cancel-button]:appearance-none text-[1rem] text-ink placeholder:text-ink-70/80 transition-colors duration-200 hover:border-ink/40 focus-visible:border-ink"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                document.getElementById("topic-search")?.focus();
+              }}
+              className="absolute top-1/2 right-[5px] h-10 -translate-y-1/2 cursor-pointer rounded-md px-[13px] text-sm font-medium text-ink-70 transition-colors duration-200 hover:bg-sand hover:text-ink"
+            >
+              Clear
+            </button>
+          )}
         </div>
         <div role="group" aria-label="Filter by level" className="flex flex-wrap gap-[8px]">
           {filters.map((f) => {

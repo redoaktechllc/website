@@ -9,7 +9,6 @@ import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
-import Reveal from "@/components/Reveal.astro";
 import TopicExplorer from "@/components/islands/TopicExplorer.tsx";
 import { levels, topics, formatCoverage, educationFaq, type LevelId } from "@/lib/education";
 import { offer, isFoundingActive, usd, type Offer } from "@/lib/offers";
@@ -114,7 +113,6 @@ const course = {
           Our curriculum. Each level ends with something you can do that you couldn't before. Follow it 1:1, in a small group or on your own.
         </p>
       </div>
-      <Reveal>
         <div class="relative mt-[55px] md:mt-[89px]">
         <span aria-hidden="true" class="absolute top-[22px] bottom-[22px] left-[21px] w-px bg-line-dark md:top-[21px] md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto"></span>
         <ol class="relative grid gap-[34px] md:grid-cols-4 md:gap-[21px] lg:gap-[34px]">
@@ -149,7 +147,6 @@ const course = {
           }
         </ol>
         </div>
-      </Reveal>
       <p class="mt-[55px] max-w-[60ch] text-pretty text-white/70 md:mt-[89px]">
         Run a business or a team? Three more topics cover where AI saves you hours, a company brain, and AI rules for your staff.
         <a href={`#topic-${topicsOf("teams")[0].slug}`} class="font-medium whitespace-nowrap text-white underline decoration-white/35 underline-offset-4 hover:decoration-white">
