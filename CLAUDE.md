@@ -30,7 +30,7 @@ Facts you'll use constantly (verify in BRAIN if in doubt): legal name **Red Oak 
 2. **Never invent proof or facts.** No testimonials, reviews, stats, client logos, credentials or years in business that BRAIN doesn't list. Unknown → visible `TODO:` + a note in the Log.
 3. **Copy comes from the approved copy deck** in `09 Agent Inbox/`. Until it's approved, use placeholder copy clearly marked `TODO(copy):`.
 4. **Secrets only in Vercel environment variables.** Never in code, `.env` files in git, BRAIN or logs. Stripe: test mode until the owner switches.
-5. **Branches only** (`rework/*`, `feat/*`). Never push `main`, merge, or deploy to production without the owner's OK. Never send emails or spend money.
+5. **Auto-ship to `main`** (owner, 2026-12-14, D18). Finished, verified changes go straight to production (see Deploy). Hold for the owner's OK, on a `feat/*` branch, anything that touches prices (`offers.ts`), payments/Stripe, legal pages, secrets or env vars, or when the owner says "hold". Never force-push or rewrite history. Never send emails or spend money.
 6. **One code repo:** all Red Oak code lives here. If something needs a new repo, propose it in `09 Agent Inbox/`; the owner creates it.
 7. **Lanes:** StarNet writes copy and marketing into BRAIN; Hermes maintains `.claude/` tools (in its own worktree) and runs all schedules. Don't edit their files; suggest changes in `09 Agent Inbox/` (agent name `claude`).
 8. When BRAIN is unclear or contradicts itself, ask the owner once with a recommended answer.
@@ -72,7 +72,7 @@ npm run preview    # serve dist/ locally
 ```
 Node: v26 locally (Vercel default 26.x).
 
-## Quality gates (before asking for a preview review)
+## Quality gates (full set for big changes; the Deploy section lists the minimum for every ship)
 1. `npm run build` passes clean.
 2. Phone (390px) + desktop (1440px) screenshots of the built site; read them and fix anything generic or broken.
 3. Playwright check at both widths: nav + mobile menu, `tel:`/`mailto:` links, buy and book buttons go to the right place, islands hydrate, no console errors, keyboard focus, reduced motion.
@@ -80,4 +80,11 @@ Node: v26 locally (Vercel default 26.x).
 5. Design score ≥ 8/10 (`red-oak-design-reviewer`). Prices match BRAIN (`site-copy-fact-checker`).
 
 ## Deploy
-Work on a branch → Vercel **preview** deployment → owner reviews → owner OKs the merge to `main` → Vercel builds production at redoakllc.tech. Never run a production deploy yourself.
+**Auto-ship is on (owner, 2026-12-14, D18).** No pull requests for normal changes. A push to `main` makes Vercel build production at redoakllc.tech (~1 min); no `vercel` CLI needed. When a change is done, without being asked:
+1. Work on `main` (pull first: `git pull --ff-only`).
+2. `npm run build` and `npx astro check` pass (0 errors). For visual changes, look at the route at 390px and 1440px.
+3. Commit only the files you changed, then `git push origin main`.
+4. Wait for the Vercel deployment (`gh api repos/redoaktechllc/website/commits/main/status` or the deployment check), then `curl` the changed page on redoakllc.tech to confirm it's live.
+5. Tell the owner in one line what went live. Append a short entry to the Website Rework Log at session end.
+
+Exceptions (branch + owner OK first): prices, payments/Stripe, legal pages, secrets/env vars, deleting pages, or the owner says "hold". If production breaks, revert the commit with `git revert` and push; never force-push.
