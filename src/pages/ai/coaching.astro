@@ -1,25 +1,167 @@
 ---
-// TODO(copy): placeholder until the copy deck for /ai/coaching is approved. The redesign replaces
-// this with a page that sells the AI Coaching Session and Weekly AI Coaching side by side.
-import OfferPage from "@/components/site/OfferPage.astro";
-import { offer, usd } from "@/lib/offers";
+// AI coaching: the two 1:1 offers on one page (D20). The weekly plan leads (dark beam card in the
+// hero); the single session is the low-risk first step beside it. Same building blocks as
+// OfferPage: PageHero + aside card, ruled "who it's for", sand steps band, FAQ, closing spiral.
+// TODO(copy): words not yet approved by the copy deck (task 1.1).
+// TODO(T2): Weekly AI Coaching isn't sold online yet (no subscription checkout); its button books
+// the free call, where we set it up.
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import Price from "@/components/site/Price.astro";
+import BuyButton from "@/components/site/BuyButton.astro";
+import Steps from "@/components/site/Steps.astro";
+import Faq from "@/components/site/Faq.astro";
+import FinalCta from "@/components/site/FinalCta.astro";
+import Reveal from "@/components/Reveal.astro";
+import { offer, refundPolicy, usd } from "@/lib/offers";
+import { buyMode } from "@/lib/server/buy";
+import { site } from "@/lib/site";
+import { h2, h3, section, split, textLink } from "@/lib/ui";
+
 const session = offer("coaching-session");
 const weekly = offer("weekly-coaching");
+const sessionReady = buyMode(session) !== "book";
+const perSession = Math.round(weekly.full! / 4);
+
+const faq = [
+  {
+    q: "What's your hourly rate?",
+    a: `We don't bill by the hour. The AI Coaching Session is the closest thing: 60 minutes on your goal for ${usd(session.full!)}.`,
+  },
+  {
+    q: "Should I start with one session or the weekly plan?",
+    a: "If you have one task in mind, start with one session. If you want to get comfortable with AI over a few weeks, the weekly plan is the better deal. Not sure? Book the free call and we'll tell you.",
+  },
+  {
+    q: "What happens if I miss a week?",
+    a: "You get 4 sessions each billing month. They don't roll over, so we'll find another time that week if we can. A fifth week in a month is a week off.",
+  },
+  {
+    q: "Can I stop weekly coaching?",
+    a: "Anytime. Cancel and you keep your sessions and access until the end of the month you paid for. There are no refunds for part of a month.",
+  },
+  { q: "What if I need to cancel a single session?", a: refundPolicy },
+  { q: "Where do the sessions happen?", a: "Online, on Zoom, Google Meet or the phone. We work with people anywhere in the US." },
+  { q: "How do I pay?", a: "By card, through secure Stripe checkout. Weekly coaching is billed monthly." },
+];
+
+const schema = [session, weekly].map((o) => ({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: o.name,
+  description: o.pitch,
+  provider: { "@type": "Organization", name: site.legalName },
+  areaServed: "US",
+  offers: { "@type": "Offer", price: String(o.full), priceCurrency: "USD", url: new URL(o.href, site.url).href },
+}));
 ---
 
-<OfferPage
-  offer={session}
-  title="One hour, one on one, on what you want AI to do for you."
-  metaTitle="AI Coaching Session: 60 minutes 1:1"
-  description="A 60-minute one-on-one AI coaching session on your goal. Book a time right after you pay."
-  faq={[
-    {
-      q: "What's your hourly rate?",
-      a: `We don't bill by the hour. The AI Coaching Session is the closest thing: 60 minutes on your goal for ${usd(session.full!)}.`,
-    },
-    {
-      q: "Can I meet every week?",
-      a: `Yes. Weekly AI Coaching is four 60-minute sessions a month for ${usd(weekly.full!)}, billed monthly, cancel anytime.`,
-    },
-  ]}
-/>
+<Base
+  title="AI coaching: one session or every week | Red Oak"
+  description={`One-on-one AI coaching in plain English: a single 60-minute session for ${usd(session.full!)}, or a session every week for ${usd(weekly.full!)} a month.`}
+  path="/ai/coaching"
+  schema={schema}
+>
+  <PageHero
+    title="Get good at AI, one session at a time."
+    lede="One on one, on your real work, with someone who builds with AI every day. Try one session, or meet every week until it's second nature."
+    crumb={{ label: "Red Oak AI", href: "/ai" }}
+  >
+    <div slot="aside" class="beam relative rounded-[13px] bg-char p-[21px] text-white shadow-soft on-dark lg:p-[34px]">
+      <div class="flex items-baseline justify-between gap-[13px]">
+        <p class="font-heading text-[1.0625rem] font-bold">{weekly.name}</p>
+        <span class="shrink-0 rounded-full border border-white/25 px-[13px] py-[3px] text-xs font-medium text-white/85">Best value</span>
+      </div>
+      <div class="mt-[21px]"><Price offer={weekly} tone="dark" /></div>
+      <p class="mt-[8px] text-sm text-white/65">About {usd(perSession)} a session, plus lessons and your playbook.</p>
+      <ul class="mt-[21px] border-t border-line-dark">
+        {
+          weekly.includes.map((item) => (
+            <li class="flex gap-[13px] border-b border-line-dark py-[13px] text-[0.9375rem] leading-[1.45] text-pretty text-white/90">
+              <span aria-hidden="true" class="select-none text-brand-300">&ndash;</span>
+              <span class="min-w-0 flex-1">{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-[21px]"><BuyButton offer={weekly} primary /></div>
+      <p class="mt-[13px] text-sm text-pretty text-white/65">
+        We set it up together on a free 20-minute call. Or call{" "}
+        <a href={site.phoneHref} class="whitespace-nowrap text-white underline decoration-white/35 underline-offset-4 hover:decoration-white">{site.phoneDisplay}</a>.
+      </p>
+    </div>
+  </PageHero>
+
+  <!-- The single session: the low-risk first step, as a ruled row rather than a second card -->
+  <section id="session" class={section + " border-t border-line scroll-mt-[89px]"} aria-labelledby="session-h">
+    <Container>
+      <div class={split}>
+        <div>
+          <h2 id="session-h" class={h2 + " max-w-[18ch]"}>Rather try one session first?</h2>
+          <p class="mt-[13px] max-w-[36rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">{session.pitch}</p>
+          <ul class="mt-[21px] border-t border-line md:max-w-[36rem]">
+            {
+              session.includes.map((item) => (
+                <li class="flex gap-[13px] border-b border-line py-[13px] text-[0.9375rem] leading-[1.45] text-pretty">
+                  <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                  <span class="min-w-0 flex-1">{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="flex flex-col justify-end gap-[21px] md:border-l md:border-line md:pl-[34px]">
+          <div>
+            <p class={h3}>{session.name}</p>
+            <div class="mt-[13px]"><Price offer={session} /></div>
+          </div>
+          <BuyButton offer={session} variant="outline" />
+          <p class="text-sm text-pretty text-ink-70">
+            {sessionReady ? "Secure checkout by Stripe. You pick a time right after." : "Book the free call first; we'll set up your session on it."}
+          </p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <!-- Who it's for -->
+  <section class={section + " border-t border-line"} aria-labelledby="for">
+    <Container>
+      <div class={split}>
+        <h2 id="for" class={h2 + " max-w-[16ch]"}>Who it's for</h2>
+        <ul class="border-t border-line md:col-start-1 md:max-w-[40rem]">
+          {
+            session.forWho!.map((line) => (
+              <li class="flex gap-[13px] border-b border-line py-[21px] text-[1.0625rem] leading-[1.5] text-pretty">
+                <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
+                <span class="min-w-0 flex-1">{line}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Container>
+  </section>
+
+  <!-- How a session works -->
+  <section class={section + " bg-sand/60"} aria-labelledby="how">
+    <Container>
+      <h2 id="how" class={h2}>How a session works</h2>
+      <Reveal>
+        <Steps steps={session.steps!} class="mt-[34px] md:mt-[55px]" />
+      </Reveal>
+      <p class="mt-[34px] max-w-[60ch] text-pretty text-ink-70 md:mt-[55px]">
+        On the weekly plan it's the same, every week, and the prompts that work for you go into your playbook. Prefer learning with a group?
+        <a href={`/book?topic=${offer("cohort").slug}`} class={textLink}>Join the AI Journey Live waitlist</a>.
+      </p>
+    </Container>
+  </section>
+
+  <Faq items={faq} />
+
+  <FinalCta
+    heading="Not sure which one fits?"
+    body="Book a free 20-minute call. Tell us what you want AI to do, and we'll tell you honestly whether one session or the weekly plan makes sense."
+  />
+</Base>

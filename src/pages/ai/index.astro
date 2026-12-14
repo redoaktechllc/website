@@ -1,5 +1,6 @@
 ---
-// Red Oak AI hub: who it's for (6 segments), the offer ladder, how it works, book a call.
+// Red Oak AI hub, consumer-first (D19/D20): find your starting point, the coaching ladder,
+// programs, business (kept short), how it works, book a call.
 // TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
@@ -10,19 +11,22 @@ import Steps from "@/components/site/Steps.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
 import Reveal from "@/components/Reveal.astro";
-import { copy, faq } from "@/lib/content";
+import { homeC, homeFaq, homeSteps } from "@/lib/content";
 import { offer, foundingNote, isFoundingActive, usd } from "@/lib/offers";
 import { site } from "@/lib/site";
 import { h2, h3, section, split, outline } from "@/lib/ui";
 
 const founding = isFoundingActive();
-const tiers = ["coaching-session", "weekly-coaching", "build-it"].map(offer);
+const [session, weekly, cohort] = ["coaching-session", "weekly-coaching", "cohort"].map(offer);
+const programs = ["circle", "jumpstart", "build-it", "gift"].map(offer);
 const audit = offer("audit");
 
 // From BRAIN 02 Offers/Ideal Clients.md + the routing table in Offer Ladder & Pricing.
 const routes = [
-  { who: "You're new to AI and want to feel confident using it", o: offer("weekly-coaching") },
-  { who: "You have one specific task or question", o: offer("coaching-session") },
+  { who: "You're new to AI and want to feel confident using it", o: weekly },
+  { who: "You have one specific task or question", o: session },
+  { who: "You'd rather learn with a small group", o: cohort, href: `/book?topic=${cohort.slug}` },
+  { who: "You want to learn on your own, with a monthly Q&A", o: offer("circle") },
   { who: "You want to build a site, app, tool or side hustle", o: offer("build-it") },
   { who: "You're buying for a parent, partner or friend", o: offer("gift") },
   { who: "You run a business and want hours back", o: audit },
@@ -32,13 +36,13 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
 ---
 
 <Base
-  title="Red Oak AI: AI coaching, programs and business audits"
-  description="One-on-one AI coaching, a 4-week build-it-yourself program, business AI audits and team training. Plain English, from people who build with AI every day."
+  title="Red Oak AI: one-on-one AI coaching in plain English"
+  description="One-on-one AI coaching on your real work: a single session, weekly coaching, a small-group cohort or self-paced lessons. Plain English, from people who build with AI every day."
   path="/ai"
 >
   <PageHero
-    title="Learn AI one on one, from people who build with it."
-    lede="Most people know AI is a big deal and feel behind. We sit down with you and get you using it for your real life and work, or find the hours your business is wasting and set AI up to handle them."
+    title="Learn AI one on one, from someone who builds with it."
+    lede="Most people know AI is a big deal and feel behind. We sit down with you, on your real work, and get you using it every day. In plain English, at your pace."
     cta={{ label: site.cta.label, href: site.cta.href }}
     secondary={{ label: "See prices", href: "#pricing" }}
   />
@@ -52,16 +56,16 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
       </div>
       <ul class="mt-[34px] border-t border-line md:mt-[55px]">
         {
-          routes.map(({ who, o }) => (
+          routes.map(({ who, o, href }) => (
             <li>
               <a
-                href={o.href}
+                href={href ?? o.href}
                 class="group grid gap-x-[34px] gap-y-[5px] border-b border-line py-[21px] transition-colors duration-200 hover:bg-sand/50 md:grid-cols-[1.618fr_1fr_auto] md:items-baseline md:px-[13px]"
               >
                 <span class="text-[1.0625rem] text-pretty text-ink-70">{who}</span>
                 <span class="font-heading text-[1.1875rem] font-extrabold">{o.name}</span>
                 <span class="flex items-baseline gap-[13px] text-sm tabular-nums text-ink-70">
-                  from {usd(lowest(o))}
+                  from {usd(lowest(o))}{o.per}
                   <span aria-hidden="true" class="text-ink transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
                 </span>
               </a>
@@ -72,21 +76,28 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
     </Container>
   </section>
 
-  <!-- For you -->
-  <section id="pricing" class={section + " bg-sand/60"} aria-labelledby="people">
+  <!-- Coaching: the ladder, weekly featured -->
+  <section id="pricing" class={section + " bg-sand/60 scroll-mt-[89px]"} aria-labelledby="people">
     <Container>
       <div class={split + " md:items-end"}>
-        <h2 id="people" class={h2}>For you</h2>
-        {founding && <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{foundingNote}</p>}
+        <h2 id="people" class={h2}>{homeC.pricingHeading}</h2>
+        <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{homeC.pricingNote}</p>
       </div>
       <Reveal>
         <ul class="mt-[34px] grid gap-[21px] md:mt-[55px] md:grid-cols-3 md:items-stretch md:gap-[13px] lg:gap-[21px]">
-          {tiers.map((o) => <OfferCard offer={o} featured={!!o.featured} lift />)}
+          <OfferCard offer={session} />
+          <OfferCard offer={weekly} featured lift badge="Best value" />
+          <OfferCard offer={cohort} href={`/book?topic=${cohort.slug}`} />
         </ul>
       </Reveal>
-      <div class="mt-[34px] grid gap-[13px] md:mt-[55px] md:grid-cols-2 lg:gap-[21px]">
+
+      <div class={split + " mt-[55px] md:mt-[89px] md:items-end"}>
+        <h3 class={h3}>Programs and self-paced</h3>
+        {founding && <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{foundingNote}</p>}
+      </div>
+      <div class="mt-[21px] grid gap-[13px] md:grid-cols-2 lg:gap-[21px]">
         {
-          [offer("gift"), offer("circle")].map((o) => (
+          programs.map((o) => (
             <a href={o.href} data-spotlight class="group flex flex-col justify-between gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
               <div>
                 <div class="flex items-baseline justify-between gap-[13px]">
@@ -148,11 +159,11 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
 
   <section class={section + " border-t border-line"} aria-labelledby="how">
     <Container>
-      <h2 id="how" class={h2}>{copy.how.heading}</h2>
-      <Steps steps={copy.how.steps} class="mt-[34px] md:mt-[55px]" />
+      <h2 id="how" class={h2}>{homeC.how.heading}</h2>
+      <Steps steps={homeSteps} class="mt-[34px] md:mt-[55px]" />
     </Container>
   </section>
 
-  <Faq items={faq} />
+  <Faq items={homeFaq} />
   <FinalCta />
 </Base>
