@@ -233,3 +233,63 @@ section[id], [id].scroll-anchor { scroll-margin-top: 84px; }
       --beam: 360deg;
     }
   }
+
+
+/* Soft light-to-dark transitions (owner request 2026-12-14, overrides DESIGN.md "no gradients on
+   surfaces" for this one use). Full-width dark bands fade into the light sections around them instead
+   of meeting them at a hard line. Each fade straddles the edge: --fade-out reaches into the light
+   neighbour's padding, --fade-in into the band's own top/bottom padding, so no text sits on it.
+   Eased (smoothstep) stops in oklab so neither end shows a seam.
+   Add .band-dark to a full-width dark <section> or the footer; not to dark cards. */
+.band-dark {
+  position: relative;
+  --fade-out: 34px;
+  --fade-in: 48px;
+  --fade-from: rgb(247 246 244 / 0); /* paper, transparent */
+  --fade-stops: var(--fade-from), var(--color-paper) 6%, color-mix(in oklab, var(--color-char) 2.8%, var(--color-paper)) 15%, color-mix(in oklab, var(--color-char) 10.4%, var(--color-paper)) 25%, color-mix(in oklab, var(--color-char) 21.6%, var(--color-paper)) 35%, color-mix(in oklab, var(--color-char) 35.2%, var(--color-paper)) 45%, color-mix(in oklab, var(--color-char) 50.0%, var(--color-paper)) 55%, color-mix(in oklab, var(--color-char) 64.8%, var(--color-paper)) 65%, color-mix(in oklab, var(--color-char) 78.4%, var(--color-paper)) 75%, color-mix(in oklab, var(--color-char) 89.6%, var(--color-paper)) 85%, color-mix(in oklab, var(--color-char) 97.2%, var(--color-paper)) 93%, var(--color-char);
+}
+@media (min-width: 768px) {
+  .band-dark {
+    --fade-out: 55px;
+    --fade-in: 89px;
+  }
+}
+@media (min-width: 1024px) {
+  .band-dark {
+    --fade-out: 89px;
+    --fade-in: 120px;
+  }
+}
+.band-dark::before,
+.band-dark::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: calc(var(--fade-out) + var(--fade-in));
+  pointer-events: none;
+}
+.band-dark::before {
+  top: calc(-1 * var(--fade-out));
+  background: linear-gradient(to bottom, var(--fade-stops));
+}
+.band-dark::after {
+  bottom: calc(-1 * var(--fade-out));
+  background: linear-gradient(to top, var(--fade-stops));
+}
+/* No fade where two dark surfaces meet (any full-width .on-dark section counts), above the first
+   section, or below the footer. */
+.on-dark + .band-dark::before,
+.band-dark:has(+ .on-dark)::after,
+main > .band-dark:first-child::before,
+main > .band-dark:last-child::after,
+main:has(> .on-dark:last-child) + footer.band-dark::before,
+footer.band-dark::after {
+  display: none;
+}
+/* The footer's own padding is 89px at most. */
+@media (min-width: 1024px) {
+  footer.band-dark {
+    --fade-in: 89px;
+  }
+}
