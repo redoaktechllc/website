@@ -1,8 +1,12 @@
 ---
-// The buy action for an offer. Phase 2: a Stripe Payment Link. Until the owner pastes the link
-// into src/lib/offers.ts, the button books the free call instead, so it never dead-ends.
+// The buy action for an offer, decided at build time (src/lib/server/buy.ts):
+//   checkout → a plain form POST to /api/checkout (works without JavaScript), then Stripe's page.
+//              Used where the Stripe and Supabase keys are set (today: Preview deployments).
+//   link     → the offer's Stripe Payment Link from src/lib/offers.ts.
+//   book     → the free call, so the button never dead-ends.
 import { site } from "@/lib/site";
 import { type Offer } from "@/lib/offers";
+import { buyMode } from "@/lib/server/buy";
 import { cta, outline } from "@/lib/ui";
 
 interface Props {
@@ -12,17 +16,36 @@ interface Props {
   primary?: boolean;
 }
 const { offer: o, variant = "primary", class: className = "", primary = false } = Astro.props;
-const ready = o.start === "buy" && !!o.paymentLink;
-const href = ready ? o.paymentLink! : o.start === "waitlist" ? `/book?topic=${o.slug}` : site.cta.href;
+const mode = buyMode(o);
+const ready = mode !== "book";
+const href = mode === "link" ? o.paymentLink! : o.start === "waitlist" ? `/book?topic=${o.slug}` : site.cta.href;
 const label = o.start === "buy" && !ready ? site.cta.short : o.action;
+const classes = [variant === "primary" ? cta : outline, "w-full", className];
 ---
 
-<a
-  href={href}
-  data-event={ready ? "buy_click" : "book_click"}
-  data-offer={o.slug}
-  data-primary-cta={primary ? "" : undefined}
-  class:list={[variant === "primary" ? cta : outline, "w-full", className]}
->
-  {label}
-</a>
+{
+  mode === "checkout" ? (
+    <form method="post" action="/api/checkout" class="w-full">
+      <input type="hidden" name="offer" value={o.slug} />
+      <button
+        type="submit"
+        data-event="buy_click"
+        data-offer={o.slug}
+        data-primary-cta={primary ? "" : undefined}
+        class:list={[classes, "cursor-pointer"]}
+      >
+        {label}
+      </button>
+    </form>
+  ) : (
+    <a
+      href={href}
+      data-event={ready ? "buy_click" : "book_click"}
+      data-offer={o.slug}
+      data-primary-cta={primary ? "" : undefined}
+      class:list={classes}
+    >
+      {label}
+    </a>
+  )
+}

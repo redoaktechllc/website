@@ -12,6 +12,7 @@ import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
 import { site } from "@/lib/site";
 import { isFoundingActive, foundingNote, refundPolicy, type Offer } from "@/lib/offers";
+import { buyMode } from "@/lib/server/buy";
 import { h2, section, split } from "@/lib/ui";
 
 interface Props {
@@ -24,7 +25,7 @@ interface Props {
 }
 const { offer: o, title, metaTitle, description, stepsHeading = "How it works", faq = [] } = Astro.props;
 const founding = isFoundingActive() && o.founding !== undefined;
-const ready = !!o.paymentLink;
+const ready = buyMode(o) !== "book";
 
 const generalFaq = [
   {
