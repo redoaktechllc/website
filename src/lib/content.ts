@@ -176,9 +176,9 @@ export const coach: CoachExample[] = [
 ];
 
 export const homeC = {
-  h1: "Make AI work for you.",
+  h1: "You're not behind on AI. You just need someone to show you.",
   support: "One-on-one AI coaching, in plain English.",
-  lede: "We sit down with you, on your real work, and get you using AI every day: from your first good prompt to doing it without us.",
+  lede: "I sit down with you on your real tasks and get you using AI for real, from your first good prompt to doing it on your own.",
   secondary: { label: "See what it costs", href: "#pricing" },
   job: {
     heading: "Worried AI is coming for your job?",

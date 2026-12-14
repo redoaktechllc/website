@@ -39,9 +39,9 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
     <Container>
       <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center xl:grid-cols-[1fr_29rem]">
         <div>
-          <h1 class={display + " max-w-[11ch] text-balance [word-spacing:0.06em]"}>{homeC.h1}</h1>
-          <p class={h3 + " mt-[21px]"}>{homeC.support}</p>
-          <p class={lede + " mt-[13px] max-w-[34rem] text-ink-70"}>{homeC.lede}</p>
+          <p class="mb-[13px] text-sm font-semibold text-brand">{homeC.support}</p>
+          <h1 class={display + " max-w-[16ch] text-balance [word-spacing:0.06em]"}>{homeC.h1}</h1>
+          <p class={lede + " mt-[21px] max-w-[34rem] text-ink-70"}>{homeC.lede}</p>
           <div class="mt-[34px] flex flex-col gap-[13px] lg:flex-row lg:items-center lg:gap-[21px]">
             <a href={copy.cta.href} data-primary-cta data-event="book_click" class={cta + " w-full lg:w-auto"}>{copy.cta.label}</a>
             <a
