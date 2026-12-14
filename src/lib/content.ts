@@ -239,13 +239,40 @@ export const homeC = {
   support: "One-on-one AI coaching, in plain English.",
   lede: "I sit down with you on your real tasks and get you using AI for real, from your first good prompt to doing it on your own.",
   secondary: { label: "See what it costs", href: "#pricing" },
+  // "AI and your job" (Ideal Clients: `pro` fears AI taking their job, `everyday` fears looking dumb,
+  // scams, privacy, wasting money). Problem → why it's hard alone → what learning changes → why it's
+  // worth paying for, then straight into the prices below. Trust phrases from Messaging & Brand Voice;
+  // proof only from Company Overview → Proof. TODO(copy).
   job: {
     heading: "Worried AI is coming for your job?",
-    body: [
-      "Nobody can honestly promise what AI will do to any one job. What we can say is that people who know how to use it well are in a stronger spot than people who don't.",
-      "That part you can learn. A few weeks at a time, one real task at a time, with someone who builds with AI every day.",
+    lede: "Nobody can honestly say what AI will do to any one job. What I can tell you is who comes out ahead: the people who know how to use it. That part you can learn. Once you do, AI stops being something that happens to you and becomes something you use.",
+    learnLink: { label: "See the 20 topics I teach", href: "/education" },
+    listLabel: "What gets in the way, and what changes",
+    rows: [
+      {
+        worry: "Everyone says “learn AI.” Nobody shows you how.",
+        fix: "We work on your real tasks, one at a time, until you can do them without me.",
+      },
+      {
+        worry: "Videos and tips pile up, and nothing sticks.",
+        fix: "You follow the AI Journey: four levels, each one ending with something you can actually do.",
+      },
+      {
+        worry: "I don't want to look dumb, get scammed or share the wrong thing.",
+        fix: "There are no dumb questions. I've asked all of them myself. Safety comes first, and I'll tell you what AI is bad at, too.",
+      },
+      {
+        worry: "How do I know who actually knows this stuff?",
+        fix: "I build with AI every day. Explore Vieques, an island guide with an AI that answers by dropping pins on a map, was built end to end with AI, and AI agent crews run my own marketing.",
+      },
     ],
-    link: { label: "How weekly coaching works", href: "#how" },
+    value: {
+      heading: "Why pay when the tools are free?",
+      /** Prices are filled in from offers.ts on the page. */
+      body: (single: string, perWeekly: string, weekly: string) =>
+        `ChatGPT, Claude and Gemini all have free plans. What costs you is the time spent guessing. A ${single} session puts an hour on your real task with someone who's done it before. Weekly coaching makes it a habit: ${weekly} is four one-on-one sessions a month, ${perWeekly} each, plus the lessons and your own playbook.`,
+    },
+    link: { label: "See what it costs", href: "#pricing" },
   },
   pricingHeading: "Start small. Keep going if it helps.",
   pricingNote: "Every path starts with the free 20-minute call. No card needed.",

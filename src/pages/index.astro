@@ -66,14 +66,47 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs].map((m) =>
     </Container>
   </section>
 
-  <!-- The ad hook, said honestly: one dark band, 1.618 : 1 -->
+  <!-- The ad hook, said honestly: the worry, what learning changes, and why it's worth paying for.
+       One dark band; leads straight into the prices. -->
   <section class={section + " band-dark bg-char text-white on-dark"} aria-labelledby="job">
     <Container>
-      <div class={split + " md:items-start"}>
-        <h2 id="job" class={h2 + " max-w-[16ch]"}>{homeC.job.heading}</h2>
-        <div class="max-w-[34rem]">
-          {homeC.job.body.map((p, i) => <p class:list={[lede, "text-white/80", i > 0 && "mt-[21px]"]}>{p}</p>)}
-          <a href={homeC.job.link.href} class="mt-[34px] inline-flex min-h-11 items-center gap-[8px] font-semibold text-brand-300">
+      <div class="grid gap-x-[55px] gap-y-[34px] lg:grid-cols-[1fr_1.618fr] lg:gap-x-[89px]">
+        <div>
+          <h2 id="job" class={h2 + " max-w-[16ch]"}>{homeC.job.heading}</h2>
+          <p class={lede + " mt-[21px] max-w-[34rem] text-white/75"}>{homeC.job.lede}</p>
+          <a
+            href={homeC.job.learnLink.href}
+            class="mt-[21px] inline-flex min-h-11 items-center gap-[8px] font-medium text-white underline decoration-white/35 underline-offset-4 transition-colors duration-200 hover:decoration-white"
+          >
+            {homeC.job.learnLink.label}<span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div>
+          <p class="text-sm text-white/60">{homeC.job.listLabel}</p>
+          <ol class="mt-[13px] border-t border-white/25">
+            {
+              homeC.job.rows.map((r, i) => (
+                <li class="grid grid-cols-[2rem_1fr] gap-x-[13px] border-b border-line-dark py-[21px] md:grid-cols-[3rem_1fr] md:py-[34px]">
+                  <span class="pt-[2px] font-heading text-sm font-bold tabular-nums text-white/50">{String(i + 1).padStart(2, "0")}</span>
+                  <div>
+                    <p class="text-[0.9375rem] text-pretty text-white/60">{r.worry}</p>
+                    <p class="mt-[8px] text-[1.125rem] leading-[1.5] font-medium text-pretty md:text-[1.25rem]">{r.fix}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+
+      <div class="mt-[55px] grid gap-x-[55px] gap-y-[13px] border-t border-white/25 pt-[34px] md:mt-[89px] lg:grid-cols-[1fr_1.618fr] lg:gap-x-[89px] lg:pt-[55px]">
+        <h3 class={h3 + " md:text-[1.625rem]"}>{homeC.job.value.heading}</h3>
+        <div>
+          <p class="max-w-[60ch] text-[1.0625rem] leading-[1.618] text-pretty text-white/80">
+            {homeC.job.value.body(usd(session.full!), usd(Math.round(weekly.full! / 4)), `${usd(weekly.full!)}${weekly.per ?? ""}`)}
+          </p>
+          <a href={homeC.job.link.href} class="mt-[21px] inline-flex min-h-11 items-center gap-[8px] font-semibold text-brand-300">
             {homeC.job.link.label}<span aria-hidden="true">&darr;</span>
           </a>
         </div>
