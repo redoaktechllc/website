@@ -4,6 +4,27 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel';
 
+// Neutral, hash-only file names for what the BROWSER loads. Vite otherwise names shared files
+// after a page (e.g. "privacy.[hash].css"), and content blockers drop files with "privacy" in
+// the URL. JS chunks are renamed in the client build only: renaming server chunks into
+// "_astro/" makes Astro move them out of the Vercel Function, which then crashes with
+// ERR_MODULE_NOT_FOUND. CSS is emitted by the server pass and moved to the client, so its
+// name is set for both builds (vite.build below).
+/** @type {import('astro').AstroIntegration} */
+const neutralClientChunks = {
+  name: 'neutral-client-chunks',
+  hooks: {
+    'astro:build:setup': ({ vite, target }) => {
+      if (target !== 'client') return;
+      const build = (vite.build ??= {});
+      const ro = (build.rollupOptions ??= {});
+      if (!ro.output) ro.output = {};
+      const outputs = Array.isArray(ro.output) ? ro.output : [ro.output];
+      for (const o of outputs) o.chunkFileNames = '_astro/c.[hash].js';
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://redoakllc.tech',
@@ -11,7 +32,7 @@ export default defineConfig({
   // (src/pages/api/*) run as Vercel Functions.
   output: 'static',
   adapter: vercel(),
-  integrations: [react()],
+  integrations: [react(), neutralClientChunks],
   // Server-only secrets, read at runtime with getSecret() (src/lib/server/env.ts).
   // Optional so a build without them still passes: checkout then stays off and the
   // buy buttons fall back to Payment Links or /book. Values live in Vercel env vars
@@ -29,10 +50,8 @@ export default defineConfig({
     build: {
       rollupOptions: {
         output: {
-          // Neutral, hash-only names. Vite otherwise names shared files after a page
-          // (e.g. "privacy.[hash].css"), and content blockers drop files with "privacy" in the URL.
+          // See neutralClientChunks above.
           assetFileNames: "_astro/s.[hash][extname]",
-          chunkFileNames: "_astro/c.[hash].js",
         },
       },
     },
