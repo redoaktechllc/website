@@ -11,8 +11,10 @@ interface Props {
   badge?: string;
   /** Lift the featured card out of the row (home pricing). */
   lift?: boolean;
+  /** Where the button goes, when not the offer page (e.g. a waitlist before the page exists). */
+  href?: string;
 }
-const { offer: o, featured = false, badge = "Start here", lift = false } = Astro.props;
+const { offer: o, featured = false, badge = "Start here", lift = false, href } = Astro.props;
 const isDark = featured;
 ---
 
@@ -57,6 +59,6 @@ const isDark = featured;
   </ul>
 
   <div class="mt-auto pt-[21px] lg:pt-[34px]">
-    <a href={o.href} class={(isDark ? cta : outline) + " w-full"}>{o.action}</a>
+    <a href={href ?? o.href} class={(isDark ? cta : outline) + " w-full"}>{o.action}</a>
   </div>
 </li>

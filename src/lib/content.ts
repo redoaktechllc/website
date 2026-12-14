@@ -1,3 +1,5 @@
+import { offer, usd } from "./offers";
+
 // Homepage and shared copy. TODO(copy): not yet approved by the copy deck (task 1.1); drafted from
 // BRAIN 03 Marketing/Messaging & Brand Voice.md, the Website Rework Brief and 02 Offers/Offer Ladder & Pricing.md.
 
@@ -132,3 +134,92 @@ export const copy = {
     cta: { label: "Book a free 20-minute AI Clarity Call", href: "/book" },
   },
 };
+
+// ---------------------------------------------------------------------------------------------
+// Consumer-first homepage draft (/drafts/home-c, D19). TODO(copy): placeholder words until the
+// StarNet copy deck is approved. Example prompts are illustrations of the method we teach
+// (context, limits, format), not client work or results.
+export type PartKind = PlaybookExample["parts"][number]["kind"];
+
+export interface CoachExample {
+  id: string;
+  label: string;
+  /** What most people type first. */
+  vague: string;
+  /** The same ask, rebuilt part by part. */
+  parts: { kind: PartKind; text: string }[];
+}
+
+export const coach: CoachExample[] = [
+  {
+    id: "work",
+    label: "At work",
+    vague: "Write a reply to this angry customer.",
+    parts: [
+      { kind: "Context", text: "I manage a small dental office. A patient is upset about a missed-appointment fee. " },
+      { kind: "Limits", text: "Stay kind but keep the fee, under 120 words, no legal language. " },
+      { kind: "Format", text: "Give me two versions: one email and one text message." },
+    ],
+  },
+  {
+    id: "home",
+    label: "At home",
+    vague: "Plan dinner for Saturday.",
+    parts: playbook[0].parts,
+  },
+  {
+    id: "idea",
+    label: "Your idea",
+    vague: "Make me a website.",
+    parts: playbook[2].parts,
+  },
+];
+
+export const homeC = {
+  h1: "Make AI work for you.",
+  support: "One-on-one AI coaching, in plain English.",
+  lede: "We sit down with you, on your real work, and get you using AI every day: from your first good prompt to doing it without us.",
+  secondary: { label: "See what it costs", href: "#pricing" },
+  job: {
+    heading: "Worried AI is coming for your job?",
+    body: [
+      "Nobody can honestly promise what AI will do to any one job. What we can say is that people who know how to use it well are in a stronger spot than people who don't.",
+      "That part you can learn. A few weeks at a time, one real task at a time, with someone who builds with AI every day.",
+    ],
+    link: { label: "How weekly coaching works", href: "#how" },
+  },
+  pricingHeading: "Start small. Keep going if it helps.",
+  pricingNote: "Every path starts with the free 20-minute call. No card needed.",
+  how: {
+    heading: "How it works",
+  },
+  more: {
+    heading: "Also from Red Oak",
+    business: { label: "AI for your business", text: "Audits, setups and team training.", href: "/ai/business" },
+    build: { label: "Red Oak Build", text: "Websites, apps and custom AI tools, built for you.", href: "/build" },
+    labs: { label: "Red Oak Labs", text: "Our own products, like Explore Vieques.", href: "/labs" },
+  },
+  final: {
+    heading: "Twenty minutes. Bring one thing you want AI to do.",
+    body: "We'll look at it together, and you'll leave knowing the first step, whether or not you ever book a session.",
+  },
+};
+
+// Prices in these strings come from offers.ts (the only price file).
+const session = offer("coaching-session");
+const weekly = offer("weekly-coaching");
+
+export const homeSteps = [
+  { title: "Book a free call", text: "20 minutes. Tell us what you want AI to do for you; you leave with a first step either way." },
+  { title: "Do one session", text: `${usd(session.full!)} for 60 minutes, one on one, on one real task, start to finish.` },
+  { title: "Keep going weekly", text: `${usd(weekly.full!)} a month for a session every week, plus lessons and your own playbook. Cancel anytime.` },
+];
+
+export const homeFaq = [
+  { q: "Is the free call really free?", a: "Yes. Twenty minutes, no card. If a paid session would help, we'll say so. If not, you still leave with a next step." },
+  { q: "I've barely used ChatGPT. Is this for me?", a: "Yes, that's who it's for. We start from what you already do at work and at home, in plain English." },
+  { q: "Where do the sessions happen?", a: "Online, on Zoom, Google Meet or the phone. We work with people anywhere in the US." },
+  { q: "How do I pay?", a: "By card, through secure Stripe checkout. Weekly coaching is billed monthly." },
+  { q: "Can I stop weekly coaching?", a: "Anytime. You keep your sessions and access until the end of the month you paid for. There are no refunds for part of a month." },
+  { q: "Do you work with businesses?", a: "Yes, on a separate track: audits, setups and team training. See AI for your business." },
+];

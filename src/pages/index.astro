@@ -1,14 +1,15 @@
 ---
-// Homepage: Draft B v3 "Workbench" (owner-picked 2026-12-11), promoted 2026-12-14.
-//   hero      PlaybookDemo island (shadcn Tabs on Base UI)
-//   divisions bento grid, live status on Labs
-//   pricing   tier cards with cursor spotlight; featured card has a moving border beam
-//   steps     connected stepper · FAQ: shadcn Accordion on Base UI
-//   reveal    one scroll reveal (Reveal.astro → React Bits AnimatedContent, gsap) below the fold
+// Homepage: Draft B v3 "Workbench" system (owner-picked 2026-12-11), turned consumer-first for
+// D19/D20 (2026-12-14). Same tokens, Fibonacci spacing, crosshair, beam card and spiral; new words,
+// the new price ladder, and a hero card that shows a prompt getting better (PromptCoach).
+//   hero      PromptCoach island (shadcn Tabs on Base UI) + desktop crosshair
+//   job       the "will AI take my job?" hook, one dark band
+//   pricing   session · weekly (featured, beam) · cohort, then the AI Circle row
+//   steps     free call → one session → weekly · then the other divisions as one ruled list
 // TODO(copy): all copy until the copy deck is approved (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
-import PlaybookDemo from "@/components/PlaybookDemo";
+import PromptCoach from "@/components/PromptCoach";
 import Reveal from "@/components/Reveal.astro";
 import HeroCrosshair from "@/components/HeroCrosshair.jsx";
 import OfferCard from "@/components/site/OfferCard.astro";
@@ -16,146 +17,88 @@ import Price from "@/components/site/Price.astro";
 import Steps from "@/components/site/Steps.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
-import { copy, faq, playbook, promptParts } from "@/lib/content";
-import { offer, foundingNote, isFoundingActive, usd } from "@/lib/offers";
-import { divisions } from "@/lib/site";
-import { display, h2, h3, lede, section, split, cta, outline } from "@/lib/ui";
+import { copy, coach, homeC, homeFaq, homeSteps, promptParts } from "@/lib/content";
+import { offer, usd } from "@/lib/offers";
+import { h2, h3, display, lede, section, split, cta, outline } from "@/lib/ui";
 
-const founding = isFoundingActive();
-const tiers = ["coaching-session", "weekly-coaching", "build-it"].map(offer);
-const homeOffers = ["coaching-session", "weekly-coaching", "build-it", "audit"].map(offer);
-const audit = offer("audit");
-const [ai, build, labs] = divisions;
+const session = offer("coaching-session");
+const weekly = offer("weekly-coaching");
+const cohort = offer("cohort");
+const circle = offer("circle");
+const more = [homeC.more.business, homeC.more.build, homeC.more.labs];
 ---
 
 <Base
   title="Red Oak | Make AI work for you"
-  description="Red Oak helps people and small businesses actually use AI. 1:1 coaching, build-it-yourself programs, business audits and custom AI tools, in plain English."
+  description="One-on-one AI coaching in plain English. Book a free 20-minute call, then learn to use AI on your real work, one session or every week."
   path="/"
 >
-  <!-- Hero: words on the long side, the playbook card on the short side, golden spiral behind it -->
+  <!-- Hero: words on the long side, the coaching card on the short side -->
   <section class="relative overflow-hidden pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
     <HeroCrosshair client:idle color="#17161A" opacity={0.6} targetEffect="lock" thickness={1} smoothing={0.35} showCoordinates />
     <Container>
       <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-center xl:grid-cols-[1fr_29rem]">
         <div>
-          <h1 class={display + " max-w-[11ch] text-balance [word-spacing:0.06em]"}>{copy.h1}</h1>
-          <p class={h3 + " mt-[21px]"}>{copy.support}</p>
-          <p class={lede + " mt-[13px] max-w-[34rem] text-ink-70"}>{copy.lede}</p>
+          <h1 class={display + " max-w-[11ch] text-balance [word-spacing:0.06em]"}>{homeC.h1}</h1>
+          <p class={h3 + " mt-[21px]"}>{homeC.support}</p>
+          <p class={lede + " mt-[13px] max-w-[34rem] text-ink-70"}>{homeC.lede}</p>
           <div class="mt-[34px] flex flex-col gap-[13px] lg:flex-row lg:items-center lg:gap-[21px]">
             <a href={copy.cta.href} data-primary-cta data-event="book_click" class={cta + " w-full lg:w-auto"}>{copy.cta.label}</a>
             <a
-              href={copy.secondary.href}
+              href={homeC.secondary.href}
               class="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors duration-200 hover:decoration-ink lg:justify-start"
-              >{copy.secondary.label}<span aria-hidden="true" class="ml-1">&rarr;</span></a
+              >{homeC.secondary.label}<span aria-hidden="true" class="ml-1">&darr;</span></a
             >
           </div>
+          <p class="mt-[13px] text-sm text-ink-70">Free, 20 minutes, no card. Sessions after that are {usd(session.full!)}.</p>
         </div>
 
-        <PlaybookDemo client:load examples={playbook} legend={promptParts} />
+        <PromptCoach client:load examples={coach} legend={promptParts} />
       </div>
     </Container>
   </section>
 
-  <!-- Divisions: bento on a 1.618 : 1 grid -->
-  <section class={section + " border-t border-line"} aria-labelledby="ways">
+  <!-- The ad hook, said honestly: one dark band, 1.618 : 1 -->
+  <section class={section + " bg-char text-white on-dark"} aria-labelledby="job">
     <Container>
-      <h2 id="ways" class={h2 + " max-w-[22ch]"}>{copy.divisions.heading}</h2>
-      <Reveal>
-      <div class="mt-[34px] grid gap-[13px] md:mt-[55px] md:grid-cols-[1.618fr_1fr] md:grid-rows-[auto_auto] lg:gap-[21px]">
-        <!-- Red Oak AI: the big tile -->
-        <a
-          href={ai.href}
-          data-spotlight="dark"
-          class="group flex flex-col gap-[34px] rounded-[13px] bg-char p-[21px] text-white on-dark md:row-span-2 lg:p-[34px]"
-        >
-          <div>
-            <p class="text-sm text-white/65">Start here</p>
-            <h3 class="mt-[8px] font-heading text-[length:clamp(1.625rem,1.2rem+1.8vw,2.625rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">
-              {ai.name}
-            </h3>
-            <p class={lede + " mt-[13px] max-w-[30rem] text-white/80"}>{ai.text}</p>
-          </div>
-          <ul class="grid gap-x-[21px] sm:grid-cols-2">
-            {
-              homeOffers.map((o) => (
-                <li class="flex items-baseline justify-between gap-[13px] border-t border-line-dark py-[13px] text-[0.9375rem]">
-                  <span class="text-white/90">{o.name}</span>
-                  <span class="tabular-nums text-white/60">from {usd(founding && o.founding ? o.founding : o.full!)}</span>
-                </li>
-              ))
-            }
-          </ul>
-          <span class="mt-auto inline-flex items-center gap-[8px] font-semibold text-brand-300">
-            Explore {ai.name}
-            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
-          </span>
-        </a>
-
-        <!-- Red Oak Build -->
-        <a href={build.href} data-spotlight class="group flex flex-col justify-between gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
-          <div>
-            <h3 class={h3}>{build.name}</h3>
-            <p class="mt-[8px] text-pretty text-ink-70">{build.text}</p>
-          </div>
-          <p class="flex items-end justify-between gap-[13px]">
-            <span class="text-sm text-ink-70">Custom AI tools, apps and automations from <span class="font-semibold text-ink tabular-nums">{usd(5000)}</span>, quoted after a call</span>
-            <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
-          </p>
-        </a>
-
-        <!-- Red Oak Labs, with the live product as proof -->
-        <div data-spotlight class="flex flex-col justify-between gap-[21px] rounded-[13px] border border-line bg-white p-[21px] lg:p-[34px]">
-          <div>
-            <div class="flex items-center justify-between gap-[13px]">
-              <h3 class={h3}><a href={labs.href} class="underline-offset-4 hover:underline">{labs.name}</a></h3>
-              <span class="inline-flex items-center gap-[8px] rounded-full border border-line px-[13px] py-[3px] text-xs font-medium">
-                <span class="relative flex size-[8px]">
-                  <span class="absolute inline-flex size-full animate-ping rounded-full bg-[#1F9D55] opacity-60 motion-reduce:animate-none"></span>
-                  <span class="relative inline-flex size-[8px] rounded-full bg-[#1F9D55]"></span>
-                </span>
-                Live
-              </span>
-            </div>
-            <p class="mt-[8px] text-pretty text-ink-70">{copy.proof.body}</p>
-          </div>
-          <a
-            href={copy.proof.link.href}
-            rel="noopener"
-            target="_blank"
-            class="inline-flex min-h-11 items-center gap-[8px] self-start font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors duration-200 hover:decoration-ink"
-            >{copy.proof.link.label}<span aria-hidden="true">&nearr;</span></a
-          >
+      <div class={split + " md:items-start"}>
+        <h2 id="job" class={h2 + " max-w-[16ch]"}>{homeC.job.heading}</h2>
+        <div class="max-w-[34rem]">
+          {homeC.job.body.map((p, i) => <p class:list={[lede, "text-white/80", i > 0 && "mt-[21px]"]}>{p}</p>)}
+          <a href={homeC.job.link.href} class="mt-[34px] inline-flex min-h-11 items-center gap-[8px] font-semibold text-brand-300">
+            {homeC.job.link.label}<span aria-hidden="true">&darr;</span>
+          </a>
         </div>
       </div>
-      </Reveal>
     </Container>
   </section>
 
-  <!-- Pricing: three tiers, the middle one featured -->
-  <section class={section + " bg-sand/60"} aria-labelledby="pricing">
+  <!-- Pricing: the ladder. Weekly is the featured card. -->
+  <section id="pricing" class={section + " bg-sand/60 scroll-mt-[89px]"} aria-labelledby="pricing-h">
     <Container>
       <div class={split + " md:items-end"}>
-        <h2 id="pricing" class={h2}>{copy.offersHeading}</h2>
-        {founding && <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{foundingNote}</p>}
+        <h2 id="pricing-h" class={h2}>{homeC.pricingHeading}</h2>
+        <p class="max-w-[34ch] text-sm text-pretty text-ink-70">{homeC.pricingNote}</p>
       </div>
 
       <Reveal>
       <ul class="mt-[34px] grid gap-[21px] md:mt-[55px] md:grid-cols-3 md:items-stretch md:gap-[13px] lg:gap-[21px]">
-        {tiers.map((o) => <OfferCard offer={o} featured={!!o.featured} lift />)}
+        <OfferCard offer={session} />
+        <OfferCard offer={weekly} featured lift badge="Best value" />
+        <OfferCard offer={cohort} href={`/book?topic=${cohort.slug}`} />
       </ul>
       </Reveal>
 
-      <!-- Businesses: one wide card, same 1.618 : 1 split -->
+      <!-- Self-paced: one wide card, same 1.618 : 1 split -->
       <Reveal>
       <article data-spotlight class="mt-[34px] rounded-[13px] border border-line bg-white p-[21px] md:mt-[55px] lg:p-[34px]">
         <div class={split}>
           <div>
-            <p class="text-sm font-medium text-ink-70">{audit.audience}</p>
-            <h3 class={h3 + " mt-[5px]"}>{audit.name}</h3>
+            <h3 class={h3}>{circle.name}</h3>
+            <p class="mt-[8px] text-pretty text-ink-70">{circle.fit}</p>
             <ul class="mt-[13px]">
               {
-                audit.includes.map((item) => (
+                circle.includes.map((item) => (
                   <li class="flex gap-[13px] py-[5px] text-[0.9375rem] leading-[1.45] text-pretty">
                     <span aria-hidden="true" class="select-none text-ink-70">&ndash;</span>
                     <span class="min-w-0 flex-1">{item}</span>
@@ -165,8 +108,8 @@ const [ai, build, labs] = divisions;
             </ul>
           </div>
           <div class="flex flex-col justify-between gap-[21px] md:border-l md:border-line md:pl-[34px]">
-            <Price offer={audit} />
-            <a href={audit.href} class={outline + " w-full"}>{audit.action}</a>
+            <Price offer={circle} />
+            <a href={circle.href} class={outline + " w-full"}>{circle.action}</a>
           </div>
         </div>
       </article>
@@ -174,17 +117,41 @@ const [ai, build, labs] = divisions;
     </Container>
   </section>
 
-  <!-- How it works: a connected stepper (the content is a real sequence) -->
-  <section class={section} aria-labelledby="how">
+  <!-- How it works: the real sequence -->
+  <section id="how" class={section + " scroll-mt-[89px]"} aria-labelledby="how-h">
     <Container>
-      <h2 id="how" class={h2}>{copy.how.heading}</h2>
+      <h2 id="how-h" class={h2}>{homeC.how.heading}</h2>
       <Reveal>
-      <Steps steps={copy.how.steps} class="mt-[34px] md:mt-[55px]" />
+      <Steps steps={homeSteps} class="mt-[34px] md:mt-[55px]" />
       </Reveal>
     </Container>
   </section>
 
-  <Faq items={faq} />
+  <!-- The rest of Red Oak: one ruled list, not the second screen any more -->
+  <section class="border-t border-line py-[55px] md:py-[89px]" aria-labelledby="more">
+    <Container>
+      <div class={split}>
+        <h2 id="more" class={h3}>{homeC.more.heading}</h2>
+        <ul class="border-t border-line">
+          {
+            more.map((m) => (
+              <li class="border-b border-line">
+                <a href={m.href} class="group flex min-h-11 items-baseline justify-between gap-[21px] py-[13px]">
+                  <span>
+                    <span class="font-semibold text-ink">{m.label}</span>
+                    <span class="ml-[8px] text-ink-70">{m.text}</span>
+                  </span>
+                  <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Container>
+  </section>
 
-  <FinalCta heading={copy.final.heading} body={copy.final.body} />
+  <Faq items={homeFaq} />
+
+  <FinalCta heading={homeC.final.heading} body={homeC.final.body} />
 </Base>
