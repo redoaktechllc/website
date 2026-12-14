@@ -60,11 +60,11 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
             <li>
               <a
                 href={href ?? o.href}
-                class="group grid gap-x-[34px] gap-y-[5px] border-b border-line py-[21px] transition-colors duration-200 hover:bg-sand/50 md:grid-cols-[1.618fr_1fr_auto] md:items-baseline md:px-[13px]"
+                class="group grid gap-x-[34px] gap-y-[5px] border-b border-line py-[21px] transition-colors duration-200 hover:bg-sand/50 md:grid-cols-[1.618fr_1fr_8rem] md:items-baseline md:px-[13px]"
               >
                 <span class="text-[1.0625rem] text-pretty text-ink-70">{who}</span>
                 <span class="font-heading text-[1.1875rem] font-extrabold">{o.name}</span>
-                <span class="flex items-baseline gap-[13px] text-sm tabular-nums text-ink-70">
+                <span class="flex items-baseline gap-[13px] text-sm tabular-nums text-ink-70 md:justify-end">
                   from {usd(lowest(o))}{o.per}
                   <span aria-hidden="true" class="text-ink transition-transform duration-200 group-hover:translate-x-[3px]">&rarr;</span>
                 </span>
