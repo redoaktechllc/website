@@ -16,3 +16,4 @@ seed.txt
 
 # Personal global skill copy (lives in ~/.claude/skills, from the FORGE project)
 .claude/skills/forge-agents/
+*.bak
