@@ -56,7 +56,7 @@ const ldJson = [org, ...schema];
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/assets/favicon-64.png" sizes="any" type="image/png" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-    <meta name="theme-color" content="#F7F6F4" />
+    <meta name="theme-color" content="#161419" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Red Oak" />
@@ -76,20 +76,19 @@ const ldJson = [org, ...schema];
       >Skip to content</a
     >
 
-    <header id="site-header" class="sticky top-0 z-50 border-b border-line bg-background text-ink">
-      <Container>
-        <div class="flex min-h-[68px] items-center justify-between gap-4">
-          <a
-            href="/"
-            aria-label="Red Oak home"
-            class="inline-flex min-h-11 items-center gap-2.5 whitespace-nowrap font-heading text-[1.2rem] font-extrabold tracking-[-0.02em] text-ink"
-          >
-            <!-- TODO(owner): a dark-R version of the mark for light grounds (source art in brand/). -->
-            <span class="inline-flex size-9 items-center justify-center rounded-md bg-char">
-              <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="h-[17px] w-auto" />
-            </span>
-            Red Oak
-          </a>
+    <header id="site-header" class="sticky top-0 z-50 border-b border-line-dark bg-char text-white">
+      <Container wide>
+        <div class="flex min-h-[68px] items-center justify-between gap-4 lg:min-h-[84px]">
+          <div class="flex items-center gap-[34px]">
+            <a href="/" aria-label="Red Oak home" class="inline-flex min-h-11 flex-col justify-center gap-[7px]">
+              <img src="/assets/logo-wordmark.png" alt="" width="503" height="64" class="h-[22px] w-auto lg:h-[28px]" />
+              <!-- Tagline from the brand art (brand/Red Oak Monogram Concepts.png). -->
+              <span aria-hidden="true" class="hidden text-[0.625rem] font-semibold tracking-[0.32em] whitespace-nowrap text-white/80 sm:block"
+                >TECHNOLOGY <span class="text-brand">&bull;</span> INNOVATION <span class="text-brand">&bull;</span> GROWTH</span
+              >
+            </a>
+            <span aria-hidden="true" class="hidden h-[42px] w-px bg-white/25 lg:block"></span>
+          </div>
 
           <div class="hidden md:block">
             <PillNav
@@ -97,23 +96,25 @@ const ldJson = [org, ...schema];
               items={nav.map((n) => ({ label: n.label, href: n.href }))}
               activeHref={active}
               ariaLabel="Primary"
-              theme="light"
-              surface="solid"
+              theme="dark"
+              surface="none"
               itemStyle="plain"
               hoverEffect="glide"
               indicator="dot"
               size="md"
               collapse="never"
-              barColor="#EEECE8"
-              textColor="#C10E2B"
-              highlightColor="#17161A"
-              style={{ fontFamily: "var(--font-sans)", "--pn-text": "#C10E2B" }}
+              textColor="#FFFFFF"
+              highlightColor="#F2616B"
+              style={{ fontFamily: "var(--font-sans)", "--pn-text": "rgba(255, 255, 255, 0.86)" }}
             />
           </div>
 
           <div class="flex items-center gap-4">
             <div class="hidden md:block">
-              <a href={site.cta.href} class={buttonVariants({ variant: "dark", size: "xl" }) + " h-10 px-4"}>
+              <a
+                href={site.cta.href}
+                class="inline-flex h-11 items-center rounded-lg border-[1.5px] border-brand px-[21px] text-[0.95rem] font-semibold text-white transition-colors duration-200 hover:bg-brand"
+              >
                 {site.cta.short}
               </a>
             </div>
@@ -123,7 +124,7 @@ const ldJson = [org, ...schema];
               aria-label="Open menu"
               aria-expanded="false"
               aria-controls="mobile-menu"
-              class="inline-flex size-11 items-center justify-center rounded-md border border-line bg-card text-ink transition-colors duration-200 hover:bg-sand md:hidden"
+              class="inline-flex size-11 items-center justify-center rounded-md border border-white/20 bg-white/5 text-white transition-colors duration-200 hover:bg-white/10 md:hidden"
             >
               <Icon name="menu" class="size-[22px] [.open_&]:hidden" />
               <Icon name="close" class="hidden size-[22px] [.open_&]:block" />
@@ -132,7 +133,7 @@ const ldJson = [org, ...schema];
         </div>
       </Container>
 
-      <div id="mobile-menu" hidden class="border-t border-line bg-background md:hidden">
+      <div id="mobile-menu" hidden class="border-t border-line-dark bg-char md:hidden">
         <Container>
           <ul class="grid py-2">
             {
@@ -141,7 +142,7 @@ const ldJson = [org, ...schema];
                   <a
                     href={item.href}
                     aria-current={item.href === active ? "page" : undefined}
-                    class="block border-b border-line py-3.5 font-heading font-semibold text-brand-ink"
+                    class="block border-b border-line-dark py-3.5 font-heading font-semibold text-white"
                   >
                     {item.label}
                   </a>

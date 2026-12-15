@@ -1,10 +1,12 @@
 ---
 interface Props {
   class?: string;
+  /** Wider frame for the header and the home hero (owner mockup 2026-12-14). */
+  wide?: boolean;
 }
-const { class: className = "" } = Astro.props;
+const { class: className = "", wide = false } = Astro.props;
 ---
 
-<div class:list={["mx-auto w-full max-w-[70rem] px-5 sm:px-8 lg:px-14", className]}>
+<div class:list={["mx-auto w-full px-5 sm:px-8", wide ? "max-w-[104rem] lg:px-[5vw]" : "max-w-[70rem] lg:px-14", className]}>
   <slot />
 </div>

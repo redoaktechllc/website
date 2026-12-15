@@ -156,7 +156,8 @@ function Coached({
         </div>
 
         <p className="mt-[21px] text-xs font-medium text-ink-70">After we work on it together</p>
-        <div className="mt-[8px] grid rounded-lg bg-paper p-[13px] lg:p-[21px]">
+        <div className="relative mt-[8px] grid rounded-lg bg-paper p-[13px] pl-[25px] lg:p-[21px] lg:pl-[34px]">
+          <span aria-hidden="true" className="absolute top-[13px] bottom-[13px] left-[11px] w-[3px] rounded-full bg-brand lg:top-[21px] lg:bottom-[21px] lg:left-[17px]" />
           {reserve.map((r, i) => (
             <p key={i} className="invisible col-start-1 row-start-1 text-[1.0625rem] leading-[1.618]">
               {r.parts.map((p) => p.text).join("")}
@@ -221,7 +222,7 @@ export default function PromptCoach({ examples, legend }: Props) {
 
   return (
     <div
-      className="relative rounded-[13px] border border-line bg-white p-[21px] shadow-soft lg:p-[34px]"
+      className="relative rounded-[21px] border border-line bg-white p-[21px] shadow-[0_1px_2px_rgb(23_22_26/0.06),0_24px_60px_-24px_rgb(23_22_26/0.28)] lg:p-[34px]"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -247,8 +248,8 @@ export default function PromptCoach({ examples, legend }: Props) {
             >
               <span
                 aria-hidden="true"
-                className={`block h-[6px] rounded-full transition-all duration-300 ${
-                  i === index ? "w-[16px] bg-ink" : "w-[6px] bg-ink/25 group-hover:bg-ink/50"
+                className={`block h-[8px] rounded-full transition-colors duration-300 ${
+                  i === index ? "w-[8px] bg-brand" : "w-[8px] bg-ink/20 group-hover:bg-ink/45"
                 }`}
               />
             </button>
