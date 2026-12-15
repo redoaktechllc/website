@@ -12,7 +12,7 @@ export const site = {
   phoneHref: "tel:+12342378715",
   phoneSchema: "+1-234-237-8715",
   serviceArea: "Remote-first across the US. Home base: Northeast Ohio.",
-  founder: "Giancarlo Zaccaudelli",
+  founder: "Giancarlo Zaccardelli",
   tagline: "Make AI work for you.",
   support: "Learn it. Build it. Run it.",
   /** Primary CTA (Messaging & Brand Voice). */
