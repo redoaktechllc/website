@@ -38,6 +38,19 @@ const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.re
                 : "There are no dumb questions. Call us now, or send a note and we'll reply within one business day to set a time."
             }
           </p>
+          <div class="mt-[21px] flex items-center gap-[13px]">
+            <img
+              src="/assets/team/giancarlo-face.webp"
+              alt=""
+              width="240"
+              height="240"
+              decoding="async"
+              class="size-[55px] shrink-0 rounded-full bg-sand object-cover"
+            />
+            <p class="text-pretty text-ink-70">
+              You'll talk with <span class="font-medium text-ink">{site.founder}</span>, founder of Red Oak.
+            </p>
+          </div>
           <p class="mt-[21px] text-ink-70">
             Rather talk now? Call{" "}
             <a href={site.phoneHref} data-event="book_click" class={textLink + " tabular-nums"}>{site.phoneDisplay}</a>

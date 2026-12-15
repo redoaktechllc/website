@@ -1,6 +1,6 @@
 ---
 // About. Facts and proof only from BRAIN (Company Overview, Business Facts).
-// TODO(owner): founder story and photo; Will Ryan's role (Business Facts TODO), so he is not listed yet.
+// Founder bio and photo: facts from the owner (2026-12-15). TODO(owner): Will Ryan's role (Business Facts TODO), so he is not listed yet.
 // TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
@@ -33,6 +33,39 @@ const proofItems = [
     lede={`Red Oak is a software development and AI consulting firm. Under one name we teach people to use AI, build AI systems and software for them, and run our own products. ${site.serviceArea}`}
     cta={{ label: site.cta.label, href: site.cta.href }}
   />
+
+  <section class={section + " border-t border-line"} aria-labelledby="founder">
+    <Container>
+      <div class="grid items-center gap-x-[55px] gap-y-[34px] md:grid-cols-[1fr_1.618fr]">
+        <img
+          src="/assets/team/giancarlo-portrait.webp"
+          alt={`${site.founder}, founder of Red Oak`}
+          width="800"
+          height="1000"
+          decoding="async"
+          class="aspect-[4/5] w-full max-w-[26rem] rounded-[13px] bg-sand object-cover"
+        />
+        <div>
+          <p class="text-sm font-medium tracking-[0.08em] text-ink-70 uppercase">Who you'll work with</p>
+          <h2 id="founder" class={h2 + " mt-[8px]"}>{site.founder}</h2>
+          <p class="mt-[5px] text-ink-70">Founder, {site.legalName}</p>
+          {/* Facts from the owner, 2026-12-15. TODO(copy): wording not yet approved in the copy deck. */}
+          <div class="mt-[21px] max-w-[40rem] space-y-[13px] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">
+            <p>
+              Giancarlo was born in Cleveland, Ohio, and has roots in Puerto Rico. He has spent thousands of hours
+              working hands-on with AI and with startups, learning what holds up in real work and what doesn't.
+            </p>
+            <p>
+              He puts that to work in three places: running a business, the financial markets and custom
+              applications. He built this website, the Explore Vieques app and the AI agents that run Red Oak's own
+              marketing.
+            </p>
+            <p>When you book a call, you talk to him.</p>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </section>
 
   <section class={section + " border-t border-line"} aria-labelledby="proof">
     <Container>
