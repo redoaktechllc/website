@@ -53,7 +53,7 @@ const schema = {
     "@type": "Offer",
     price: String(founding ? o.founding : o.full),
     priceCurrency: "USD",
-    url: new URL(o.href, site.url).href,
+    url: new URL(o.href, site.canonicalUrl).href,
   },
 };
 ---

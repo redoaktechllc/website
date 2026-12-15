@@ -21,8 +21,8 @@ interface Props {
 
 const { title, description, noindex = false, schema = [] } = Astro.props;
 const path = Astro.props.path ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
-const canonical = new URL(path || "/", site.url).href;
-const ogImage = new URL("/assets/og.png", site.url).href;
+const canonical = new URL(path || "/", site.canonicalUrl).href;
+const ogImage = new URL("/assets/og.png", site.canonicalUrl).href;
 const fullTitle = path === "/" || path === "" ? title : `${title} | Red Oak`;
 
 // Which top-level section this page belongs to, for the nav highlight.
@@ -36,11 +36,16 @@ const org = {
   alternateName: site.name,
   description: "Red Oak teaches people and small businesses to use AI, builds AI tools and software, and runs its own products.",
   slogan: site.tagline,
-  url: site.url + "/",
-  logo: new URL("/assets/logo-mark.png", site.url).href,
+  url: site.canonicalUrl + "/",
+  logo: new URL("/assets/logo-mark.png", site.canonicalUrl).href,
   email: site.email,
   telephone: site.phoneSchema,
-  areaServed: "US",
+  areaServed: [
+    { "@type": "Country", name: "United States" },
+    { "@type": "AdministrativeArea", name: "Northeast Ohio" },
+    { "@type": "City", name: "Cleveland" },
+    { "@type": "City", name: "Akron" },
+  ],
   founder: { "@type": "Person", name: site.founder },
 };
 const ldJson = [org, ...schema];

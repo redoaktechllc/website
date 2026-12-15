@@ -46,8 +46,8 @@ const course = {
   name: "The AI Journey",
   description:
     "A four-level AI curriculum in plain English: AI basics and safety, everyday systems, builder tools (AI agents, GitHub, Claude Code) and shipping a real website or app.",
-  url: `${site.url}/education`,
-  provider: { "@type": "Organization", name: site.legalName, url: site.url + "/" },
+  url: `${site.canonicalUrl}/education`,
+  provider: { "@type": "Organization", name: site.legalName, url: site.canonicalUrl + "/" },
   inLanguage: "en-US",
   educationalLevel: "Beginner",
   teaches: topics.map((t) => t.title),
@@ -62,8 +62,8 @@ const course = {
 ---
 
 <Base
-  title="Learn AI: prompt engineering, AI agents, GitHub and more"
-  description="What we teach: 20 practical AI topics, from prompt engineering, privacy and token usage to AI agents, GitHub, Claude Code and launching your own app. One-on-one, in a group or self-paced."
+  title="Learn AI: 20 Topics From Prompts to AI Agents"
+  description="20 practical AI topics, from prompt engineering and privacy to AI agents, GitHub and Claude Code. Learn one-on-one, in a group or self-paced."
   path="/education"
   schema={[course]}
 >

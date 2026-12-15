@@ -53,12 +53,12 @@ const schema = [session, weekly].map((o) => ({
   description: o.pitch,
   provider: { "@type": "Organization", name: site.legalName },
   areaServed: "US",
-  offers: { "@type": "Offer", price: String(o.full), priceCurrency: "USD", url: new URL(o.href, site.url).href },
+  offers: { "@type": "Offer", price: String(o.full), priceCurrency: "USD", url: new URL(o.href, site.canonicalUrl).href },
 }));
 ---
 
 <Base
-  title="AI coaching: one session or every week | Red Oak"
+  title={`AI Coaching: ${usd(session.full!)} Sessions or Weekly, One-on-One`}
   description={`One-on-one AI coaching in plain English: a single 60-minute session for ${usd(session.full!)}, or a session every week for ${usd(weekly.full!)} a month.`}
   path="/ai/coaching"
   schema={schema}

@@ -27,7 +27,7 @@ const neutralClientChunks = {
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://redoakllc.tech',
+  site: 'https://www.redoakllc.tech',
   // Every page is prerendered. Only routes that say `export const prerender = false`
   // (src/pages/api/*) run as Vercel Functions.
   output: 'static',
