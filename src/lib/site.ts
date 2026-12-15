@@ -20,10 +20,10 @@ export const site = {
   /** Cal.com "AI Clarity Call" (free, 20 min). /book embeds it; while empty, /book shows the question form. */
   clarityCallLink: "https://cal.com/redoaktech/clarity-call",
   /**
-   * Cal.com paid "Session" event, used by /checkout/success. Not the free Clarity Call.
-   * TODO(owner): create the Session event type and paste its link here. While empty, that page links to /book.
+   * Cal.com "AI Coaching Session" (60 min, hidden, free in Cal.com: payment happens in Stripe first).
+   * Used by /checkout/success to book session one. Not the free Clarity Call.
    */
-  calLink: "",
+  calLink: "https://cal.com/redoaktech/ai-coaching-session",
   web3formsKey: "3c1c8805-9c09-4215-b9ce-2c5383b1d6e6",
 } as const;
 
