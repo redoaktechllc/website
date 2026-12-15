@@ -2,7 +2,14 @@
 // /build hero drawing: the stack as a blueprint parts sheet (owner, 2026-12-15: "selling myself and my
 // skills"). One ruled sheet, a row per layer, one ink color for every mark; blank cells get a drafting
 // hatch. Names stay visible as text (logos are aria-hidden), so it reads the same to screen readers.
-import { stack } from "@/lib/stack";
+import { stack, type StackGroup } from "@/lib/stack";
+
+interface Props {
+  groups?: StackGroup[];
+  title?: string;
+  countLabel?: string;
+}
+const { groups = stack, title = "What we build with", countLabel = "languages and tools" } = Astro.props;
 
 const pad = (n: number) => (4 - (n % 4)) % 4;
 ---
@@ -14,13 +21,13 @@ const pad = (n: number) => (4 - (n % 4)) % 4;
   <span aria-hidden="true" class="mark -right-[9px] -bottom-[9px]"></span>
 
   <figcaption class="flex items-baseline justify-between border border-b-0 border-ink/25 bg-paper/90 px-[13px] py-[8px] text-sm">
-    <span class="font-heading font-bold">What we build with</span>
-    <span class="text-ink-70 tabular-nums">{stack.reduce((n, g) => n + g.tools.length, 0)} languages and tools</span>
+    <span class="font-heading font-bold">{title}</span>
+    <span class="text-ink-70 tabular-nums">{groups.reduce((n, g) => n + g.tools.length, 0)} {countLabel}</span>
   </figcaption>
 
   <div class="border border-ink/25 bg-white/85">
     {
-      stack.map((g) => (
+      groups.map((g) => (
         <div class="border-b border-ink/15 last:border-b-0">
           <p class="px-[13px] pt-[8px] text-[0.8125rem] text-ink-70">{g.group}</p>
           <ul class="-mb-px grid grid-cols-4">

@@ -11,10 +11,12 @@ import Steps from "@/components/site/Steps.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
 import Reveal from "@/components/Reveal.astro";
+import StackPlate from "@/components/site/StackPlate.astro";
+import { aiTools } from "@/lib/stack";
 import { homeC, homeFaq, homeSteps } from "@/lib/content";
 import { offer, foundingNote, isFoundingActive, usd } from "@/lib/offers";
 import { site } from "@/lib/site";
-import { h2, h3, section, split, outline } from "@/lib/ui";
+import { h2, h3, section, split, outline, textLink } from "@/lib/ui";
 
 const founding = isFoundingActive();
 const [session, weekly, cohort] = ["coaching-session", "weekly-coaching", "cohort"].map(offer);
@@ -32,6 +34,21 @@ const routes = [
   { who: "You run a business and want hours back", o: audit },
   { who: "You want your team trained to use AI safely", o: offer("teams") },
 ];
+// "Which AI tool?" (SEO: people search for these comparisons). TODO(copy): not yet approved in the copy deck.
+const toolGuide = [
+  { name: "ChatGPT", text: "The all-rounder, and the easiest place to start. Good for questions, writing, planning and voice conversations on your phone." },
+  { name: "Claude", text: "Strong at careful writing, long documents and code. A good pick if you work with a lot of text." },
+  { name: "Gemini", text: "Built into Google: Gmail, Docs and Drive. A natural fit if your day runs on Google Workspace." },
+  { name: "Copilot", text: "Built into Microsoft 365: Word, Excel, Outlook and Teams. A natural fit if your work lives in Office." },
+  { name: "Claude Code, Codex, Replit, Lovable", text: "Tools that write and run software with you. Build It With AI teaches you to build your own site, app or tool this way." },
+  { name: "Zapier and Make", text: "Connect your apps so AI steps run on their own, like drafting a reply when a form comes in." },
+  { name: "Hermes (Nous Research)", text: "Open-weight models you can run on your own computer or server, for when your data can't leave the building." },
+];
+const toolFaq = [
+  { q: "Which AI tool is best for beginners?", a: "Usually ChatGPT, because it's easy to start with and works on your phone. If your work lives in Google or Microsoft apps, Gemini or Copilot can be a better fit. We'll help you choose on the free call." },
+  { q: "Do I need a paid AI plan?", a: "Not to start. The free versions are enough to learn on. If a paid plan would save you time, we'll tell you, and which one." },
+];
+
 const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.founding : o.full!);
 ---
 
@@ -45,7 +62,10 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
     lede="Most people know AI is a big deal and feel behind. We sit down with you, on your real work, and get you using it every day. In plain English, at your pace."
     cta={{ label: site.cta.label, href: site.cta.href }}
     secondary={{ label: "See prices", href: "#pricing" }}
-  />
+    blueprint
+  >
+    <StackPlate slot="aside" groups={aiTools} title="The AI tools we teach" countLabel="tools" />
+  </PageHero>
 
   <!-- Routing: six segments, one starting point each -->
   <section class={section + " border-t border-line"} aria-labelledby="start">
@@ -164,6 +184,29 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
     </Container>
   </section>
 
-  <Faq items={homeFaq} />
+  <section class={section + " bg-sand/60"} aria-labelledby="tools">
+    <Container>
+      <div class={split + " md:items-end"}>
+        <h2 id="tools" class={h2 + " max-w-[18ch]"}>Which AI tool should you use?</h2>
+        <p class="max-w-[36ch] text-pretty text-ink-70">There's no single best one. The right tool is usually the one that fits where you already work.</p>
+      </div>
+      <dl class="mt-[34px] border-t border-line md:mt-[55px]">
+        {
+          toolGuide.map((t) => (
+            <div class="grid gap-[5px] border-b border-line py-[21px] md:grid-cols-[1fr_1.618fr] md:gap-[55px]">
+              <dt class={h3}>{t.name}</dt>
+              <dd class="max-w-[52ch] text-pretty text-ink-70">{t.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-[21px] text-ink-70">
+        Still not sure? <a href={site.cta.href} class={textLink}>That's what the free call is for</a>.
+      </p>
+      <p class="mt-[8px] text-sm text-ink-70">Product names and logos belong to their owners. Red Oak isn't affiliated with or endorsed by them.</p>
+    </Container>
+  </section>
+
+  <Faq items={[...homeFaq, ...toolFaq]} />
   <FinalCta />
 </Base>
