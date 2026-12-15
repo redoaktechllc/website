@@ -1,5 +1,5 @@
 ---
-// Clarity Call booking: Cal.com inline embed (site.clarityCallLink). While calLink is empty, the question form shows instead.
+// Clarity Call booking: Cal.com inline embed (site.clarityCallLink). While it is empty, the question form shows instead.
 // TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
@@ -22,6 +22,7 @@ const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.re
   description="A free 20-minute call. Tell us your goal, leave with one quick win and an honest recommendation for your next step."
   path="/book"
 >
+  {calPath && <link slot="head" rel="preconnect" href="https://app.cal.com" crossorigin />}
   <section class="pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
     <Container>
       <div class="grid grid-cols-[minmax(0,1fr)] gap-y-[34px] lg:gap-y-[55px]">
@@ -137,7 +138,7 @@ const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.re
           Cal.ns[ns]("on", {
             action: "bookingSuccessfulV2",
             callback: function () {
-              if (typeof window.va === "function") window.va("event", { name: "book_confirmed" });
+              if (typeof window.va === "function") window.va("event", { name: "book_confirmed", data: { path: location.pathname } });
             },
           });
         })();
