@@ -72,36 +72,71 @@ const course = {
     lede="Twenty topics we teach, from your first good prompt to AI agents, GitHub and launching your own app. Plain English, on your real work. Pick one topic, or follow the AI Journey level by level."
     cta={{ label: site.cta.label, href: site.cta.href }}
     secondary={{ label: `Browse all ${topics.length} topics`, href: "#topics" }}
+    blueprint
   >
-    <nav slot="aside" aria-label="Topics by level" class="border-t border-ink">
-      <ul>
-        {
-          levels.map((l) => {
-            const n = topicsOf(l.id).length;
-            const from = firstNumber(l.id);
+    <figure slot="aside" class="relative w-full max-w-[30rem] lg:ml-auto">
+      <figcaption class="flex items-baseline justify-between border border-b-0 border-ink/25 bg-paper/90 px-[13px] py-[8px] text-sm">
+        <span class="font-heading font-bold">The AI Journey</span>
+        <span class="text-ink-70 tabular-nums">{topics.length} topics</span>
+      </figcaption>
+      <div class="border border-ink/25 bg-white/85">
+        <!-- Route drawing: four stops climbing to "Ship it" (red flag). Decorative; the links below carry the content. -->
+        <svg viewBox="0 0 360 160" aria-hidden="true" class="block h-auto w-full border-b border-ink/15 font-sans">
+          <g stroke="#17161A" stroke-opacity="0.18" stroke-width="0.75" stroke-dasharray="2 4">
+            <path d="M24 134H340" />
+            <path d="M52 112V134M136 88V134M220 60V134M304 30V134" />
+          </g>
+          <path
+            d="M24 128C34 124 42 116 52 112C70 106 82 110 96 100C110 92 122 94 136 88C154 80 164 84 178 72C192 62 206 66 220 60C238 52 250 56 262 44C276 32 290 36 304 30"
+            fill="none"
+            stroke="#17161A"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+          {journey.map((l, i) => {
+            const [x, y] = [[52, 112], [136, 88], [220, 60], [304, 30]][i];
             return (
-              <li>
-                <a
-                  href={`#topic-${topicsOf(l.id)[0].slug}`}
-                  class="group grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-[13px] border-b border-line py-[13px] transition-colors duration-200 [@media(hover:hover)]:hover:bg-sand/50"
-                >
-                  <span class="text-sm tabular-nums text-ink-70">
-                    {pad(from)}–{pad(from + n - 1)}
-                  </span>
-                  <span>
-                    <span class="block text-sm text-ink-70">{l.label}</span>
-                    <span class="block font-heading font-extrabold">{l.name}</span>
-                  </span>
-                  <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">
-                    &rarr;
-                  </span>
-                </a>
-              </li>
+              <g>
+                <circle cx={x} cy={y} r="10" fill="#FFFFFF" stroke="#17161A" stroke-width="1.25" />
+                <text x={x} y={y + 4} text-anchor="middle" font-size="12" font-weight="800" fill="#17161A" class="font-heading">{l.id}</text>
+                <text x={x} y="153" text-anchor="middle" font-size="12.5" fill="#17161A" fill-opacity="0.72">{["Basics", "Everyday", "Builder", "Ship it"][i]}</text>
+              </g>
             );
-          })
-        }
-      </ul>
-    </nav>
+          })}
+          <path d="M312 22V2" stroke="#17161A" stroke-width="1.25" />
+          <path d="M312 2L332 8L312 14Z" fill="#D81E2C" />
+        </svg>
+        <nav aria-label="Topics by level">
+        <ul class="[&>li:last-child_a]:border-b-0">
+          {
+            levels.map((l) => {
+              const n = topicsOf(l.id).length;
+              const from = firstNumber(l.id);
+              return (
+                <li>
+                  <a
+                    href={`#topic-${topicsOf(l.id)[0].slug}`}
+                    class="group grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-[13px] border-b border-ink/15 px-[13px] py-[13px] transition-colors duration-200 [@media(hover:hover)]:hover:bg-sand/50"
+                  >
+                    <span class="text-sm tabular-nums text-ink-70">
+                      {pad(from)}–{pad(from + n - 1)}
+                    </span>
+                    <span>
+                      <span class="block text-sm text-ink-70">{l.label}</span>
+                      <span class="block font-heading font-extrabold">{l.name}</span>
+                    </span>
+                    <span aria-hidden="true" class="text-ink-70 transition-transform duration-200 group-hover:translate-x-[3px]">
+                      &rarr;
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+        </nav>
+      </div>
+    </figure>
   </PageHero>
 
   <!-- The curriculum: the AI Journey, four levels as one track -->
