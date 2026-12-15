@@ -1,69 +1,72 @@
 ---
-// Blueprint backdrop for the home hero (owner mockup 2026-12-14): a vector grid (hairline minor
-// lines, major lines with "+" registration marks at the crossings), plus construction lines drawn
-// around a large, faded R + oak leaf monogram. All SVG, so it stays sharp at any pixel density.
-// Purely decorative: aria-hidden, no pointer events, edges faded with a mask so it melts into the page.
-interface Props {
-  /** Show the R monogram and its construction lines (large screens only). */
-  mark?: boolean;
-}
-const { mark = true } = Astro.props;
+// Blueprint backdrop for the home hero (owner mockup 2026-12-14): a vector grid (hairline 24px minor
+// lines, 120px major lines) with "+" registration marks scattered over a random set of crossings,
+// so it never reads as a repeating stamp (owner: "more random"). All SVG, sharp at any pixel density.
+// The R monogram and its construction lines live in BlueprintMark.astro, anchored to the hero card.
+// Purely decorative: aria-hidden, no pointer events, edges faded with a mask.
 const id = "bp";
+const CELL = 120;
+const COLS = 12; // the + layout repeats only every 1440 × 960 px
+const ROWS = 8;
+
+// Seeded random, so every build draws the same marks: a small LCG.
+let seed = 20261214;
+const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+const crossings: { x: number; y: number; big: boolean }[] = [];
+const used: [number, number][] = [];
+for (let tries = 0; crossings.length < 16 && tries < 2000; tries++) {
+  const cx = Math.floor(rand() * COLS);
+  const cy = Math.floor(rand() * ROWS);
+  // Keep marks apart: none on the same or a neighbouring crossing (wrapping across tile edges).
+  const near = used.some(([ux, uy]) => {
+    const dx = Math.min(Math.abs(ux - cx), COLS - Math.abs(ux - cx));
+    const dy = Math.min(Math.abs(uy - cy), ROWS - Math.abs(uy - cy));
+    return dx <= 1 && dy <= 1;
+  });
+  if (near) continue;
+  used.push([cx, cy]);
+  crossings.push({ x: cx * CELL, y: cy * CELL, big: rand() < 0.3 });
+}
+// A + centred on a crossing; marks on the tile's top/left edge are repeated on the far edge so they
+// aren't cut in half where the pattern tiles.
+const plus = (x: number, y: number, r: number) => {
+  const xs = x === 0 ? [0, CELL * COLS] : [x];
+  const ys = y === 0 ? [0, CELL * ROWS] : [y];
+  return xs.flatMap((px) => ys.map((py) => `M${px} ${py - r}V${py + r}M${px - r} ${py}H${px + r}`)).join("");
+};
 ---
 
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
   <svg class="blueprint-grid absolute inset-0 h-full w-full" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <!-- 24px hairline grid -->
       <pattern id={`${id}-minor`} width="24" height="24" patternUnits="userSpaceOnUse">
         <path d="M24 0H0V24" fill="none" stroke="#17161A" stroke-opacity="0.045" stroke-width="0.5" />
       </pattern>
-      <!-- 120px major grid with + marks at every crossing -->
-      <pattern id={`${id}-major`} width="120" height="120" patternUnits="userSpaceOnUse">
-        <rect width="120" height="120" fill={`url(#${id}-minor)`} />
-        <path d="M120 0H0V120" fill="none" stroke="#17161A" stroke-opacity="0.075" stroke-width="0.75" />
-        <path d="M0 -6V6M-6 0H6" fill="none" stroke="#17161A" stroke-opacity="0.32" stroke-width="1" />
-        <path d="M120 -6V6M114 0H126M0 114V126M-6 120H6M120 114V126M114 120H126" fill="none" stroke="#17161A" stroke-opacity="0.32" stroke-width="1" />
+      <pattern id={`${id}-major`} width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+        <rect width={CELL} height={CELL} fill={`url(#${id}-minor)`} />
+        <path d={`M${CELL} 0H0V${CELL}`} fill="none" stroke="#17161A" stroke-opacity="0.075" stroke-width="0.75" />
+      </pattern>
+      <pattern id={`${id}-marks`} width={CELL * COLS} height={CELL * ROWS} patternUnits="userSpaceOnUse">
+        <rect width={CELL * COLS} height={CELL * ROWS} fill={`url(#${id}-major)`} />
+        <path
+          d={crossings.filter((c) => !c.big).map((c) => plus(c.x, c.y, 6)).join("")}
+          fill="none"
+          stroke="#17161A"
+          stroke-opacity="0.34"
+          stroke-width="1"
+        />
+        <path
+          d={crossings.filter((c) => c.big).map((c) => plus(c.x, c.y, 10)).join("")}
+          fill="none"
+          stroke="#17161A"
+          stroke-opacity="0.42"
+          stroke-width="1"
+        />
       </pattern>
     </defs>
-    <rect width="100%" height="100%" fill={`url(#${id}-major)`} />
+    <rect width="100%" height="100%" fill={`url(#${id}-marks)`} />
   </svg>
-
-  {
-    mark && (
-      <div class="absolute top-1/2 right-[-12%] hidden aspect-square w-[min(52vw,820px)] -translate-y-1/2 lg:block xl:right-[-6%] 2xl:right-[-2%]">
-        <svg viewBox="0 0 800 800" class="absolute inset-0 h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#17161A" stroke-width="1" vector-effect="non-scaling-stroke">
-            <circle cx="400" cy="400" r="330" stroke-opacity="0.12" />
-            <circle cx="400" cy="400" r="250" stroke-opacity="0.08" stroke-dasharray="4 6" />
-            <circle cx="400" cy="400" r="384" stroke-opacity="0.06" />
-            <path d="M40 760 760 40" stroke-opacity="0.1" />
-            <path d="M400 0V800M0 400H800" stroke-opacity="0.07" />
-            <path d="M120 0V800M680 0V800" stroke-opacity="0.05" stroke-dasharray="2 8" />
-          </g>
-          <g stroke="#17161A" stroke-opacity="0.45" stroke-width="1" vector-effect="non-scaling-stroke">
-            <path d="M400 62v16M392 70h16" />
-            <path d="M730 400v16M722 408h16" />
-            <path d="M163 633v16M155 641h16" />
-            <path d="M633 163v16M625 171h16" />
-          </g>
-        </svg>
-        <!-- The R as a vector (redrawn from public/assets/logo-mark.png, 430×244 space); the leaf is the
-             mark's own art, cut out and upscaled 3× (public/assets/logo-leaf.png). -->
-        <svg
-          viewBox="0 0 430 244"
-          class="absolute top-1/2 left-1/2 w-[74%] -translate-x-1/2 -translate-y-1/2 opacity-[0.12]"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <image href="/assets/logo-leaf.png" x="0" y="0" width="430" height="244" opacity="0.9" />
-          <path
-            fill="#17161A"
-            d="M84 4H292C322 4 346 27 346 57V73C346 98 330 116 308 123L354 197H306L252 130L244 100H280C289 100 296 93 296 84V50C296 41 289 34 280 34H118Z"
-          />
-        </svg>
-      </div>
-    )
-  }
 </div>
 
 <style>

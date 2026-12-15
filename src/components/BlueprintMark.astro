@@ -1,0 +1,43 @@
+---
+// The faded R + oak leaf monogram with blueprint construction lines, for the home hero.
+// Owner feedback 2026-12-14: the card must never cover the R. So this sits in its own lane, anchored
+// to the right edge of the hero card (place it inside the card's wrapper, before the card). The hero
+// reserves that lane with right padding in vw (index.astro): 13vw at xl, 17vw at 2xl, plus the
+// container's 5vw, and the mark's offset + width stay inside it. Below xl there is no room: hidden.
+// The construction circles may pass behind the card (it's opaque); the R itself never does.
+// No diagonal, and the centre guides stop at the circle, so no line crosses the R.
+// The R is vector (redrawn from public/assets/logo-mark.png in its 430×244 space); the leaf is the
+// mark's own art, cut out and upscaled 3× (public/assets/logo-leaf.png).
+---
+
+<div
+  aria-hidden="true"
+  class="pointer-events-none absolute top-1/2 left-[calc(100%+1.5vw)] hidden w-[13.5vw] -translate-y-1/2 xl:block 2xl:left-[calc(100%+2vw)] 2xl:w-[18vw]"
+>
+  <svg
+    viewBox="0 0 800 800"
+    class="absolute top-1/2 left-1/2 aspect-square w-[260%] max-w-none -translate-x-1/2 -translate-y-1/2"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g stroke="#17161A" stroke-width="1" vector-effect="non-scaling-stroke">
+      <circle cx="400" cy="400" r="300" stroke-opacity="0.12" />
+      <circle cx="400" cy="400" r="232" stroke-opacity="0.08" stroke-dasharray="4 6" />
+      <circle cx="400" cy="400" r="372" stroke-opacity="0.06" />
+      <path d="M0 400H100M700 400H800M400 0V100M400 700V800" stroke-opacity="0.08" />
+      <path d="M130 40V760M670 40V760" stroke-opacity="0.05" stroke-dasharray="2 8" />
+    </g>
+    <g stroke="#17161A" stroke-opacity="0.45" stroke-width="1" vector-effect="non-scaling-stroke">
+      <path d="M400 92v16M392 100h16" />
+      <path d="M700 392v16M692 400h16" />
+      <path d="M188 612v16M180 620h16" />
+    </g>
+  </svg>
+  <svg viewBox="56 0 302 208" class="relative block w-full opacity-[0.13]" xmlns="http://www.w3.org/2000/svg">
+    <image href="/assets/logo-leaf.png" x="0" y="0" width="430" height="244" opacity="0.9" />
+    <path
+      fill="#17161A"
+      d="M84 4H292C322 4 346 27 346 57V73C346 98 330 116 308 123L354 197H306L252 130L244 100H280C289 100 296 93 296 84V50C296 41 289 34 280 34H118Z"
+    />
+  </svg>
+</div>

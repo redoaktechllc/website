@@ -12,6 +12,7 @@ import Container from "@/components/Container.astro";
 import PromptCoach from "@/components/PromptCoach";
 import Reveal from "@/components/Reveal.astro";
 import Blueprint from "@/components/Blueprint.astro";
+import BlueprintMark from "@/components/BlueprintMark.astro";
 import HeroCrosshair from "@/components/HeroCrosshair.jsx";
 import OfferCard from "@/components/site/OfferCard.astro";
 import Price from "@/components/site/Price.astro";
@@ -48,15 +49,15 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs].map((m) =>
     <Blueprint />
     <HeroCrosshair client:idle color="#17161A" opacity={0.6} targetEffect="lock" thickness={1} smoothing={0.35} showCoordinates />
     <Container wide class="relative">
-      <div class="grid gap-[55px] lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-[34px] xl:grid-cols-[1fr_31rem] xl:gap-[89px] xl:pr-[10%] 2xl:pr-[16%]">
-        <div class="lg:pl-[34px] xl:pl-[89px]">
-          <p class="mb-[21px] flex items-center gap-[13px] text-[0.75rem] font-bold tracking-[0.22em] text-brand-ink uppercase lg:-ml-[34px] lg:gap-[13px] xl:-ml-[89px] xl:gap-[21px]">
-            <span aria-hidden="true" class="h-[2px] w-[21px] shrink-0 bg-brand xl:w-[68px]"></span>
+      <div class="grid gap-[55px] lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-[34px] xl:grid-cols-[1fr_29rem] xl:pr-[13vw] 2xl:gap-[55px] 2xl:pr-[17vw]">
+        <div class="lg:pl-[34px] 2xl:pl-[55px]">
+          <p class="mb-[21px] flex items-center gap-[13px] text-[0.75rem] font-bold tracking-[0.22em] text-brand-ink uppercase lg:-ml-[34px] lg:gap-[13px] 2xl:-ml-[55px] 2xl:gap-[21px]">
+            <span aria-hidden="true" class="h-[2px] w-[21px] shrink-0 bg-brand 2xl:w-[34px]"></span>
             {homeC.support}
           </p>
           <h1
             data-crosshair-target
-            class="max-w-[13ch] font-heading text-[length:clamp(2.75rem,1.9rem+2.9vw,4.75rem)] leading-[0.98] font-black tracking-[-0.035em] [word-spacing:0.06em]"
+            class="max-w-[13ch] font-heading text-[length:clamp(2.75rem,1.9rem+2.6vw,4.75rem)] leading-[0.98] font-black tracking-[-0.035em] [word-spacing:0.06em]"
           >
             {homeC.h1.split(/(?<=\.)\s+/).map((line) => <span class="block">{line}</span>)}
           </h1>
@@ -72,7 +73,10 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs].map((m) =>
           <p class="mt-[13px] text-sm text-ink-70">Free, 20 minutes, no card. Sessions after that are {usd(session.full!)}.</p>
         </div>
 
-        <PromptCoach client:load examples={coach} legend={promptParts} />
+        <div class="relative">
+          <BlueprintMark />
+          <PromptCoach client:load examples={coach} legend={promptParts} />
+        </div>
       </div>
     </Container>
   </section>
