@@ -4,7 +4,7 @@
 // hatch. Names stay visible as text (logos are aria-hidden), so it reads the same to screen readers.
 import { stack } from "@/lib/stack";
 
-const caption: Record<string, string> = { OpenAI: "ChatGPT, API", Hermes: "Nous Research" };
+const pad = (n: number) => (4 - (n % 4)) % 4;
 ---
 
 <figure class="stack-plate relative w-full max-w-[30rem] lg:ml-auto">
@@ -15,7 +15,7 @@ const caption: Record<string, string> = { OpenAI: "ChatGPT, API", Hermes: "Nous 
 
   <figcaption class="flex items-baseline justify-between border border-b-0 border-ink/25 bg-paper/90 px-[13px] py-[8px] text-sm">
     <span class="font-heading font-bold">What we build with</span>
-    <span class="text-ink-70 tabular-nums">{stack.reduce((n, g) => n + g.tools.length, 0)} tools</span>
+    <span class="text-ink-70 tabular-nums">{stack.reduce((n, g) => n + g.tools.length, 0)} languages and tools</span>
   </figcaption>
 
   <div class="border border-ink/25 bg-white/85">
@@ -23,24 +23,24 @@ const caption: Record<string, string> = { OpenAI: "ChatGPT, API", Hermes: "Nous 
       stack.map((g) => (
         <div class="border-b border-ink/15 last:border-b-0">
           <p class="px-[13px] pt-[8px] text-[0.8125rem] text-ink-70">{g.group}</p>
-          <ul class="grid grid-cols-4">
+          <ul class="-mb-px grid grid-cols-4">
             {g.tools.map((t) => (
-              <li class="flex min-h-[78px] flex-col items-center justify-center gap-[8px] border-r border-ink/10 px-[3px] py-[13px] text-center last:border-r-0">
+              <li class="flex min-h-[70px] flex-col items-center justify-center gap-[6px] border-r border-b border-ink/10 [&:nth-child(4n)]:border-r-0 px-[3px] py-[13px] text-center">
                 {t.path ? (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-[26px] fill-ink">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-[24px] fill-ink">
                     <path d={t.path} />
                   </svg>
                 ) : (
-                  <span aria-hidden="true" class="flex h-[26px] items-center font-heading text-[1rem] leading-none font-extrabold tracking-[-0.02em]">
+                  <span aria-hidden="true" class="flex h-[24px] items-center font-heading text-[1rem] leading-none font-extrabold tracking-[-0.02em]">
                     {t.name}
                   </span>
                 )}
                 <span class="text-[0.75rem] leading-tight text-ink-70">
-                  {t.path ? t.name : <><span class="sr-only">{t.name}, </span>{caption[t.name]}</>}
+                  {t.path ? t.name : <><span class="sr-only">{t.name}, </span>{t.note}</>}
                 </span>
               </li>
             ))}
-            {Array.from({ length: 4 - g.tools.length }).map(() => (
+            {Array.from({ length: pad(g.tools.length) }).map(() => (
               <li aria-hidden="true" class="hatch"></li>
             ))}
           </ul>
