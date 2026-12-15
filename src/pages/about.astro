@@ -7,8 +7,8 @@ import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
 import OhioPlate from "@/components/site/OhioPlate.astro";
-import { site, proof, divisions } from "@/lib/site";
-import { h2, h3, section, split, textLink } from "@/lib/ui";
+import { site, divisions } from "@/lib/site";
+import { display, h2, h3, section, split, textLink } from "@/lib/ui";
 
 const principles = [
   { title: "Plain English", text: "If we have to use a tech word, we explain it with an everyday comparison." },
@@ -30,12 +30,6 @@ const founderSchema = {
   knowsAbout: ["Artificial intelligence", "AI coaching", "Custom software development", "Web applications", "Financial markets"],
 };
 
-const proofItems = [
-  { label: proof.vieques.name, text: proof.vieques.text, href: proof.vieques.href },
-  { label: "AI crews", text: proof.crews },
-  { label: "This website", text: proof.site },
-  { label: "Hands-on", text: proof.hours },
-];
 ---
 
 <Base
@@ -86,34 +80,34 @@ const proofItems = [
     </Container>
   </section>
 
-  <section class={section + " border-t border-line"} aria-labelledby="proof">
+  <section class={section + " bg-char text-white on-dark"} aria-labelledby="mission">
     <Container>
-      <h2 id="proof" class={h2 + " max-w-[20ch]"}>What we've built</h2>
-      <dl class="mt-[34px] border-t border-line md:mt-[55px]">
-        {
-          proofItems.map((p) => (
-            <div class="grid gap-[5px] border-b border-line py-[21px] md:grid-cols-[1fr_1.618fr] md:gap-[55px]">
-              <dt class={h3}>
-                {p.href ? (
-                  <a href={p.href} rel="noopener" target="_blank" class={textLink}>
-                    {p.label}
-                    <span aria-hidden="true" class="ml-1">&nearr;</span>
-                  </a>
-                ) : (
-                  p.label
-                )}
-              </dt>
-              <dd class="max-w-[44ch] text-pretty text-ink-70">{p.text}</dd>
-            </div>
-          ))
-        }
-      </dl>
+      {/* Mission and name (owner direction 2026-12-15; tagline and positioning from Messaging & Brand Voice).
+          TODO(copy): wording not yet approved in the copy deck. */}
+      <h2 id="mission" class="text-[1.0625rem] font-medium text-brand-300">Our mission</h2>
+      <p class={display + " mt-[21px] max-w-[18ch] text-balance"}>
+        Make AI and software work for the people who use them.
+      </p>
+      <div class="mt-[34px] grid gap-[34px] md:mt-[55px] md:grid-cols-2 md:gap-[55px]">
+        <p class="max-w-[40rem] text-[1.0625rem] leading-[1.618] text-pretty text-white/80">
+          We teach people to use AI in plain English, build the software they need, and keep it running.
+          Learn it, build it, run it, with one team that does all three.
+        </p>
+        <div>
+          <h3 class={h3}>Why “Red Oak”</h3>
+          <p class="mt-[8px] max-w-[40rem] text-[1.0625rem] leading-[1.618] text-pretty text-white/80">
+            The northern red oak grows all over Northeast Ohio, where Red Oak started. It grows faster than most
+            oaks, and it still grows strong: hard wood, deep roots, built to last for generations. That's the
+            growth we're after, for our clients and for ourselves. Steady progress that holds up.
+          </p>
+        </div>
+      </div>
     </Container>
   </section>
 
   <section class={section + " bg-sand/60"} aria-labelledby="how">
     <Container>
-      <h2 id="how" class={h2}>How we work</h2>
+      <h2 id="how" class={h2}>Why people work with us</h2>
       <ul class="mt-[34px] grid gap-[34px] md:mt-[55px] md:grid-cols-2 lg:grid-cols-4 lg:gap-[21px]">
         {
           principles.map((p) => (

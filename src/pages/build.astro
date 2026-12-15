@@ -1,14 +1,24 @@
 ---
 // Red Oak Build: custom software, AI tools and websites (website packages from the old site, trimmed).
-// TODO(copy): not yet approved by the copy deck (task 1.1).
+// Positioning (owner, 2026-12-15): sell Giancarlo's custom-software skills and stack; Explore Vieques
+// stays on /labs, with one link from here. TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
+import Steps from "@/components/site/Steps.astro";
+import StackPlate from "@/components/site/StackPlate.astro";
+import { stack } from "@/lib/stack";
 import { build, usd } from "@/lib/offers";
-import { site, proof } from "@/lib/site";
+import { site } from "@/lib/site";
 import { h2, h3, section, split, priceSize, textLink } from "@/lib/ui";
+
+const buildSteps = [
+  { title: "Free call", text: "20 minutes. Tell us what the software needs to do and who will use it." },
+  { title: "Scope and price", text: "We map it out, after a free discovery call or an AI Opportunity Audit, and you get the price before we start." },
+  { title: "Build and launch", text: "50% to start, 50% on delivery. Websites go live with the care plan from launch day." },
+];
 
 const work = [
   { title: "Custom AI tools and assistants", text: "An assistant that knows your business, answers from your docs, drafts your quotes or sorts your inbox." },
@@ -19,16 +29,19 @@ const work = [
 ---
 
 <Base
-  title="Custom AI Tools, Web Apps and Websites"
-  description="We build custom AI tools, web apps, automations and websites for you. Custom work from $5,000, websites from $997."
+  title="Custom Software and AI Development | Cleveland, Ohio"
+  description="Custom web apps, AI tools, automations and websites, built with TypeScript, React, Supabase, Stripe and Vercel. Cleveland-based, working across the US."
   path="/build"
 >
   <PageHero
-    title="Rather not learn it? We build it for you."
-    lede="Red Oak Build is our development studio. We build the AI tools, apps, automations and websites you'd otherwise have to hire a team for, and keep them running."
+    title="Custom software, built by the person you talk to."
+    lede={`Red Oak Build is our development studio, led by ${site.founder}. We build web apps, AI tools, automations and websites for people and businesses on a modern, proven stack, then keep them running.`}
     cta={{ label: "Book a free call to scope it", href: site.cta.href }}
     secondary={{ label: "Or build it yourself with us", href: "/ai/build-it" }}
-  />
+    blueprint
+  >
+    <StackPlate slot="aside" />
+  </PageHero>
 
   <section class={section + " border-t border-line"} aria-labelledby="what">
     <Container>
@@ -103,15 +116,49 @@ const work = [
     </Container>
   </section>
 
-  <section class={section} aria-labelledby="proof">
+  <section class={section} aria-labelledby="stack">
     <Container>
       <div class={split + " md:items-end"}>
-        <div>
-          <h2 id="proof" class={h2 + " max-w-[20ch]"}>We ship our own products, too.</h2>
-          <p class="mt-[13px] max-w-[36rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">{proof.vieques.name}: {proof.vieques.text}</p>
-        </div>
-        <a href="/labs" class={textLink + " inline-flex min-h-11 items-center gap-[8px] self-end"}>See Red Oak Labs<span aria-hidden="true">&rarr;</span></a>
+        <h2 id="stack" class={h2 + " max-w-[18ch]"}>The stack, in plain English</h2>
+        <p class="max-w-[36ch] text-pretty text-ink-70">Proven, widely used tools. Here's what each one does in the software we build.</p>
       </div>
+      <div class="mt-[34px] border-t border-line md:mt-[55px]">
+        {
+          stack.map((g) => (
+            <div class="grid gap-y-[13px] border-b border-line py-[21px] md:grid-cols-[13rem_1fr] md:gap-x-[34px] lg:py-[34px]">
+              <h3 class={h3}>{g.group}</h3>
+              <ul class="grid gap-x-[34px] gap-y-[13px] sm:grid-cols-2">
+                {g.tools.map((t) => (
+                  <li class="grid grid-cols-[22px_1fr] gap-x-[13px]">
+                    {t.path ? (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="mt-[3px] size-[18px] fill-ink"><path d={t.path} /></svg>
+                    ) : (
+                      <span aria-hidden="true"></span>
+                    )}
+                    <p class="text-pretty text-ink-70">
+                      <span class="font-semibold text-ink">{t.name}</span>{t.maker ? ` (${t.maker}): ${t.use}` : `: ${t.use}`}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-[21px] text-sm text-ink-70">
+        Product names and logos belong to their owners. Red Oak isn't affiliated with or endorsed by them.
+      </p>
+    </Container>
+  </section>
+
+  <section class={section + " border-t border-line"} aria-labelledby="how">
+    <Container>
+      <h2 id="how" class={h2}>How a build works</h2>
+      <Steps steps={buildSteps} class="mt-[34px] md:mt-[55px]" />
+      <p class="mt-[34px] text-ink-70 md:mt-[55px]">
+        Want to see software we run ourselves?{" "}
+        <a href="/labs" class={textLink}>See Red Oak Labs</a>.
+      </p>
     </Container>
   </section>
 

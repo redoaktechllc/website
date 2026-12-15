@@ -1,60 +1,142 @@
 ---
-// Red Oak Labs: our own products. TODO(owner): an Explore Vieques screenshot in public/assets/work/.
-// TODO(copy): not yet approved by the copy deck (task 1.1).
+// Red Oak Labs: the portfolio. Owner (2026-12-15): Build sells Giancarlo's proficiency, Labs displays it.
+// Explore Vieques is told here as a story with Will Ryan (they build personal software brands together).
+// TODO(owner): more projects to add to `projects`. TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
-import { proof } from "@/lib/site";
-import { h2, section, cta } from "@/lib/ui";
+import { proof, site } from "@/lib/site";
+import { h2, h3, section, cta, textLink } from "@/lib/ui";
+
+// The project index in the hero. Add a row per project; empty rows draw as hatched "next" slots.
+const projects = [{ name: proof.vieques.name, kind: "AI travel guide, Vieques, Puerto Rico", status: "Live", href: "#vieques" }];
+const openSlots = projects.length < 3 ? 1 : 0;
 ---
 
 <Base
-  title="Red Oak Labs: our own products"
-  description="Red Oak Labs builds and runs our own software. Explore Vieques, an interactive island map with an AI guide, is live."
+  title="Red Oak Labs: Software We've Built"
+  description="Software built and run by Red Oak's Giancarlo Zaccardelli and Will Ryan, starting with Explore Vieques, an AI island guide with an interactive map."
   path="/labs"
 >
   <PageHero
-    title="Our own products, built with the tools we teach."
-    lede="Red Oak Labs is where we build and run our own software. It keeps us honest: everything we teach, we use on real products with real users."
-  />
+    title="Software we've built, and still run."
+    lede="Red Oak Labs is our portfolio: products we design, build and run ourselves. Everything we teach and build for clients, we use here first, with real users."
+    blueprint
+  >
+    <figure slot="aside" class="labs-index relative w-full max-w-[30rem] lg:ml-auto">
+      <figcaption class="flex items-baseline justify-between border border-b-0 border-ink/25 bg-paper/90 px-[13px] py-[8px] text-sm">
+        <span class="font-heading font-bold">Project index</span>
+        <span class="text-ink-70 tabular-nums">{projects.length} live</span>
+      </figcaption>
+      <ol class="border border-ink/25 bg-white/85">
+        {
+          projects.map((p) => (
+            <li class="border-b border-ink/15">
+              <a href={p.href} class="group grid grid-cols-[1fr_auto] items-center gap-x-[13px] px-[13px] py-[21px] transition-colors duration-200 hover:bg-sand/60">
+                <span>
+                  <span class="block font-heading text-[1.1875rem] font-extrabold">{p.name}</span>
+                  <span class="mt-[3px] block text-sm text-ink-70">{p.kind}</span>
+                </span>
+                <span class="inline-flex items-center gap-[8px] text-sm font-medium">
+                  <span aria-hidden="true" class="size-[8px] rounded-full bg-[#2E9E62]"></span>
+                  {p.status}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        {
+          Array.from({ length: openSlots }).map(() => (
+            <li class="hatch border-b border-ink/15 px-[13px] py-[21px] text-sm text-ink-70 last:border-b-0">
+              Next project: coming soon
+            </li>
+          ))
+        }
+      </ol>
+    </figure>
+  </PageHero>
 
   <section class={section + " border-t border-line"} aria-labelledby="vieques">
     <Container>
-      <article class="grid gap-[34px] rounded-[13px] bg-char p-[21px] text-white on-dark md:grid-cols-[1.618fr_1fr] md:items-end lg:p-[55px]">
+      <div class="grid gap-x-[55px] gap-y-[34px] md:grid-cols-[1fr_1fr] md:items-center">
+        <figure>
+          <img
+            src="/assets/team/explore-vieques-sign.webp"
+            alt="Giancarlo Zaccardelli and Will Ryan sitting under the Explore Vieques sign, which shows the app's island map and a QR code to start exploring."
+            width="1000"
+            height="1000"
+            loading="lazy"
+            decoding="async"
+            class="aspect-square w-full rounded-[13px] bg-sand object-cover"
+          />
+          <figcaption class="mt-[8px] text-sm text-ink-70">{site.founder} and Will Ryan with the Explore Vieques sign.</figcaption>
+        </figure>
         <div>
-          <span class="inline-flex items-center gap-[8px] rounded-full border border-white/20 px-[13px] py-[3px] text-xs font-medium text-white/85">
-            <span class="relative flex size-[8px]">
-              <span class="absolute inline-flex size-full animate-ping rounded-full bg-[#3BC57A] opacity-60 motion-reduce:animate-none"></span>
-              <span class="relative inline-flex size-[8px] rounded-full bg-[#3BC57A]"></span>
-            </span>
-            Live
-          </span>
-          <h2 id="vieques" class={h2 + " mt-[21px]"}>{proof.vieques.name}</h2>
-          <p class="mt-[13px] max-w-[36rem] text-[1.0625rem] leading-[1.618] text-pretty text-white/80">{proof.vieques.text}</p>
-        </div>
-        <a href={proof.vieques.href} rel="noopener" target="_blank" data-primary-cta class={cta + " w-full"}>
-          Visit explorevieques.org<span aria-hidden="true" class="ml-1">&nearr;</span>
-        </a>
-      </article>
-
-      <div class="mt-[55px] grid gap-[21px] md:grid-cols-2">
-        <div class="border-t border-line pt-[21px]">
-          <h3 class="font-heading text-[1.1875rem] font-extrabold">How we build</h3>
-          <p class="mt-[8px] max-w-[40ch] text-pretty text-ink-70">{proof.crews}</p>
-        </div>
-        <div class="border-t border-line pt-[21px]">
-          <h3 class="font-heading text-[1.1875rem] font-extrabold">What's next</h3>
-          <p class="mt-[8px] max-w-[40ch] text-pretty text-ink-70">
-            Guides and courses drawn from the questions our clients ask most. When there's something new, it'll be here.
+          <p class="inline-flex items-center gap-[8px] text-sm font-medium">
+            <span aria-hidden="true" class="size-[8px] rounded-full bg-[#2E9E62]"></span>
+            Live at explorevieques.org
           </p>
+          <h2 id="vieques" class={h2 + " mt-[13px]"}>{proof.vieques.name}</h2>
+          <div class="mt-[21px] max-w-[38rem] space-y-[13px] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">
+            <p>
+              Explore Vieques is a personal AI guide to Vieques, the island off Puerto Rico's east coast. Visitors
+              open an interactive map and ask questions, and the guide answers by dropping pins on the map: beaches,
+              places to eat, things to do, places to stay and how to get there.
+            </p>
+            <p>
+              Giancarlo and Will Ryan built it together, end to end with AI, from the map and the AI guide to paid
+              passes. Then they took it to the island, with signs that let visitors scan a QR code and start
+              exploring on their phone.
+            </p>
+            <p>
+              It's how the two of them work: building personal software brands together, from the first idea to
+              something people use every day.
+            </p>
+          </div>
+          <a
+            href={proof.vieques.href}
+            rel="noopener"
+            target="_blank"
+            data-primary-cta
+            class={cta + " mt-[34px] w-full sm:w-auto"}
+          >
+            Visit explorevieques.org<span aria-hidden="true" class="ml-1">&nearr;</span>
+          </a>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class={section + " bg-sand/60"} aria-labelledby="next">
+    <Container>
+      <div class="grid gap-[34px] md:grid-cols-2 md:gap-[55px]">
+        <div>
+          <h2 id="next" class={h2}>More on the way</h2>
+          <p class="mt-[13px] max-w-[38rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">
+            More of the software we've built is coming to this page. Each one is a project we designed, built and
+            still run ourselves.
+          </p>
+        </div>
+        <div class="md:border-l md:border-line md:pl-[34px]">
+          <h3 class={h3}>Want something like this built for you?</h3>
+          <p class="mt-[8px] max-w-[38ch] text-pretty text-ink-70">
+            Red Oak Build makes custom web apps, AI tools and websites for people and businesses.
+          </p>
+          <a href="/build" class={textLink + " mt-[13px] inline-flex min-h-11 items-center gap-[8px]"}>See Red Oak Build<span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
     </Container>
   </section>
 
   <FinalCta
-    heading="Want to build something like this?"
-    body="Learn to build your own with Build It With AI, or have Red Oak Build make it for you. Book a free call and we'll help you choose."
+    heading="Have an idea for a product?"
+    body="Book a free 20-minute call. Tell us what you want to build and we'll tell you honestly how we'd do it."
   />
 </Base>
+
+<style>
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgb(23 22 26 / 0.07) 6px 7px);
+  }
+</style>
