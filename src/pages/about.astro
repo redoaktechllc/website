@@ -6,6 +6,7 @@ import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
+import OhioPlate from "@/components/site/OhioPlate.astro";
 import { site, proof, divisions } from "@/lib/site";
 import { h2, h3, section, split, textLink } from "@/lib/ui";
 
@@ -15,6 +16,20 @@ const principles = [
   { title: "Packages, not hours", text: "You know the price before we start. No surprise invoices." },
   { title: "We build what we teach", text: "Red Oak runs on its own AI systems. That's our best demo." },
 ];
+// Founder, for search engines (facts from the owner, 2026-12-15).
+const founderSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.founder,
+  jobTitle: "Founder",
+  worksFor: { "@type": "Organization", name: site.legalName, url: site.canonicalUrl + "/" },
+  birthPlace: { "@type": "Place", name: "Cleveland, Ohio" },
+  homeLocation: { "@type": "Place", name: "Northeast Ohio" },
+  image: new URL("/assets/team/giancarlo-portrait.webp", site.canonicalUrl).href,
+  url: site.canonicalUrl + "/about",
+  knowsAbout: ["Artificial intelligence", "AI coaching", "Custom software development", "Web applications", "Financial markets"],
+};
+
 const proofItems = [
   { label: proof.vieques.name, text: proof.vieques.text, href: proof.vieques.href },
   { label: "AI crews", text: proof.crews },
@@ -27,12 +42,16 @@ const proofItems = [
   title="About: AI Coaching From People Who Build With AI"
   description="Red Oak Tech LLC is a software development and AI consulting firm. We teach people to use AI, build AI systems and software, and run our own products."
   path="/about"
+  schema={[founderSchema]}
 >
   <PageHero
     title="Most AI coaches talk. We build."
     lede={`Red Oak is a software development and AI consulting firm. Under one name we teach people to use AI, build AI systems and software for them, and run our own products. ${site.serviceArea}`}
     cta={{ label: site.cta.label, href: site.cta.href }}
-  />
+    blueprint
+  >
+    <OhioPlate slot="aside" />
+  </PageHero>
 
   <section class={section + " border-t border-line"} aria-labelledby="founder">
     <Container>
@@ -57,8 +76,8 @@ const proofItems = [
             </p>
             <p>
               He puts that to work in three places: running a business, the financial markets and custom
-              applications. He built this website, the Explore Vieques app and the AI agents that run Red Oak's own
-              marketing.
+              applications. He built this website and the AI agents that run Red Oak's own marketing, and he builds custom
+              software for people and businesses.
             </p>
             <p>When you book a call, you talk to him.</p>
           </div>
@@ -105,6 +124,43 @@ const proofItems = [
           ))
         }
       </ul>
+    </Container>
+  </section>
+
+  <section class={section + " border-t border-line"} aria-labelledby="where">
+    <Container>
+      {/* TODO(copy): wording not yet approved in the copy deck. Facts: Business Facts (service area, home market). */}
+      <div class={split}>
+        <div>
+          <h2 id="where" class={h2 + " max-w-[20ch]"}>Based in Cleveland. Working across the US.</h2>
+          <p class="mt-[21px] max-w-[40rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">
+            Red Oak's home base is Northeast Ohio: Cleveland, Akron and the towns around them. Coaching happens
+            over Zoom, Google Meet or the phone, so you can work with us from anywhere in the US.
+          </p>
+          <p class="mt-[13px] max-w-[40rem] text-[1.0625rem] leading-[1.618] text-pretty text-ink-70">
+            Training a team? That can be remote or on site.{" "}
+            <a href="/ai/teams" class={textLink}>See team training</a>.
+          </p>
+        </div>
+        <dl class="self-start border-t border-line md:mt-[8px]">
+          <div class="grid grid-cols-[8rem_1fr] gap-x-[13px] border-b border-line py-[13px]">
+            <dt class="font-heading font-bold">Home base</dt>
+            <dd class="text-ink-70">Northeast Ohio</dd>
+          </div>
+          <div class="grid grid-cols-[8rem_1fr] gap-x-[13px] border-b border-line py-[13px]">
+            <dt class="font-heading font-bold">Local area</dt>
+            <dd class="text-ink-70">Cleveland, Akron</dd>
+          </div>
+          <div class="grid grid-cols-[8rem_1fr] gap-x-[13px] border-b border-line py-[13px]">
+            <dt class="font-heading font-bold">Serving</dt>
+            <dd class="text-ink-70">Anywhere in the US, remotely</dd>
+          </div>
+          <div class="grid grid-cols-[8rem_1fr] gap-x-[13px] border-b border-line py-[13px]">
+            <dt class="font-heading font-bold">Meet on</dt>
+            <dd class="text-ink-70">Zoom, Google Meet or phone</dd>
+          </div>
+        </dl>
+      </div>
     </Container>
   </section>
 

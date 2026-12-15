@@ -3,6 +3,7 @@
 // (marked data-primary-cta so the phone call bar steps aside while it's on screen), an optional
 // quiet secondary link, and an optional aside (a price card, a fact list).
 import Container from "@/components/Container.astro";
+import Blueprint from "@/components/Blueprint.astro";
 import { h1, lede, cta as ctaClass, textLink } from "@/lib/ui";
 
 interface Props {
@@ -12,13 +13,16 @@ interface Props {
   cta?: { label: string; href: string; external?: boolean };
   secondary?: { label: string; href: string };
   tone?: "light" | "dark";
+  /** Faint blueprint grid behind the hero (light tone only), matching the home page. */
+  blueprint?: boolean;
 }
-const { title, lede: ledeText, crumb, cta, secondary, tone = "light" } = Astro.props;
+const { title, lede: ledeText, crumb, cta, secondary, tone = "light", blueprint = false } = Astro.props;
 const isDark = tone === "dark";
 const hasAside = Astro.slots.has("aside");
 ---
 
 <section class:list={["relative overflow-hidden", isDark ? "bg-char text-white on-dark" : ""]}>
+  {blueprint && !isDark && <Blueprint id="hero-bp" faint />}
   <slot name="background" />
   <Container class="relative">
     <div

@@ -4,7 +4,12 @@
 // so it never reads as a repeating stamp (owner: "more random"). All SVG, sharp at any pixel density.
 // The R monogram and its construction lines live in BlueprintMark.astro, anchored to the hero card.
 // Purely decorative: aria-hidden, no pointer events, edges faded with a mask.
-const id = "bp";
+// Inner pages use it through PageHero (`blueprint`), fainter (`faint`) so the headline stays first.
+interface Props {
+  id?: string;
+  faint?: boolean;
+}
+const { id = "bp", faint = false } = Astro.props;
 const CELL = 120;
 const COLS = 12; // the + layout repeats only every 1440 × 960 px
 const ROWS = 8;
@@ -37,7 +42,7 @@ const plus = (x: number, y: number, r: number) => {
 };
 ---
 
-<div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+<div aria-hidden="true" class:list={["pointer-events-none absolute inset-0 overflow-hidden", faint && "opacity-60"]}>
   <svg class="blueprint-grid absolute inset-0 h-full w-full" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <pattern id={`${id}-minor`} width="24" height="24" patternUnits="userSpaceOnUse">
