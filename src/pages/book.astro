@@ -1,17 +1,20 @@
 ---
-// Clarity Call booking. TODO(owner): Cal.com event → set site.calLink and the embed replaces the form.
+// Clarity Call booking: Cal.com inline embed (site.clarityCallLink). While calLink is empty, the question form shows instead.
 // TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import ContactForm from "@/components/islands/ContactForm";
 import { site } from "@/lib/site";
-import { h1, h3, lede, cta, textLink } from "@/lib/ui";
+import { h1, h3, lede, textLink } from "@/lib/ui";
 
 const expect = [
   { title: "Tell us your goal", text: "For you, your business or someone else. Nothing to prepare." },
   { title: "Get one quick win", text: "Something you can use with AI the same day." },
   { title: "Hear the right next step", text: "An honest recommendation, even if it's free resources." },
 ];
+
+// Cal.com wants "user/event", not the full URL.
+const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.replace(/^\/+|\/+$/g, "") : "";
 ---
 
 <Base
@@ -21,20 +24,53 @@ const expect = [
 >
   <section class="pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
     <Container>
-      <div class="grid gap-[55px] lg:grid-cols-[1fr_minmax(0,29rem)] lg:items-start">
-        <div>
-          <h1 class={h1 + " max-w-[16ch]"}>Book a free 20-minute AI Clarity Call.</h1>
-          <p class={lede + " mt-[21px] max-w-[34rem] text-ink-70"}>
-            There are no dumb questions. Call us now, or send a note and we'll reply within one business day to set a time.
-          </p>
-          <div class="mt-[34px] flex flex-col gap-[13px] sm:flex-row sm:items-center sm:gap-[21px]">
-            <a href={site.phoneHref} data-primary-cta data-event="book_click" class={cta + " w-full tabular-nums sm:w-auto"}>
-              Call {site.phoneDisplay}
-            </a>
-            <a href={`mailto:${site.email}`} class={textLink + " inline-flex min-h-11 items-center justify-center sm:justify-start"}>{site.email}</a>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-y-[34px] lg:gap-y-[55px]">
+        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-end lg:gap-x-[55px]">
+          <div>
+          <h1 class={h1 + " max-w-[22ch]"}>Book a free 20-minute AI Clarity Call.</h1>
           </div>
+          <div>
+          <p class={lede + " mt-[21px] max-w-[34rem] text-ink-70 lg:mt-0"}>
+            {
+              calPath
+                ? "There are no dumb questions. Pick a time that suits you and it goes straight on the calendar."
+                : "There are no dumb questions. Call us now, or send a note and we'll reply within one business day to set a time."
+            }
+          </p>
+          <p class="mt-[21px] text-ink-70">
+            Rather talk now? Call{" "}
+            <a href={site.phoneHref} data-event="book_click" class={textLink + " tabular-nums"}>{site.phoneDisplay}</a>
+            {" "}or email <a href={`mailto:${site.email}`} class={textLink}>{site.email}</a>.
+          </p>
+          </div>
+        </div>
 
-          <ol class="mt-[55px] border-t border-line">
+        <div id="form" class={calPath ? "" : "max-w-[29rem]"}>
+          {
+            calPath ? (
+              <div data-primary-cta>
+                <div
+                  id="cal-inline"
+                  data-cal-path={calPath}
+                  class="min-h-[560px] w-full"
+                >
+                  <p id="cal-loading" class="p-[21px] text-ink-70">
+                    Loading the calendar… If it doesn't appear,{" "}
+                    <a href={site.clarityCallLink} target="_blank" rel="noopener" class={textLink}>
+                      open it in a new tab
+                    </a>
+                    .
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <ContactForm client:load />
+            )
+          }
+        </div>
+
+        <div>
+          <ol class="border-t border-line lg:grid lg:grid-cols-3 lg:gap-x-[34px]">
             {
               expect.map((e, i) => (
                 <li class="grid grid-cols-[34px_1fr] gap-x-[13px] border-b border-line py-[21px]">
@@ -49,22 +85,63 @@ const expect = [
           </ol>
           <p class="mt-[21px] text-sm text-ink-70">On Zoom, Google Meet or the phone. Anywhere in the US.</p>
         </div>
-
-        <div id="form">
-          {
-            site.calLink ? (
-              <iframe
-                src={site.calLink}
-                title="Pick a time for your free AI Clarity Call"
-                class="h-[680px] w-full rounded-[13px] border border-line bg-white"
-                loading="lazy"
-              />
-            ) : (
-              <ContactForm client:load />
-            )
-          }
-        </div>
       </div>
     </Container>
   </section>
+
+  {
+    calPath && (
+      <script is:inline>
+        // Cal.com's official inline embed loader (app.cal.com/embed/embed.js), loaded on /book only.
+        (function (C, A, L) {
+          let p = function (a, ar) { a.q.push(ar); };
+          let d = C.document;
+          C.Cal = C.Cal || function () {
+            let cal = C.Cal; let ar = arguments;
+            if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
+            if (ar[0] === L) {
+              const api = function () { p(api, arguments); };
+              const namespace = ar[1]; api.q = api.q || [];
+              if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); }
+              else p(cal, ar);
+              return;
+            }
+            p(cal, ar);
+          };
+        })(window, "https://app.cal.com/embed/embed.js", "init");
+
+        (function () {
+          var el = document.getElementById("cal-inline");
+          if (!el) return;
+          var ns = "clarity";
+          Cal("init", ns, { origin: "https://app.cal.com" });
+          Cal.ns[ns]("inline", {
+            elementOrSelector: "#cal-inline",
+            calLink: el.dataset.calPath,
+            config: { layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "light" },
+          });
+          Cal.ns[ns]("ui", {
+            theme: "light",
+            cssVarsPerTheme: { light: { "cal-brand": "#D81E2C" } },
+            hideEventTypeDetails: false,
+            layout: "month_view",
+          });
+          Cal.ns[ns]("on", {
+            action: "linkReady",
+            callback: function () {
+              var l = document.getElementById("cal-loading");
+              if (l) l.remove();
+            },
+          });
+          // Hook for analytics (task 2.7): fires when someone books.
+          Cal.ns[ns]("on", {
+            action: "bookingSuccessfulV2",
+            callback: function () {
+              if (typeof window.va === "function") window.va("event", { name: "book_confirmed" });
+            },
+          });
+        })();
+      </script>
+    )
+  }
 </Base>

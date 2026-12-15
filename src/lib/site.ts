@@ -17,9 +17,11 @@ export const site = {
   support: "Learn it. Build it. Run it.",
   /** Primary CTA (Messaging & Brand Voice). */
   cta: { label: "Book a free 20-minute AI Clarity Call", short: "Book a free call", href: "/book" },
+  /** Cal.com "AI Clarity Call" (free, 20 min). /book embeds it; while empty, /book shows the question form. */
+  clarityCallLink: "https://cal.com/redoaktech/clarity-call",
   /**
-   * Cal.com booking link. TODO(owner): set once the Cal.com event exists (Business Facts: Week 0).
-   * While empty, /book shows phone, email and the question form.
+   * Cal.com paid "Session" event, used by /checkout/success. Not the free Clarity Call.
+   * TODO(owner): create the Session event type and paste its link here. While empty, that page links to /book.
    */
   calLink: "",
   web3formsKey: "3c1c8805-9c09-4215-b9ce-2c5383b1d6e6",
