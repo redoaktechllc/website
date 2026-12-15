@@ -8,7 +8,7 @@ import PageHero from "@/components/site/PageHero.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
 import Steps from "@/components/site/Steps.astro";
-import StackPlate from "@/components/site/StackPlate.astro";
+import ToolBento from "@/components/site/ToolBento.astro";
 import { stack } from "@/lib/stack";
 import { build, usd } from "@/lib/offers";
 import { site } from "@/lib/site";
@@ -30,7 +30,7 @@ const work = [
 
 <Base
   title="Custom Software and AI Development | Cleveland, Ohio"
-  description="Custom web apps, AI tools, automations and websites, built with Python, TypeScript, React, Django, PostgreSQL and Stripe. Cleveland-based, working across the US."
+  description="Custom web apps, AI tools, automations and websites, built with Python, TypeScript, React, Next.js, Django, PostgreSQL and Stripe. Cleveland-based, working across the US."
   path="/build"
 >
   <PageHero
@@ -40,7 +40,7 @@ const work = [
     secondary={{ label: "Or build it yourself with us", href: "/ai/build-it" }}
     blueprint
   >
-    <StackPlate slot="aside" />
+    <ToolBento slot="aside" groups={stack} title="What we build with" countLabel="languages and tools" />
   </PageHero>
 
   <section class={section + " border-t border-line"} aria-labelledby="what">

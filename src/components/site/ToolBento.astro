@@ -1,0 +1,107 @@
+---
+// Hero tool board for /build and /ai (owner picked "bento cards" 2026-12-15, replacing the parts sheet).
+// One card per group, tools as logo chips; `wide` groups span both columns and the grid packs densely,
+// so small groups pair up side by side. A soft spotlight follows the pointer on hover (pointer devices
+// only; nothing moves on its own). Names are visible text; logos are aria-hidden.
+import type { StackGroup } from "@/lib/stack";
+
+interface Props {
+  groups: StackGroup[];
+  title: string;
+  countLabel: string;
+}
+const { groups, title, countLabel } = Astro.props;
+const total = groups.reduce((n, g) => n + g.tools.length, 0);
+---
+
+<figure class="tool-bento w-full max-w-[34rem] lg:ml-auto">
+  <figcaption class="mb-[13px] flex items-baseline justify-between gap-[13px] text-sm">
+    <span class="font-heading font-bold">{title}</span>
+    <span class="text-ink-70 tabular-nums">{total} {countLabel}</span>
+  </figcaption>
+  <div class="grid grid-flow-row-dense grid-cols-1 gap-[10px] sm:grid-cols-2">
+    {
+      groups.map((g) => (
+        <section class:list={["tb-card", g.wide && "sm:col-span-2"]} aria-label={g.group}>
+          <div class="relative flex items-baseline justify-between gap-[8px]">
+            <p class="font-heading text-[0.9375rem] font-bold">{g.group}</p>
+            <span class="text-xs text-ink-70 tabular-nums">{g.tools.length}</span>
+          </div>
+          <ul class="relative mt-[10px] flex flex-wrap gap-[6px]">
+            {g.tools.map((t) => (
+              <li class="tb-chip">
+                {t.path && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-[14px] shrink-0 fill-ink">
+                    <path d={t.path} />
+                  </svg>
+                )}
+                {t.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</figure>
+
+<style>
+  .tb-card {
+    --x: 50%;
+    --y: 50%;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 13px;
+    background: #fff;
+    padding: 13px 13px 14px;
+    box-shadow:
+      0 1px 0 rgb(23 22 26 / 0.04),
+      0 10px 24px -18px rgb(23 22 26 / 0.28);
+    transition: border-color 200ms ease;
+  }
+  .tb-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(220px circle at var(--x) var(--y), rgb(216 30 44 / 0.07), transparent 65%);
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .tb-card:hover {
+      border-color: rgb(23 22 26 / 0.22);
+    }
+    .tb-card:hover::before {
+      opacity: 1;
+    }
+  }
+  .tb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-paper);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  // Spotlight position for the hovered card. Pointer devices only; no effect on touch.
+  if (matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll<HTMLElement>(".tb-card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--x", `${e.clientX - r.left}px`);
+        card.style.setProperty("--y", `${e.clientY - r.top}px`);
+      });
+    });
+  }
+</script>
