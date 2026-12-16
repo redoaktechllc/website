@@ -10,6 +10,7 @@ import PageHero from "@/components/site/PageHero.astro";
 import Faq from "@/components/site/Faq.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
 import TopicExplorer from "@/components/islands/TopicExplorer.tsx";
+import JourneyChart from "@/components/islands/JourneyChart.tsx";
 import { levels, topics, formatCoverage, educationFaq, type LevelId } from "@/lib/education";
 import { offer, isFoundingActive, usd, type Offer } from "@/lib/offers";
 import { site } from "@/lib/site";
@@ -28,6 +29,15 @@ const journey = levels.filter((l) => l.id !== "teams");
 const topicsOf = (id: LevelId) => topics.filter((t) => t.level === id);
 const firstNumber = (id: LevelId) => topics.findIndex((t) => t.level === id) + 1;
 const pad = (n: number) => String(n).padStart(2, "0");
+// Hero chart: topics covered so far at each stop (cumulative, from the real topic list).
+const stops = ["Basics", "Everyday", "Builder", "Ship it"];
+const journeyData = [
+  { stop: "Start", topics: 0 },
+  ...journey.map((l, i) => ({
+    stop: stops[i],
+    topics: journey.slice(0, i + 1).reduce((n, j) => n + topicsOf(j.id).length, 0),
+  })),
+];
 
 // "Learn it in" links per level, for the topic index (names and links only; no prices in the island).
 const learnIn = Object.fromEntries(
@@ -80,32 +90,9 @@ const course = {
         <span class="text-ink-70 tabular-nums">{topics.length} topics</span>
       </figcaption>
       <div class="border border-ink/25 bg-white/85">
-        <!-- Route drawing: four stops climbing to "Ship it" (red flag). Decorative; the links below carry the content. -->
-        <svg viewBox="0 0 360 160" aria-hidden="true" class="block h-auto w-full border-b border-ink/15 font-sans">
-          <g stroke="#17161A" stroke-opacity="0.18" stroke-width="0.75" stroke-dasharray="2 4">
-            <path d="M24 134H340" />
-            <path d="M52 112V134M136 88V134M220 60V134M304 30V134" />
-          </g>
-          <path
-            d="M24 128C34 124 42 116 52 112C70 106 82 110 96 100C110 92 122 94 136 88C154 80 164 84 178 72C192 62 206 66 220 60C238 52 250 56 262 44C276 32 290 36 304 30"
-            fill="none"
-            stroke="#17161A"
-            stroke-width="1.5"
-            stroke-linecap="round"
-          />
-          {journey.map((l, i) => {
-            const [x, y] = [[52, 112], [136, 88], [220, 60], [304, 30]][i];
-            return (
-              <g>
-                <circle cx={x} cy={y} r="10" fill="#FFFFFF" stroke="#17161A" stroke-width="1.25" />
-                <text x={x} y={y + 4} text-anchor="middle" font-size="12" font-weight="800" fill="#17161A" class="font-heading">{l.id}</text>
-                <text x={x} y="153" text-anchor="middle" font-size="12.5" fill="#17161A" fill-opacity="0.72">{["Basics", "Everyday", "Builder", "Ship it"][i]}</text>
-              </g>
-            );
-          })}
-          <path d="M312 22V2" stroke="#17161A" stroke-width="1.25" />
-          <path d="M312 2L332 8L312 14Z" fill="#D81E2C" />
-        </svg>
+        <div class="border-b border-ink/15 px-[8px] pt-[8px] pb-[13px]">
+          <JourneyChart client:visible data={journeyData} />
+        </div>
         <nav aria-label="Topics by level">
         <ul class="[&>li:last-child_a]:border-b-0">
           {
