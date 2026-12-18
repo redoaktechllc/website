@@ -7,7 +7,7 @@ export const site = {
   // The host the site is served on (the apex 308-redirects here). Canonicals, sitemap and schema use it.
   // `url` above stays as is: checkout code reads it (payments change = owner OK).
   canonicalUrl: "https://www.redoakllc.tech",
-  email: "redoakllc@proton.me",
+  email: "giancarlo@redoakllc.tech",
   phoneDisplay: "(234) 237-8715",
   phoneHref: "tel:+12342378715",
   phoneSchema: "+1-234-237-8715",

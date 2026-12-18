@@ -23,7 +23,7 @@ BRAIN = `/Users/giancarlo/Desktop/Red Oak Consulting`. It beats this file, the c
 | Agent lanes, folders, cron registry | `07 Operations/AI Operating System.md` · `07 Operations/Workspace Registry.md` |
 | Approved page copy | `09 Agent Inbox/` (copy deck with `status: approved`) |
 
-Facts you'll use constantly (verify in BRAIN if in doubt): legal name **Red Oak Tech LLC** · redoakllc@proton.me · (234) 237-8715 → `tel:+12342378715` · remote-first US, home market Northeast Ohio · tagline "Make AI work for you" · primary CTA "Book a free 20-minute AI Clarity Call".
+Facts you'll use constantly (verify in BRAIN if in doubt): legal name **Red Oak Tech LLC** · giancarlo@redoakllc.tech · (234) 237-8715 → `tel:+12342378715` · remote-first US, home market Northeast Ohio · tagline "Make AI work for you" · primary CTA "Book a free 20-minute AI Clarity Call".
 
 ## Rules
 1. **Prices only from `Offer Ladder & Pricing.md`**, mirrored in **one** code file (`src/lib/offers.ts`, header comment names the vault note). Founding prices: on until 2027-01-31 **or** the manual `foundingOpen` switch is off (D14). Never invent a discount.
