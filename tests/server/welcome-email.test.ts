@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setSecrets } from "../support/astro-env";
 import { createFakeDb } from "../support/fake-db";
+import { site } from "@/lib/site";
 import { WEBHOOK_SECRET, checkoutSession, event, signedRequest } from "../support/stripe-fixtures";
 
 let fake = createFakeDb();
@@ -43,7 +44,7 @@ describe("welcome email after payment", () => {
     const res = await call(signedRequest(event("checkout.session.completed", s)));
     expect(res.status).toBe(200);
     expect(sent).toHaveLength(1);
-    expect(sent[0].body).toMatchObject({ from: "Red Oak AI <hello@mail.redoakllc.tech>", to: ["buyer@example.com"], reply_to: "redoakllc@proton.me" });
+    expect(sent[0].body).toMatchObject({ from: "Red Oak AI <hello@mail.redoakllc.tech>", to: ["buyer@example.com"], reply_to: site.email });
     expect(sent[0].body.subject).toBe("You're in: AI Jumpstart");
     expect(sent[0].headers["Idempotency-Key"]).toBe(`welcome/${s.id}`);
     expect(fake.orders[0].welcome_email_at).toBeTruthy();
