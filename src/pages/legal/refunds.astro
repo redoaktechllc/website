@@ -1,23 +1,102 @@
 ---
-// From BRAIN 02 Offers/Offer Ladder & Pricing.md → Payment rules.
+// From BRAIN 02 Offers/Offer Ladder & Pricing.md → Payment rules (and D20 for the cohort and
+// subscriptions). Offer names come from src/lib/offers.ts. TODO(legal): owner and attorney review.
 import LegalPage from "@/components/site/LegalPage.astro";
 import { site } from "@/lib/site";
+import { offer } from "@/lib/offers";
+
+const oneTime = ["coaching-session", "jumpstart", "gift", "build-it", "audit"].map((s) => offer(s));
+const weekly = offer("weekly-coaching");
+const circle = offer("circle");
+const cohort = offer("cohort");
+const gift = offer("gift");
+const buildIt = offer("build-it");
 ---
 
-<LegalPage title="Refunds and rescheduling" description="Refund and rescheduling policy for Red Oak programs and services." path="/legal/refunds" updated="December 14, 2026">
-  <h2>Coaching programs and sessions</h2>
+<LegalPage
+  title="Refunds and rescheduling"
+  description="Refund, cancellation and rescheduling policy for Red Oak sessions, programs and subscriptions."
+  path="/legal/refunds"
+  updated="December 20, 2026"
+  draft
+>
   <p>
-    This covers the AI Coaching Session, AI Jumpstart, AI Jumpstart Gift, Build It With AI and the AI Opportunity Audit.
+    The same rules apply at full and founding prices. Stripe sends refunds back to the card you paid with. Your bank
+    may take a few business days to show it.
   </p>
+
+  <h2>Sessions and programs (one-time purchases)</h2>
+  <p>This covers {oneTime.map((o) => o.name).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>
   <ul>
     <li>Cancel before your first session and we refund you in full.</li>
     <li>After your first session, payments are not refundable.</li>
     <li>You can reschedule any session with 24 hours' notice.</li>
+    <li>
+      {buildIt.name} on the 2-payment plan: the same rule applies. Cancel before your first session and we refund what
+      you've paid and cancel the second payment. After your first session, the second payment is still due.
+      <span class="todo">TODO(owner): confirm the second payment stays due after session one.</span>
+    </li>
   </ul>
+
+  <h3>Gifts</h3>
+  <p>
+    For the {gift.name}, the buyer can get a full refund until the recipient's first session. After that, it isn't
+    refundable. <span class="todo">TODO(owner): confirm, and say whether an unused gift expires.</span>
+  </p>
+
+  <h2>{weekly.name} (monthly subscription)</h2>
+  <ul>
+    <li>Billed monthly in advance, on the same date each month, until you cancel.</li>
+    <li>
+      Cancel any time in Stripe's billing portal (linked from your account), or by emailing us. Cancelling stops the
+      next payment. You keep your sessions and access until the end of the month you've paid for.
+    </li>
+    <li>We don't refund partial months.</li>
+    <li>
+      Each billing month includes 4 sessions. Unused sessions don't roll over to the next month. In a month with a 5th
+      week, that week is a week off.
+    </li>
+    <li>
+      <span class="todo">TODO(owner): does the "full refund before your first session" rule also apply to the first month of a subscription?</span>
+    </li>
+  </ul>
+
+  <h2>{circle.name} (monthly subscription, when it opens)</h2>
+  <p>
+    The same as {weekly.name}: billed monthly in advance, cancel any time, access until the end of the paid month, no
+    refunds for partial months.
+  </p>
+
+  <h2>{cohort.name} (group cohort, when it opens)</h2>
+  <ul>
+    <li>Paid up front.</li>
+    <li>
+      Each cohort runs only with at least 6 people. If it doesn't reach 6 by its sales cutoff, everyone who bought is
+      refunded in full.
+    </li>
+    <li>
+      <span class="todo">TODO(owner): refund rule when the cohort runs and a buyer cancels (before the first call: full refund?).</span>
+    </li>
+  </ul>
+
   <h2>Sprints, builds and retainers</h2>
   <p>
-    Implementation Sprints and custom builds are paid 50% to start and 50% on delivery. AI Partner retainers are billed monthly in advance with a 3-month minimum. The terms for each are set in your written agreement.
+    Implementation Sprints and custom builds are paid 50% to start and 50% on delivery. AI Partner retainers are billed
+    monthly in advance, with a 3-month minimum. The refund and cancellation terms for each are set in your written
+    agreement.
   </p>
+
+  <h2>Rescheduling and missed sessions</h2>
+  <ul>
+    <li>Reschedule any session with at least 24 hours' notice, using the link in your booking email or by emailing us.</li>
+    <li>
+      <span class="todo">TODO(owner): what happens with less than 24 hours' notice or a no-show (session counted as used?), and if Red Oak has to cancel.</span>
+    </li>
+  </ul>
+
   <h2>How to ask</h2>
-  <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>.</p>
+  <p>
+    Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>. We
+    reply within 2 business days. <span class="todo">TODO(owner): confirm the reply time.</span>
+  </p>
 </LegalPage>
