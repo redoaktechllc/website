@@ -1,9 +1,19 @@
 ---
 // The buy action for an offer, decided at build time (src/lib/server/buy.ts):
 //   checkout → a plain form POST to /api/checkout (works without JavaScript), then Stripe's page.
-//              Used where the Stripe and Supabase keys are set (today: Preview deployments).
+//              With PUBLIC_STRIPE_PUBLISHABLE_KEY set, the CheckoutDialog island takes the submit
+//              over and opens Stripe Embedded Checkout on this page instead.
+//              Used where the Stripe, Supabase and payment-email settings are set (today: Preview).
 //   link     → the offer's Stripe Payment Link from src/lib/offers.ts.
 //   book     → the free call, so the button never dead-ends.
+//
+// Email prefill (plan §6): the owner's buy link may end in #email=<address>. The inline script
+// below fills the hidden email field, shows "Paying as …" and clears the fragment with
+// history.replaceState before analytics starts (Vercel Analytics is a module script, which runs
+// after this inline one).
+import { PUBLIC_STRIPE_PUBLISHABLE_KEY } from "astro:env/client";
+import CheckoutDialog from "@/components/islands/CheckoutDialog.tsx";
+import { planCheckout } from "@/lib/checkout";
 import { site } from "@/lib/site";
 import { type Offer } from "@/lib/offers";
 import { buyMode } from "@/lib/server/buy";
@@ -21,12 +31,27 @@ const ready = mode !== "book";
 const href = mode === "link" ? o.paymentLink! : o.start === "waitlist" ? `/book?topic=${o.slug}` : site.cta.href;
 const label = o.start === "buy" && !ready ? site.cta.short : o.action;
 const classes = [variant === "primary" ? cta : outline, "w-full", className];
+
+// The price kind this page was built with; /api/checkout refuses a checkout if it has changed.
+const plan = planCheckout(o.slug);
+const kind = plan.ok ? plan.plan.priceKind : "";
+const publishableKey = PUBLIC_STRIPE_PUBLISHABLE_KEY?.startsWith("pk_") ? PUBLIC_STRIPE_PUBLISHABLE_KEY : "";
+const formId = `buy-${o.slug}-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 {
   mode === "checkout" ? (
-    <form method="post" action="/api/checkout" class="w-full">
+    <>
+    <form id={formId} method="post" action="/api/checkout" class="w-full" data-buy>
       <input type="hidden" name="offer" value={o.slug} />
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="email" value="" />
+      <p data-paying-as hidden class="mb-[13px] text-sm leading-[1.45] text-pretty opacity-85">
+        Paying as <strong data-paying-email class="font-semibold break-all" /> ·{" "}
+        <button type="button" data-change-email class="min-h-11 cursor-pointer underline decoration-current/40 underline-offset-4 hover:decoration-current">
+          Use a different email
+        </button>
+      </p>
       <button
         type="submit"
         data-event="buy_click"
@@ -37,6 +62,47 @@ const classes = [variant === "primary" ? cta : outline, "w-full", className];
         {label}
       </button>
     </form>
+    {publishableKey && <CheckoutDialog client:idle formId={formId} publishableKey={publishableKey} offerName={o.name} />}
+    <script is:inline>
+      (function () {
+        if (window.__roPrefill) return;
+        window.__roPrefill = true;
+        var m = /(?:^|[#&])email=([^&]*)/.exec(location.hash);
+        if (!m) return;
+        // Clear the fragment first, valid or not, so the address never reaches analytics.
+        history.replaceState(history.state, "", location.pathname + location.search);
+        var v;
+        try {
+          v = decodeURIComponent(m[1].replace(/\+/g, "%2B")).trim();
+        } catch (e) {
+          return;
+        }
+        // Same rule as src/lib/email-address.ts validEmail(); the server checks again.
+        if (v.length > 254 || !/^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\]+\.[^\s@<>()[\]",;:\\.]{2,}$/.test(v)) return;
+        function forms() {
+          return document.querySelectorAll("form[data-buy]");
+        }
+        function apply() {
+          forms().forEach(function (f) {
+            f.elements.namedItem("email").value = v;
+            var line = f.querySelector("[data-paying-as]");
+            line.querySelector("[data-paying-email]").textContent = v;
+            line.hidden = false;
+            line.querySelector("[data-change-email]").addEventListener("click", function () {
+              forms().forEach(function (g) {
+                g.elements.namedItem("email").value = "";
+                g.querySelector("[data-paying-as]").hidden = true;
+              });
+              var b = f.querySelector("button[type=submit]");
+              if (b) b.focus();
+            });
+          });
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+        else apply();
+      })();
+    </script>
+    </>
   ) : (
     <a
       href={href}
