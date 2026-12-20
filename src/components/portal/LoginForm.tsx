@@ -89,7 +89,7 @@ export default function LoginForm({ email = "", next, embedded = false }: Props)
           <span id="sent-title">Check your email</span>
         </FocusHeading>
         <p className="mt-4 text-pretty text-lede text-ink">
-          We sent a sign-in link to <strong className="font-semibold break-all">{state.email}</strong>.
+          We sent a sign-in link to <strong className="font-semibold [overflow-wrap:anywhere]">{state.email}</strong>.
         </p>
         <p className="mt-3 text-pretty text-ink-70">
           It comes from <span className="font-medium text-ink">{SENDER}</span>, works once and expires in 1 hour. Not there after a minute? Check your spam or promotions folder.

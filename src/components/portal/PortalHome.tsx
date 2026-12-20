@@ -15,7 +15,7 @@ export default function PortalHome({ billingUrl = "" }: { billingUrl?: string })
   const isOwner = data.kind === "ok" && data.account.isOwner;
   return (
     <>
-      <TopBar active="journey" signedIn={data.kind === "ok"} isOwner={isOwner} onLogout={logout} />
+      <TopBar active="journey" signedIn={data.kind !== "loading"} isOwner={isOwner} onLogout={logout} />
       <Main>
         {data.kind === "loading" && <Skeleton />}
         {data.kind === "error" && <LoadFailure error={data.error} onRetry={retry} />}

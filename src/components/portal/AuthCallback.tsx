@@ -98,12 +98,12 @@ export default function AuthCallback() {
       return (
         <div>
           <FocusHeading>
-            You're signed in as <span className="break-all">{state.current}</span>
+            You're signed in as <span className="[overflow-wrap:anywhere]">{state.current}</span>
           </FocusHeading>
           <p className="mt-4 text-pretty text-lede text-ink-70">
             {state.target ? (
               <>
-                Continue as <strong className="font-semibold text-ink break-all">{state.target}</strong>? We'll sign you out of {state.current} on this device.
+                Continue as <strong className="font-semibold text-ink [overflow-wrap:anywhere]">{state.target}</strong>? We'll sign you out of {state.current} on this device.
               </>
             ) : (
               <>This link is for a different sign-in. Continue with it? We'll sign you out of {state.current} on this device.</>

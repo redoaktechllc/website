@@ -16,7 +16,7 @@ export default function AccountView({ billingUrl = "" }: { billingUrl?: string }
   const { data, retry } = usePortal();
   return (
     <>
-      <TopBar active="account" signedIn={data.kind === "ok"} isOwner={data.kind === "ok" && data.account.isOwner} onLogout={logout} />
+      <TopBar active="account" signedIn={data.kind !== "loading"} isOwner={data.kind === "ok" && data.account.isOwner} onLogout={logout} />
       <Main>
         {data.kind === "loading" && <Skeleton />}
         {data.kind === "error" && <LoadFailure error={data.error} onRetry={retry} />}
@@ -114,7 +114,7 @@ function Account({ state, account, links }: { state: PortalState; account: Accou
         {account.orders.length === 0 ? (
           <p className="mt-3 text-ink-70">No orders yet. Purchases you make with {account.email} show up here.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-line border-y border-line">
+          <ul className="mt-4 divide-y divide-line border-t border-line">
             {account.orders.map((o) => (
               <OrderItem key={o.id} order={o} />
             ))}
@@ -231,7 +231,7 @@ function Profile({ account }: { account: AccountDetails }) {
         <p className="text-[0.95rem] font-medium text-ink" id="email-label">
           Email
         </p>
-        <p className="mt-1 break-all text-ink" aria-labelledby="email-label">
+        <p className="mt-1 [overflow-wrap:anywhere] text-ink" aria-labelledby="email-label">
           {account.email}
         </p>
         <p className="mt-1 text-[0.88rem] text-ink-70">
