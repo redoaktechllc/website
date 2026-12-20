@@ -21,6 +21,8 @@ interface Props {
   primary?: boolean;
   /** Smaller heading, for the footer. */
   compact?: boolean;
+  /** Render nothing while no Kit form is configured (the footer already links to /book). */
+  formOnly?: boolean;
 }
 
 const {
@@ -30,15 +32,21 @@ const {
   sub = "Useful AI news and how-tos, explained in plain English. Unsubscribe any time.",
   primary = false,
   compact = false,
+  formOnly = false,
 } = Astro.props;
 
 const action = kitFormUrl();
 const dark = tone === "dark";
+// Without a form, the heading must not promise email: say signup opens soon and offer the call.
+const heading = action ? title : "Email signup opens soon";
+const lead = action ? sub : "Until then, a free 20-minute call is the fastest way to ask us anything about AI.";
 ---
 
+{(action || !formOnly) && (
+
 <div class:list={["max-w-[38rem]", dark ? "text-white" : "text-ink"]}>
-  <p class:list={["font-heading font-extrabold text-balance", compact ? "text-[1.05rem] text-white" : "text-h3", dark ? "text-white" : "text-ink"]}>{title}</p>
-  <p class:list={["mt-2 text-pretty", compact ? "text-[0.95rem]" : "", dark ? "text-white/70" : "text-ink-70"]}>{sub}</p>
+  <p class:list={["font-heading font-extrabold text-balance", compact ? "text-[1.05rem] text-white" : "text-h3", dark ? "text-white" : "text-ink"]}>{heading}</p>
+  <p class:list={["mt-2 text-pretty", compact ? "text-[0.95rem]" : "", dark ? "text-white/70" : "text-ink-70"]}>{lead}</p>
 
   {
     action ? (
@@ -56,7 +64,7 @@ const dark = tone === "dark";
             inputmode="email"
             placeholder="you@example.com"
             class:list={[
-              "h-12 w-full min-w-0 flex-1 rounded-lg border px-4 text-base outline-none transition-colors duration-200",
+              "h-12 w-full min-w-0 shrink-0 rounded-lg sm:flex-1 border px-4 text-base outline-none transition-colors duration-200",
               dark
                 ? "border-white/25 bg-char-800 text-white placeholder:text-white/45 focus-visible:border-brand-300"
                 : "border-line bg-card text-ink placeholder:text-ink-70/70 focus-visible:border-brand",
@@ -81,14 +89,12 @@ const dark = tone === "dark";
           href={site.cta.href}
           data-event="book_click"
           data-primary-cta={primary ? "" : undefined}
-          class={buttonVariants({ variant: dark ? "outlineDark" : "default", size: "xl" })}
+          class={buttonVariants({ variant: dark && !primary ? "outlineDark" : "default", size: "xl" })}
         >
           {site.cta.short}
         </a>
-        <span class:list={["mt-3 block text-[0.85rem]", dark ? "text-white/55" : "text-ink-70"]}>
-          Email signup opens soon. Until then, a free 20-minute call is the fastest way to ask us anything.
-        </span>
       </p>
     )
   }
 </div>
+)}

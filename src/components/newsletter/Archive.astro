@@ -7,6 +7,7 @@ import Signup from "@/components/newsletter/Signup.astro";
 import PostList from "@/components/newsletter/PostList.astro";
 import { site } from "@/lib/site";
 import type { Post } from "@/lib/newsletter/posts";
+import { kitFormUrl } from "@/lib/newsletter/kit";
 
 interface Props {
   posts: Post[];
@@ -86,11 +87,8 @@ const schema = [
           <div class="mt-8 border-t border-line pt-8">
             <p class="max-w-[50ch] text-lede text-pretty text-ink">The first issue is on its way.</p>
             <p class="mt-3 max-w-[60ch] text-pretty text-ink-70">
-              Sign up above and it lands in your inbox. Have a question about AI right now?{" "}
-              <a href={site.cta.href} data-event="book_click" class="font-semibold text-brand-ink underline underline-offset-2">
-                {site.cta.label}
-              </a>
-              .
+              {kitFormUrl() ? "Sign up above and it lands in your inbox. " : ""}Have a question about AI right now?{" "}
+              <a href={site.cta.href} data-event="book_click" class="font-semibold text-brand-ink underline underline-offset-2">{site.cta.label}</a>.
             </p>
           </div>
         )

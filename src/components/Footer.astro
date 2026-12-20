@@ -4,6 +4,7 @@
 import Container from "@/components/Container.astro";
 import Signup from "@/components/newsletter/Signup.astro";
 import { site, divisions, legal } from "@/lib/site";
+import { kitFormUrl } from "@/lib/newsletter/kit";
 
 // The cookie policy page lives at /legal/cookies (legal lane). De-duplicated in case `legal` gains it too.
 const legalLinks = [...legal, { label: "Cookies", href: "/legal/cookies" }].filter(
@@ -41,9 +42,13 @@ const linkClass = "inline-flex min-h-11 items-center text-white transition-color
       </div>
     </div>
 
-    <div class="mt-12 border-t border-line-dark pt-10">
-      <Signup tone="dark" id="footer-newsletter-email" compact title="The Red Oak AI newsletter" />
-    </div>
+    {
+      kitFormUrl() && (
+        <div class="mt-12 border-t border-line-dark pt-10">
+          <Signup tone="dark" id="footer-newsletter-email" compact formOnly title="The Red Oak AI newsletter" />
+        </div>
+      )
+    }
 
     <div class="mt-12 flex flex-col gap-2 border-t border-line-dark pt-6 text-sm md:flex-row md:items-center md:justify-between">
       <p>&copy; {new Date().getFullYear()} {site.legalName}</p>
