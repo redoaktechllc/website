@@ -36,9 +36,15 @@ describe("accounts and profiles", () => {
     expect(await db.as(owner, `select id from public.profiles`)).toHaveLength(3);
   });
 
+  it("keeps booking signups server-only", async () => {
+    const a = await db.user("a@example.com");
+    expect(await db.fails(a, `select 1 from public.booking_signups`)).toMatch(/permission denied/);
+    await db.as("service_role", `insert into public.booking_signups (cal_booking_uid, email) values ('bk_1', 'a@example.com')`);
+  });
+
   it("gives anon nothing", async () => {
     await db.user("a@example.com");
-    for (const t of ["profiles", "orders", "subscriptions", "intake_responses", "lessons", "progress", "level_signoffs", "app_config"]) {
+    for (const t of ["profiles", "orders", "subscriptions", "intake_responses", "lessons", "progress", "level_signoffs", "app_config", "booking_signups"]) {
       expect(await db.fails("anon", `select 1 from public.${t}`)).toMatch(/permission denied/);
     }
     expect(await db.fails("anon", `select public.has_member_access()`)).toMatch(/permission denied/);
