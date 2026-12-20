@@ -288,13 +288,24 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Branded sign-in emails (#6). Links go to our callback with the hashed token, where the
+      // browser calls verifyOtp({ token_hash, type }). Local only: the hosted project's
+      // templates are set by the owner in the dashboard (Auth > Email Templates).
+      // TODO(copy): subjects and wording until the owner approves the copy deck.
+      "template": {
+        "magic_link": {
+          "subject": "Your Red Oak sign-in link",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "confirmation": {
+          "subject": "Confirm your Red Oak account",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "invite": {
+          "subject": "You're invited to Red Oak",
+          "content_path": "./supabase/templates/invite.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
