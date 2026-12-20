@@ -78,7 +78,7 @@ On GitHub you can also tap **Revert** on the merged pull request and merge the r
 ## One-time setup (owner)
 
 - **Kit form.** Create a Kit form with double opt-in on. In its settings, redirect after a successful signup to `https://www.redoakllc.tech/newsletter?subscribed=1`. Copy the form's action URL (for example `https://app.kit.com/forms/<id>/subscriptions`) into the Vercel env var `PUBLIC_KIT_FORM_URL` for Production and Preview, then redeploy. Until it's set, every signup block shows a "Book a free call" link instead of a form. The form posts `email_address` straight to Kit. The site loads no Kit JavaScript.
-- **GitHub branch rules on `main`:** require a pull request, require the `Newsletter posts` and `CI` checks, block force pushes. The automation's token gets `contents: write` and `pull_requests: write` on `post/*` branches only, and no permission to merge.
+- **GitHub rules:** block force pushes on `main`. Don't require pull requests on `main`: the site auto-ships direct pushes to `main` (D18). Restrict the automation instead. Its token (a fine-grained token or GitHub App) may push only `post/*` branches and open pull requests, with no merge or `main` push rights, so every post needs your merge. Optionally add a ruleset that requires the `Newsletter posts` check on pull requests from `post/*` branches.
 
 ## Post template (for the AI writer)
 
