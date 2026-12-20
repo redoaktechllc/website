@@ -1,0 +1,26 @@
+---
+// /portal/auth/callback: verifies the sign-in link in the browser (plan §7 "Authentication").
+// The island scrubs token_hash, type, email and next from the URL before anything else runs.
+import Portal from "@/layouts/Portal.astro";
+import PortalClosed from "@/components/portal/PortalClosed.astro";
+import AuthCallback from "@/components/portal/AuthCallback";
+import { TopBar, Main } from "@/components/portal/ui";
+import { portalClosed } from "@/lib/portal/gate";
+
+const closed = portalClosed();
+---
+
+<Portal title="Signing in" noscript="Signing in needs JavaScript. Email giancarlo@redoakllc.tech if you're stuck.">
+  {
+    closed ? (
+      <PortalClosed />
+    ) : (
+      <>
+        <TopBar />
+        <Main narrow>
+          <AuthCallback client:only="react" />
+        </Main>
+      </>
+    )
+  }
+</Portal>
