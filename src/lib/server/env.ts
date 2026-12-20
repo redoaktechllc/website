@@ -53,3 +53,6 @@ export const missingEmailConfig = (): SecretName[] => (paymentsEmailEnabled() ? 
 export const checkoutEnabled = () =>
   missing(["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]).length === 0 &&
   missingEmailConfig().length === 0;
+
+/** The owner's alert inbox (OWNER_ALERT_EMAIL). */
+export const getOwnerAlertEmail = () => getSecret("OWNER_ALERT_EMAIL")?.trim() || undefined;

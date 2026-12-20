@@ -13,7 +13,7 @@ import type { APIRoute } from "astro";
 import type Stripe from "stripe";
 import { requireSecrets } from "@/lib/server/env";
 import { stripe } from "@/lib/server/stripe";
-import { onChargeRefunded, onCheckoutSession } from "@/lib/server/fulfill";
+import { onChargeRefunded, onCheckoutFailed, onCheckoutSession } from "@/lib/server/fulfill";
 
 export const prerender = false;
 
@@ -48,7 +48,7 @@ export const POST: APIRoute = async ({ request }) => {
         await onCheckoutSession(event.data.object, event.type);
         break;
       case "checkout.session.async_payment_failed":
-        console.warn(`webhook: payment failed for ${event.data.object.id} (${event.data.object.metadata?.offer ?? "?"})`);
+        await onCheckoutFailed(event.data.object);
         break;
       case "charge.refunded":
         await onChargeRefunded(event.data.object);
@@ -58,7 +58,8 @@ export const POST: APIRoute = async ({ request }) => {
     }
     return json({ received: true });
   } catch (e) {
-    console.error(`webhook ${event.type} ${event.id} failed:`, e);
+    // Message only (no payload, no customer data); 500 makes Stripe retry.
+    console.error(JSON.stringify({ code: "WEBHOOK_HANDLER_FAILED", event_id: event.id, step: event.type, retryable: true, fix: String((e as Error).message).slice(0, 200) }));
     return json({ error: "handler failed" }, 500);
   }
 };
