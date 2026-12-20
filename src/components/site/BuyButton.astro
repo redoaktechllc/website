@@ -47,8 +47,8 @@ const formId = `buy-${o.slug}-${Math.random().toString(36).slice(2, 8)}`;
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="email" value="" />
       <p data-paying-as hidden class="mb-[13px] text-sm leading-[1.45] text-pretty opacity-85">
-        Paying as <strong data-paying-email class="font-semibold break-all" /> ·{" "}
-        <button type="button" data-change-email class="min-h-11 cursor-pointer underline decoration-current/40 underline-offset-4 hover:decoration-current">
+        Paying as <strong data-paying-email class="font-semibold break-all" /><br />
+        <button type="button" data-change-email class="-my-[8px] min-h-11 cursor-pointer underline decoration-current/40 underline-offset-4 hover:decoration-current">
           Use a different email
         </button>
       </p>
