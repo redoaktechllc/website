@@ -53,6 +53,10 @@ export default defineConfig({
       // emails from Clarity Call bookings. Keep PORTAL_SIGNUP_ENABLED unset until login ships.
       CAL_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       PORTAL_SIGNUP_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Browser Supabase client for /portal only (src/lib/portal/supabase.ts). The anon key is
+      // public by design; row-level security protects the data.
+      PUBLIC_SUPABASE_URL: envField.string({ context: 'client', access: 'public', optional: true }),
+      PUBLIC_SUPABASE_ANON_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   vite: {
