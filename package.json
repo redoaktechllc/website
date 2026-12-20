@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "posts:check": "node scripts/posts/validate.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
@@ -46,7 +47,8 @@
     "playwright": "^1.64.1",
     "supabase": "^3.6.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "@astrojs/language-server": "2.16.16"
