@@ -57,6 +57,12 @@ export interface Offer {
    * TODO(owner): paste each Payment Link here.
    */
   paymentLink?: string;
+  /**
+   * Where a PAID buyer books (a hidden Cal.com event), shown on /checkout/success and in the
+   * welcome email. "" = no event yet: the buyer is told Giancarlo will email within 1 business
+   * day to schedule. Only offers sold online need one (plan §6 "Success page").
+   */
+  paidBooking?: string;
   /** Who it's for, as short lines. */
   forWho?: string[];
   steps?: Step[];
@@ -80,6 +86,8 @@ export const offers: Offer[] = [
     includes: ["60 minutes, 1:1, on your goal", "You book a time right after you pay", "Online, on Zoom, Google Meet or the phone"],
     action: "Book a coaching session",
     start: "buy",
+    // Hidden 60-minute "AI Coaching Session" event (Business Facts → Booking).
+    paidBooking: "https://cal.com/redoaktech/ai-coaching-session",
     forWho: [
       "You have one task you want AI to handle: a report, a resume, a plan, a spreadsheet.",
       "You've tried ChatGPT and got stuck.",
@@ -147,6 +155,8 @@ export const offers: Offer[] = [
     ],
     action: "Start the Jumpstart",
     start: "buy",
+    // TODO(owner): hidden Cal.com Jumpstart event URL (distinct from the coaching session).
+    paidBooking: "",
     forWho: [
       "You've tried ChatGPT once, or never, and feel behind.",
       "You want to save time, write better, plan and learn.",
@@ -187,6 +197,8 @@ export const offers: Offer[] = [
     ],
     action: "Build it with us",
     start: "buy",
+    // TODO(owner): hidden Cal.com Build It With AI event URL.
+    paidBooking: "",
     forWho: [
       "You have an idea: a site, an app, a tool, a product or a side business.",
       "You don't want to hire a developer or spend months learning to code.",
@@ -216,6 +228,8 @@ export const offers: Offer[] = [
     ],
     action: "Give the Jumpstart",
     start: "buy",
+    // Gifts have no booking: Giancarlo emails the certificate (the recipient books later).
+    paidBooking: "",
     forWho: [
       "Someone you love keeps asking you how to use AI.",
       "You want to give something useful that gets used.",
@@ -253,6 +267,8 @@ export const offers: Offer[] = [
     ],
     action: "Get the Audit",
     start: "buy",
+    // TODO(owner): hidden Cal.com Opportunity Audit (90 min) event URL.
+    paidBooking: "",
   },
   {
     slug: "sprint-starter",
