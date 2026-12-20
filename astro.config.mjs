@@ -8,19 +8,28 @@ import vercel from '@astrojs/vercel';
 // after a page (e.g. "privacy.[hash].css"), and content blockers drop files with "privacy" in
 // the URL. JS chunks are renamed in the client build only: renaming server chunks into
 // "_astro/" makes Astro move them out of the Vercel Function, which then crashes with
-// ERR_MODULE_NOT_FOUND. CSS is emitted by the server pass and moved to the client, so its
-// name is set for both builds (vite.build below).
+// ERR_MODULE_NOT_FOUND. CSS is emitted by both the server passes and the client pass, so its
+// name is set for both: vite.build below (server/prerender) and the client environment here.
+const ASSET_FILE_NAMES = '_astro/s.[hash][extname]';
 /** @type {import('astro').AstroIntegration} */
 const neutralClientChunks = {
   name: 'neutral-client-chunks',
   hooks: {
-    'astro:build:setup': ({ vite, target }) => {
-      if (target !== 'client') return;
-      const build = (vite.build ??= {});
+    // Astro 6+: this hook runs once for all Vite environments (no `target`), so only the
+    // client environment's output is renamed; the server (ssr) environment keeps its names.
+    'astro:build:setup': ({ vite }) => {
+      const environments = (vite.environments ??= {});
+      const client = (environments.client ??= {});
+      const build = (client.build ??= {});
       const ro = (build.rollupOptions ??= {});
       if (!ro.output) ro.output = {};
       const outputs = Array.isArray(ro.output) ? ro.output : [ro.output];
-      for (const o of outputs) o.chunkFileNames = '_astro/c.[hash].js';
+      for (const o of outputs) {
+        o.chunkFileNames = '_astro/c.[hash].js';
+        // Astro 6+ gives the client environment its own assetFileNames, so the top-level
+        // vite.build value no longer reaches it.
+        o.assetFileNames = ASSET_FILE_NAMES;
+      }
     },
   },
 };
@@ -56,7 +65,7 @@ export default defineConfig({
       rollupOptions: {
         output: {
           // See neutralClientChunks above.
-          assetFileNames: "_astro/s.[hash][extname]",
+          assetFileNames: ASSET_FILE_NAMES,
         },
       },
     },
