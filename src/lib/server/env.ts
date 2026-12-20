@@ -7,7 +7,7 @@
 
 import { getSecret } from "astro:env/server";
 
-export type SecretName = "STRIPE_SECRET_KEY" | "STRIPE_WEBHOOK_SECRET" | "SUPABASE_URL" | "SUPABASE_SECRET_KEY";
+export type SecretName = "STRIPE_SECRET_KEY" | "STRIPE_WEBHOOK_SECRET" | "SUPABASE_URL" | "SUPABASE_SECRET_KEY" | "RESEND_API_KEY";
 
 /** The names in `names` that are not set. */
 export function missing(names: SecretName[]): SecretName[] {

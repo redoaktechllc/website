@@ -10,12 +10,15 @@
 //      AFTER trying the others, Stripe retries the webhook, and only the unfinished steps run.
 //
 // After-payment steps (07 Operations/Payments & Revenue Architecture → "After a payment"):
-// welcome email, Kit tag, owner alert. None of their services exist yet, so each reports
+// welcome email (Resend), Kit tag, owner alert. A step whose service isn't set up reports
 // "not configured" and is skipped (left unstamped, so it runs once configured and replayed).
 // The order row itself is the client record.
 
 import type Stripe from "stripe";
 import { db, type OrderRow } from "./db";
+import { sendEmail } from "./email";
+import { missing } from "./env";
+import { WELCOME_COPY_APPROVED, welcomeEmail } from "./welcome-email";
 
 const SITE = "redoakllc.tech";
 
@@ -80,8 +83,8 @@ export async function onCheckoutSession(session: Stripe.Checkout.Session, eventT
 interface Step {
   column: "welcome_email_at" | "kit_tagged_at" | "owner_alerted_at";
   name: string;
-  /** False until the service exists (TODO(owner): email provider, Kit, owner alert channel). */
-  configured: () => boolean;
+  /** False until the service exists (TODO(owner): Kit, owner alert channel). */
+  configured: (order: OrderRow) => boolean;
   run: (order: OrderRow) => Promise<void>;
 }
 
@@ -89,8 +92,14 @@ const steps: Step[] = [
   {
     column: "welcome_email_at",
     name: "welcome email",
-    configured: () => false, // TODO: needs an email provider (e.g. Resend) and the Delivery Standards copy
-    run: async () => {},
+    // Needs RESEND_API_KEY. Live-mode orders also wait for approved copy (welcome-email.ts),
+    // so placeholder text never reaches a real buyer; they stay unstamped for a replay.
+    configured: (order) => missing(["RESEND_API_KEY"]).length === 0 && (!order.livemode || WELCOME_COPY_APPROVED),
+    run: async (order) => {
+      if (!order.email) throw new Error("no buyer email on the order");
+      const id = await sendEmail({ to: order.email, ...welcomeEmail(order), idempotencyKey: `welcome/${order.stripe_session_id}` });
+      console.log(`after-payment: welcome email ${id} sent for ${order.stripe_session_id}`);
+    },
   },
   {
     column: "kit_tagged_at",
@@ -110,7 +119,7 @@ async function runAfterPaymentSteps(order: OrderRow) {
   const failures: string[] = [];
   for (const step of steps) {
     if (order[step.column]) continue; // done on an earlier delivery
-    if (!step.configured()) {
+    if (!step.configured(order)) {
       console.log(`after-payment: ${step.name} not configured yet; order ${order.stripe_session_id} left unstamped`);
       continue;
     }
