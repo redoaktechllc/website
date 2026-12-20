@@ -1,15 +1,12 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { postSchema } from "./lib/newsletter/schema.ts";
 
-const insights = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/insights" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    tag: z.string(),
-    cta: z.string(),
-    order: z.number(),
-  }),
+// Newsletter posts: one Markdown file per post, the file name is the URL slug.
+// The schema is shared with `npm run posts:check` (scripts/posts/validate.ts).
+const newsletter = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/newsletter" }),
+  schema: postSchema,
 });
 
-export const collections = { insights };
+export const collections = { newsletter };
