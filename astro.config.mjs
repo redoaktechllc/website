@@ -49,6 +49,10 @@ export default defineConfig({
       SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       SUPABASE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Cal.com webhook signing secret (/api/cal-webhook) and the switch for free-account
+      // emails from Clarity Call bookings. Keep PORTAL_SIGNUP_ENABLED unset until login ships.
+      CAL_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PORTAL_SIGNUP_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {
