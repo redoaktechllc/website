@@ -82,7 +82,7 @@ const MESSAGES: Record<PortalErrorCode, string> = {
   SESSION_LOOKUP_FAILED: "We couldn't check your sign-in. Try again.",
   PERMISSION_DENIED: "Your sign-in has expired. Sign in again.",
   PROFILE_MISSING: "We couldn't find your account details. Try again in a minute.",
-  LOOKUP_FAILED: "We couldn't load your account. Try again.",
+  LOOKUP_FAILED: "Something went wrong on our end. Try again in a moment.",
   SAVE_FAILED: "We couldn't save that. Try again.",
   RATE_LIMITED: "Too many tries in a short time. Wait a minute and try again.",
   SIGNIN_FAILED: "We couldn't send the link. Try again.",
