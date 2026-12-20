@@ -1,17 +1,26 @@
-// POST /api/checkout: start a Stripe-hosted Checkout for one offer.
+// POST /api/checkout: start a Stripe Checkout for one offer.
 //
-// The buy button is a plain HTML form (works with no JavaScript) that posts `offer=<slug>`.
-// We price it on the server from offers.ts (src/lib/checkout.ts), create the Checkout
-// Session and answer 303 → Stripe's page. Nothing is granted here: the order is recorded
-// only when Stripe's signed webhook says it's paid (src/pages/api/stripe-webhook.ts).
+// Two answers, one set of rules:
+//   - Form mode (default). The buy button is a plain HTML form (works with no JavaScript) that
+//     posts `offer=<slug>`. We answer 303 → Stripe-hosted Checkout.
+//   - Embedded mode (`ui=embedded`, sent by the CheckoutDialog island). We create an Embedded
+//     Checkout session and answer JSON `{ clientSecret }`; the island mounts Stripe's form on
+//     our page, so the buyer never leaves redoakllc.tech. Card data stays inside Stripe's iframe.
+//
+// Either way we price the offer on the server from offers.ts (src/lib/checkout.ts). Nothing is
+// granted here: the order is recorded only when Stripe's signed webhook says it's paid
+// (src/pages/api/stripe-webhook.ts). The buyer pays as a guest; the checkout email is their
+// identity (owner, 2026-12-20).
 
 import type { APIRoute } from "astro";
 import type Stripe from "stripe";
 import { planCheckout, type CheckoutPlan } from "@/lib/checkout";
+import { validEmail } from "@/lib/email-address";
 import { refundPolicy } from "@/lib/offers";
 import { site } from "@/lib/site";
 import { stripe } from "@/lib/server/stripe";
-import { vercelEnv } from "@/lib/server/env";
+import { checkoutEnabled, vercelEnv } from "@/lib/server/env";
+import { errorRef, logEvent, problem } from "@/lib/server/problem";
 
 export const prerender = false;
 
@@ -86,66 +95,124 @@ const giftFields: Stripe.Checkout.SessionCreateParams.CustomField[] = [
   },
 ];
 
+export type CheckoutUi = "hosted" | "embedded";
+
+/** The Checkout Session we ask Stripe for. Exported for tests. */
+export function sessionParams(
+  plan: CheckoutPlan,
+  opts: { back: string; ui: CheckoutUi; email?: string | null },
+): Stripe.Checkout.SessionCreateParams {
+  // This metadata is the only link between the payment and what was bought: the webhook
+  // reads it back to record the order.
+  const metadata = { site: "redoakllc.tech", division: "ai", offer: plan.offer.slug, price_kind: plan.priceKind };
+  const successUrl = `${opts.back}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
+
+  return {
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: plan.amountCents, product: plan.productId } }],
+    metadata,
+    payment_intent_data: { metadata, description: `${plan.offer.name} (${plan.priceKind} price)` },
+    customer_creation: "always",
+    ...(opts.email ? { customer_email: opts.email } : {}),
+    phone_number_collection: { enabled: true },
+    // Required terms checkbox (task 3.2). Needs the Terms URL in Stripe → Settings →
+    // Public details, or Stripe rejects the session.
+    consent_collection: { terms_of_service: "required" },
+    custom_text: {
+      terms_of_service_acceptance: {
+        message: `I agree to the [Terms](${site.url}/legal/terms) and the [refund policy](${site.url}/legal/refunds). ${refundPolicy}`,
+      },
+    },
+    ...(plan.isGift ? { custom_fields: giftFields } : {}),
+    // The founding price is the only discount (Offer Ladder & Pricing). No promo codes.
+    allow_promotion_codes: false,
+    ...(opts.ui === "embedded"
+      ? // Embedded Checkout: once paid, Stripe sends the whole page here.
+        { ui_mode: "embedded_page" as const, return_url: successUrl }
+      : {
+          success_url: successUrl,
+          cancel_url: `${opts.back}/checkout/cancelled?offer=${encodeURIComponent(plan.offer.slug)}`,
+        }),
+  };
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+
 export const POST: APIRoute = async ({ request, url, redirect }) => {
   const origin = request.headers.get("origin");
-  if (!allowedOrigin(origin)) {
-    console.warn(`checkout refused: cross-site POST from ${origin} (function url ${url.origin})`);
-    return new Response("Cross-site form submissions are forbidden", { status: 403 });
-  }
-
-  let form: FormData;
+  let form: FormData | null;
   try {
     form = await request.formData();
   } catch {
-    return new Response("Bad request", { status: 400 });
+    form = null;
   }
+  const ui: CheckoutUi = form?.get("ui") === "embedded" ? "embedded" : "hosted";
+  const embedded = ui === "embedded";
 
-  const result = planCheckout(form.get("offer"), form.get("kind") ?? "");
+  if (!allowedOrigin(origin)) {
+    logEvent("warn", { code: "CHECKOUT_CROSS_SITE", step: "checkout", fix: "Forms must be posted from redoakllc.tech" });
+    return embedded
+      ? problem(403, "checkout_cross_site", "Checkout has to start on redoakllc.tech.")
+      : new Response("Cross-site form submissions are forbidden", { status: 403 });
+  }
+  if (!form) return new Response("Bad request", { status: 400 });
+
+  const offerSlug = form.get("offer");
+  const result = planCheckout(offerSlug, form.get("kind") ?? "");
   if (!result.ok) {
-    console.warn("checkout refused:", result.reason);
-    return redirect("/ai", 303);
+    logEvent("warn", { code: "CHECKOUT_OFFER_CLOSED", step: "checkout", offer: String(offerSlug ?? "").slice(0, 40), fix: result.reason });
+    return embedded ? problem(409, "checkout_offer_closed", "This offer isn't sold online right now.") : redirect("/ai", 303);
   }
   const { plan } = result;
-  const back = returnOrigin(url);
+
+  // The page posts the price kind it was built with. If the server now charges a different
+  // kind (founding pricing closed since the page was built), stop: a buyer must never pay a
+  // price they weren't shown.
+  const shownKind = form.get("kind");
+  if (typeof shownKind === "string" && shownKind !== "" && shownKind !== plan.priceKind) {
+    logEvent("warn", { code: "CHECKOUT_PRICE_CHANGED", step: "checkout", offer: plan.offer.slug, fix: "Redeploy so pages show the current price" });
+    return embedded
+      ? problem(409, "checkout_price_changed", "The price has changed since this page loaded. Refresh the page to see the current price.")
+      : redirect(`/checkout/cancelled?offer=${encodeURIComponent(plan.offer.slug)}&error=price`, 303);
+  }
+
+  if (!checkoutEnabled()) {
+    const ref = errorRef();
+    logEvent("error", { code: "CHECKOUT_NOT_CONFIGURED", step: "checkout", offer: plan.offer.slug, ref, fix: "Set the Stripe, Supabase and payment email env vars" });
+    return embedded
+      ? problem(503, "checkout_unavailable", "Online checkout isn't available right now. Nothing was charged.", ref)
+      : redirect("/checkout/cancelled?error=1", 303);
+  }
 
   try {
     const s = stripe();
     await ensureProduct(s, plan);
+    const session = await s.checkout.sessions.create(
+      sessionParams(plan, { back: returnOrigin(url), ui, email: validEmail(form.get("email")) }),
+    );
 
-    // This metadata is the only link between the payment and what was bought: the webhook
-    // reads it back to record the order.
-    const metadata = { site: "redoakllc.tech", division: "ai", offer: plan.offer.slug, price_kind: plan.priceKind };
-
-    const session = await s.checkout.sessions.create({
-      mode: "payment",
-      line_items: [
-        { quantity: 1, price_data: { currency: "usd", unit_amount: plan.amountCents, product: plan.productId } },
-      ],
-      metadata,
-      payment_intent_data: { metadata, description: `${plan.offer.name} (${plan.priceKind} price)` },
-      customer_creation: "always",
-      phone_number_collection: { enabled: true },
-      // Required terms checkbox (task 3.2). Needs the Terms URL in Stripe → Settings →
-      // Public details, or Stripe rejects the session.
-      consent_collection: { terms_of_service: "required" },
-      custom_text: {
-        terms_of_service_acceptance: {
-          message: `I agree to the [Terms](${site.url}/legal/terms) and the [refund policy](${site.url}/legal/refunds). ${refundPolicy}`,
-        },
-      },
-      ...(plan.isGift ? { custom_fields: giftFields } : {}),
-      // The founding price is the only discount (Offer Ladder & Pricing). No promo codes.
-      allow_promotion_codes: false,
-      success_url: `${back}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${back}/checkout/cancelled?offer=${encodeURIComponent(plan.offer.slug)}`,
-    });
-
+    if (embedded) {
+      if (!session.client_secret) throw new Error(`Checkout Session ${session.id} has no client_secret`);
+      return json({ clientSecret: session.client_secret });
+    }
     if (!session.url) throw new Error(`Checkout Session ${session.id} has no url`);
     return redirect(session.url, 303);
   } catch (e) {
-    // Full error in the logs only; the buyer gets the "nothing was charged" page.
-    console.error("checkout error:", e);
-    return redirect("/checkout/cancelled?error=1", 303);
+    // The buyer gets "nothing was charged" and an error reference that matches the log line.
+    const ref = errorRef();
+    logEvent("error", {
+      code: "CHECKOUT_STRIPE_FAILED",
+      step: "checkout",
+      offer: plan.offer.slug,
+      ref,
+      retryable: true,
+      // Code or type only: a provider message can echo the buyer's email.
+      fix: String((e as Stripe.errors.StripeError).code ?? (e as Stripe.errors.StripeError).type ?? (e as Error).name ?? "unknown"),
+    });
+    return embedded
+      ? problem(502, "checkout_failed", "We couldn't start checkout. Nothing was charged. Please try again.", ref)
+      : redirect("/checkout/cancelled?error=1", 303);
   }
 };
 
