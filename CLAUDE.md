@@ -36,10 +36,10 @@ Facts you'll use constantly (verify in BRAIN if in doubt): legal name **Red Oak 
 8. When BRAIN is unclear or contradicts itself, ask the owner once with a recommended answer.
 
 ## Tech stack
-**Astro 5** (static output) + **React islands** (`@astrojs/react`) + **Tailwind v4** (`@tailwindcss/vite`) + **shadcn/ui** (Base UI primitives, `base-nova` style; `src/components/ui/`). Ships zero JS except React islands (today only the contact form); the header menu uses a small inline script. Hosted on Vercel (preset Astro, output `dist`).
+**Astro 7** (static output) + **React islands** (`@astrojs/react`) + **Tailwind v4** (`@tailwindcss/vite`) + **shadcn/ui** (Base UI primitives, `base-nova` style; `src/components/ui/`). Ships zero JS except React islands (today only the contact form); the header menu uses a small inline script. Hosted on Vercel (preset Astro, output `dist`).
 - **Payments:** Phase 2 = buy buttons link to Stripe **Payment Links** (no server code). Phase 3 = add `@astrojs/vercel`, keep pages prerendered, add only `/api/checkout` (Checkout Sessions) and `/api/stripe-webhook` (signature verified, idempotent). Card data never touches our pages.
 - Booking: Cal.com embed · Email list: Kit forms · Workshops: Luma or Kit · Analytics: Vercel Web Analytics (`book_click`, `buy_click`, `signup`) · Fallback "ask a question" form: Web3Forms island.
-- TODO: Astro 5 has open security advisories whose fix is Astro 7 (see the Log, 2026-12-10). Upgrade decision is part of the Phase 1 plan.
+- Upgraded Astro 5 → 7 on 2026-12-20 (security advisories, see the Log). Astro 7 / Vite 8 notes: `astro.config.mjs` sets `compressHTML: true`, a `cssTarget`, and the client file names through `vite.environments.client` + `rolldownOptions`; keep an amount and its unit on one line in `.astro` markup (a line break between them renders as a space).
 
 ## Design
 - Keep the **R + oak leaf monogram** (`public/assets/logo-mark.png`; source art in `brand/`, not served), **red/black/white**, **Archivo** (display) + **Inter** (body). No serif. Tokens live in `src/styles/global.css` (`@theme` + shadcn variables): `--paper #F7F6F4`, `--sand #EEECE8`, `--ink #17161A`, `--char #161419`, `--char-800 #1F1C24`, `--oxblood #2A0E14`, `--brand #D81E2C`, `--brand-300 #F2616B` (red on dark).

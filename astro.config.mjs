@@ -21,7 +21,7 @@ const neutralClientChunks = {
       const environments = (vite.environments ??= {});
       const client = (environments.client ??= {});
       const build = (client.build ??= {});
-      const ro = (build.rollupOptions ??= {});
+      const ro = (build.rolldownOptions ??= {});
       if (!ro.output) ro.output = {};
       const outputs = Array.isArray(ro.output) ? ro.output : [ro.output];
       for (const o of outputs) {
@@ -46,6 +46,9 @@ export default defineConfig({
   // /api/checkout checks Origin against a fixed allowlist instead (allowedOrigin()).
   // The webhook is JSON from Stripe and is authenticated by its signature.
   security: { checkOrigin: false },
+  // Astro 7 defaults to 'jsx', which drops the whitespace between inline elements and line
+  // breaks (e.g. "group?Join" before an inline link). `true` keeps the Astro 5/6 output.
+  compressHTML: true,
   integrations: [react(), neutralClientChunks],
   // Server-only secrets, read at runtime with getSecret() (src/lib/server/env.ts).
   // Optional so a build without them still passes: checkout then stays off and the
@@ -62,7 +65,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
-      rollupOptions: {
+      // Astro 7 / Vite 8 minify CSS with Lightning CSS, which drops vendor prefixes for the
+      // default targets (e.g. -webkit-backdrop-filter that iOS 17 Safari needs). These are
+      // Tailwind v4's own minimum browsers.
+      cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4', 'ios16.4'],
+      rolldownOptions: {
         output: {
           // See neutralClientChunks above.
           assetFileNames: ASSET_FILE_NAMES,
