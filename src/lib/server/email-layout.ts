@@ -2,7 +2,7 @@
 // Apple Mail/iCloud, plus a matching plain-text part. Inline styles only, no web fonts required
 // (Archivo/Inter where installed, then Arial/Helvetica), no background images, 600px max.
 //
-// Brand: R + oak leaf mark, paper #F7F6F4, ink #17161A, brand red #D81E2C (CLAUDE.md → Design).
+// Brand: R + oak leaf mark (white R, so it sits on an ink header band; 430×244 → 60×34), paper #F7F6F4, ink #17161A, brand red #D81E2C (CLAUDE.md → Design).
 // Every value passed in is escaped here; callers pass plain text.
 
 import { site } from "@/lib/site";
@@ -84,10 +84,10 @@ ${e.summary
 <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="${PAPER}" style="background:${PAPER}">
 <tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
-<tr><td style="padding:0 4px 16px">
+<tr><td bgcolor="${INK}" style="background:${INK};border-radius:12px 12px 0 0;padding:18px 28px">
 <table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr>
-<td style="vertical-align:middle"><img src="${LOGO_URL}" width="40" height="40" alt="Red Oak" style="display:block;border:0;outline:none;width:40px;height:40px"></td>
-<td style="vertical-align:middle;padding-left:10px;font-family:${HEADING};font-size:18px;font-weight:800;letter-spacing:-0.01em;color:${INK}">Red Oak</td>
+<td style="vertical-align:middle"><img src="${LOGO_URL}" width="60" height="34" alt="Red Oak" style="display:block;border:0;outline:none;width:60px;height:34px"></td>
+<td style="vertical-align:middle;padding-left:12px;font-family:${HEADING};font-size:18px;font-weight:800;letter-spacing:-0.01em;color:#ffffff">Red Oak</td>
 </tr></table>
 </td></tr>
 <tr><td bgcolor="#ffffff" style="background:#ffffff;border-top:4px solid ${BRAND};border-radius:0 0 12px 12px;padding:32px 28px">

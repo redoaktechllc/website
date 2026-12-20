@@ -79,7 +79,7 @@ export function ownerAlertEmail(order: AlertOrder) {
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#17161A">
 <p style="margin:0 0 12px;font-size:16px;font-weight:bold;color:${failed ? "#AF1420" : "#17161A"}">${esc(subject)}</p>
 <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
-${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#55535B;vertical-align:top">${esc(k)}</td><td style="padding:4px 0;vertical-align:top">${k === "Stripe" ? `<a href="${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`).join("\n")}
+${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#55535B;vertical-align:top">${esc(k)}</td><td style="padding:4px 0;vertical-align:top;word-break:break-all">${k === "Stripe" ? `<a href="${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`).join("\n")}
 </table>
 <p style="margin:16px 0 4px;font-weight:bold">To do</p>
 <ul style="margin:0;padding-left:20px">${actions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
