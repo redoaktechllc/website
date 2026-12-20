@@ -12,13 +12,13 @@
     },
     {
       "source": "/insights",
-      "destination": "/build",
-      "permanent": false
+      "destination": "/newsletter",
+      "permanent": true
     },
     {
       "source": "/insights/:slug*",
-      "destination": "/build",
-      "permanent": false
+      "destination": "/newsletter",
+      "permanent": true
     },
     {
       "source": "/drafts/:slug*",

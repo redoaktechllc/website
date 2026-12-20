@@ -4,7 +4,11 @@
 //   Google only trusts lastmod when it's accurate, so if git has no date (shallow clone),
 //   the tag is left out instead of guessed.
 // - No <priority>/<changefreq>: Google ignores both.
+// - Newsletter posts come from the content collection (published only, never drafts), with
+//   <lastmod> = updatedDate or pubDate. Tag and archive pages 2+ are left out (thin lists).
+// - Never listed: /portal (signed-in pages).
 import type { APIRoute } from "astro";
+import { getPublishedPosts, postPath, isoDay } from "@/lib/newsletter/posts";
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { site } from "@/lib/site";
@@ -14,7 +18,7 @@ const pages = (readdirSync("src/pages", { recursive: true }) as string[])
   .filter((f) => f.endsWith(".astro"))
   .map((f) => "./" + f.split("\\").join("/"));
 const SHARED = ["src/layouts/Base.astro"];
-const EXCLUDE = [/(^|\/)_/, /\[/, /^404$/, /^checkout\//, /^prototype\//];
+const EXCLUDE = [/(^|\/)_/, /\[/, /^404$/, /^checkout\//, /^prototype\//, /^portal(\/|$)/, /^newsletter\/(page|tag)\//];
 
 function route(key: string) {
   const p = key.replace(/^\.\//, "").replace(/\.astro$/, "").replace(/(^|\/)index$/, "");
@@ -30,7 +34,11 @@ function lastmod(file: string): string | undefined {
   }
 }
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async () => {
+  const posts = (await getPublishedPosts()).map((p) => {
+    const mod = isoDay(p.data.updatedDate ?? p.data.pubDate);
+    return `  <url><loc>${site.canonicalUrl}${postPath(p)}</loc><lastmod>${mod}</lastmod></url>`;
+  });
   const urls = pages
     .map((key) => ({ path: route(key), file: "src/pages/" + key.replace(/^\.\//, "") }))
     .filter(({ path }) => !EXCLUDE.some((re) => re.test(path)))
@@ -41,6 +49,6 @@ export const GET: APIRoute = () => {
       return `  <url><loc>${loc}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`;
     });
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...posts].join("\n")}\n</urlset>\n`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 };
