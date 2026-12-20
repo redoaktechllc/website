@@ -25,7 +25,8 @@
     // `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
     // without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
     // instead. Left unset, a fresh project falls back to `true`.
-    // "auto_expose_new_tables": true,
+    // New tables are reachable only through explicit GRANTs (portal plan §5).
+    "auto_expose_new_tables": false,
 
     "tls": {
       // Enable HTTPS endpoints locally using a self-signed certificate.
@@ -79,7 +80,7 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      "sql_paths": ["./seed/*.sql"]
     },
 
     "network_restrictions": {
@@ -186,11 +187,15 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:4321",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": [
+      "http://localhost:4321/portal/auth/callback",
+      "https://www.redoakllc.tech/portal/auth/callback",
+      "https://redoakllc.tech/portal/auth/callback"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -203,6 +208,7 @@
     // Requires enable_refresh_token_rotation = true.
     "refresh_token_reuse_interval": 10,
     // Allow/disallow new user signups to your project. Existing users can still sign in.
+    // Free accounts (D24): anyone can create an account by email link.
     "enable_signup": true,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
@@ -265,7 +271,7 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
@@ -282,13 +288,24 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Branded sign-in emails (#6). Links go to our callback with the hashed token, where the
+      // browser calls verifyOtp({ token_hash, type }). Local only: the hosted project's
+      // templates are set by the owner in the dashboard (Auth > Email Templates).
+      // TODO(copy): subjects and wording until the owner approves the copy deck.
+      "template": {
+        "magic_link": {
+          "subject": "Your Red Oak sign-in link",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "confirmation": {
+          "subject": "Confirm your Red Oak account",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "invite": {
+          "subject": "You're invited to Red Oak",
+          "content_path": "./supabase/templates/invite.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

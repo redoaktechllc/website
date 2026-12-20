@@ -10,8 +10,7 @@
 --
 -- Overlaps 20261220120000_portal_foundation.sql (payment_failed status and
 -- payment_failed_email_at). Everything here is idempotent so either migration can land first.
--- NOTE for the portal branch: its `add column payment_failed_email_at` has no `if not exists`;
--- if this migration is applied first, that line must gain `if not exists`.
+-- Shares columns with 20261220120000_portal_foundation.sql; both use `if not exists`, so either order works.
 
 -- Async payment failures are recorded as orders with status 'payment_failed' (no access).
 alter table public.orders drop constraint if exists orders_status_check;

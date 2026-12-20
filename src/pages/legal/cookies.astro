@@ -38,7 +38,7 @@ import { site } from "@/lib/site";
   <h3>Red Oak client portal (sign-in), through Supabase</h3>
   <p>
     When you sign in to your account at <code>/portal</code> with an emailed sign-in link, your browser saves a sign-in
-    session in local storage, under a key that starts with <code>sb-</code> and ends with <code>-auth-token</code>. It
+    session in local storage, under the key <code>redoak-portal-auth</code>. It
     keeps you signed in between visits. It's removed when you log out, and you can clear it at any time in your browser.
     Without it you can't stay signed in.
   </p>
@@ -92,7 +92,7 @@ import { site } from "@/lib/site";
         <tr><th>Service</th><th>Where</th><th>What</th><th>Why</th></tr>
       </thead>
       <tbody>
-        <tr><td>Supabase</td><td>/portal</td><td>Local storage, <code>sb-…-auth-token</code></td><td>Keeps you signed in</td></tr>
+        <tr><td>Supabase</td><td>/portal</td><td>Local storage, <code>redoak-portal-auth</code></td><td>Keeps you signed in</td></tr>
         <tr><td>Stripe</td><td>Checkout pages</td><td>Stripe's cookies and storage, e.g. <code>__stripe_mid</code>, <code>__stripe_sid</code></td><td>Fraud prevention and secure payment</td></tr>
         <tr><td>Cal.com</td><td>/book</td><td>Cal.com's cookies and storage</td><td>Runs the booking calendar</td></tr>
         <tr><td>Vercel Web Analytics</td><td>All pages</td><td>None</td><td>Counts visits without cookies</td></tr>

@@ -1,0 +1,14 @@
+---
+// /portal/account (plan §7 "Account"). Static shell; data loads in the island after sign-in.
+import Portal from "@/layouts/Portal.astro";
+import PortalClosed from "@/components/portal/PortalClosed.astro";
+import AccountView from "@/components/portal/AccountView";
+import { portalClosed } from "@/lib/portal/gate";
+
+const closed = portalClosed();
+const billingUrl = import.meta.env.PUBLIC_STRIPE_CUSTOMER_PORTAL_URL ?? "";
+---
+
+<Portal title="Account" noscript="The Red Oak portal needs JavaScript.">
+  {closed ? <PortalClosed /> : <AccountView client:only="react" billingUrl={billingUrl} />}
+</Portal>

@@ -5,11 +5,14 @@ import Container from "@/components/Container.astro";
 import Signup from "@/components/newsletter/Signup.astro";
 import { site, divisions, legal } from "@/lib/site";
 import { kitFormUrl } from "@/lib/newsletter/kit";
+import { portalClosed } from "@/lib/portal/gate";
 
 // The cookie policy page lives at /legal/cookies (legal lane). De-duplicated in case `legal` gains it too.
 const legalLinks = [...legal, { label: "Cookies", href: "/legal/cookies" }].filter(
   (l, i, all) => all.findIndex((x) => x.href === l.href) === i,
 );
+// "Client login" only once the portal is open (plan §7 design lock); always shown on previews.
+const clientLogin = !portalClosed();
 const linkClass = "inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300";
 ---
 
@@ -53,6 +56,7 @@ const linkClass = "inline-flex min-h-11 items-center text-white transition-color
     <div class="mt-12 flex flex-col gap-2 border-t border-line-dark pt-6 text-sm md:flex-row md:items-center md:justify-between">
       <p>&copy; {new Date().getFullYear()} {site.legalName}</p>
       <ul class="flex flex-wrap gap-x-5">
+        {clientLogin && <li><a href="/portal/login" class={linkClass}>Client login</a></li>}
         {legalLinks.map((l) => <li><a href={l.href} class={linkClass}>{l.label}</a></li>)}
       </ul>
     </div>

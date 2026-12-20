@@ -14,7 +14,9 @@ export type SecretName =
   | "SUPABASE_SECRET_KEY"
   | "RESEND_API_KEY"
   | "OWNER_ALERT_EMAIL"
-  | "PAYMENTS_EMAIL_ENABLED";
+  | "PAYMENTS_EMAIL_ENABLED"
+  | "CAL_WEBHOOK_SECRET"
+  | "PORTAL_SIGNUP_ENABLED";
 
 /** The names in `names` that are not set. */
 export function missing(names: SecretName[]): SecretName[] {
