@@ -2,14 +2,17 @@
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import { h1 } from "@/lib/ui";
+import { site } from "@/lib/site";
 
 interface Props {
   title: string;
   description: string;
   path: string;
   updated: string;
+  /** Shows a visible "draft, under review" note until the owner and an attorney sign off. */
+  draft?: boolean;
 }
-const { title, description, path, updated } = Astro.props;
+const { title, description, path, updated, draft = false } = Astro.props;
 ---
 
 <Base title={title} description={description} path={path}>
@@ -17,6 +20,14 @@ const { title, description, path, updated } = Astro.props;
     <Container>
       <h1 class={h1}>{title}</h1>
       <p class="mt-[13px] text-sm text-ink-70">Last updated {updated}</p>
+      {
+        draft && (
+          <p class="mt-[13px] max-w-[68ch] border-l-2 border-brand pl-[13px] text-sm text-ink">
+            Draft under review. A lawyer has not reviewed this page yet. Questions:{" "}
+            <a class="underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        )
+      }
       <div class="legal mt-[34px] max-w-[68ch] border-t border-line pt-[34px]">
         <slot />
       </div>
@@ -41,6 +52,44 @@ const { title, description, path, updated } = Astro.props;
   .legal :global(ul) {
     list-style: disc;
     padding-left: 1.3rem;
+  }
+  .legal :global(h3) {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    margin-top: 1.3125rem;
+    color: var(--color-ink);
+  }
+  .legal :global(li + li) {
+    margin-top: 0.3rem;
+  }
+  .legal :global(.todo) {
+    font-family: ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: var(--color-brand-ink);
+  }
+  .legal :global(table) {
+    margin-top: 0.8125rem;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-ink-70);
+  }
+  .legal :global(th),
+  .legal :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .legal :global(th) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .legal :global(.table-wrap) {
+    overflow-x: auto;
   }
   .legal :global(a) {
     color: var(--color-ink);
