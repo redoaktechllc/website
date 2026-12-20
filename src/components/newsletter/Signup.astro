@@ -1,0 +1,94 @@
+---
+// Newsletter signup: a plain HTML form that posts straight to Kit. No Kit JavaScript on the site.
+// Kit's form settings must redirect a successful signup to
+//   https://www.redoakllc.tech/newsletter?subscribed=1
+// and keep double opt-in on (see docs/runbooks/newsletter.md).
+// TODO(owner): create the Kit form and set PUBLIC_KIT_FORM_URL in Vercel
+//   (e.g. https://app.kit.com/forms/<form id>/subscriptions). Until then this renders a link to /book.
+// TODO(copy): placeholder wording until an approved copy deck covers the newsletter.
+import { buttonVariants } from "@/components/ui/button";
+import { site } from "@/lib/site";
+import { kitFormUrl } from "@/lib/newsletter/kit";
+
+interface Props {
+  /** "light" on paper, "dark" on char (footer, dark bands). */
+  tone?: "light" | "dark";
+  /** Unique per page, for the label/input pair. */
+  id?: string;
+  title?: string;
+  sub?: string;
+  /** Mark the button as the page's primary action (hides the phone call bar while it's on screen). */
+  primary?: boolean;
+  /** Smaller heading, for the footer. */
+  compact?: boolean;
+}
+
+const {
+  tone = "light",
+  id = "newsletter-email",
+  title = "Get the Red Oak AI newsletter",
+  sub = "Useful AI news and how-tos, explained in plain English. Unsubscribe any time.",
+  primary = false,
+  compact = false,
+} = Astro.props;
+
+const action = kitFormUrl();
+const dark = tone === "dark";
+---
+
+<div class:list={["max-w-[38rem]", dark ? "text-white" : "text-ink"]}>
+  <p class:list={["font-heading font-extrabold text-balance", compact ? "text-[1.05rem] text-white" : "text-h3", dark ? "text-white" : "text-ink"]}>{title}</p>
+  <p class:list={["mt-2 text-pretty", compact ? "text-[0.95rem]" : "", dark ? "text-white/70" : "text-ink-70"]}>{sub}</p>
+
+  {
+    action ? (
+      <form method="post" action={action} class="mt-5" data-newsletter-form>
+        <label for={id} class:list={["mb-2 block text-[0.95rem] font-semibold", dark ? "text-white" : "text-ink"]}>
+          Email address
+        </label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input
+            id={id}
+            name="email_address"
+            type="email"
+            required
+            autocomplete="email"
+            inputmode="email"
+            placeholder="you@example.com"
+            class:list={[
+              "h-12 w-full min-w-0 flex-1 rounded-lg border px-4 text-base outline-none transition-colors duration-200",
+              dark
+                ? "border-white/25 bg-char-800 text-white placeholder:text-white/45 focus-visible:border-brand-300"
+                : "border-line bg-card text-ink placeholder:text-ink-70/70 focus-visible:border-brand",
+            ]}
+          />
+          <button
+            type="submit"
+            data-event="signup"
+            data-primary-cta={primary ? "" : undefined}
+            class={buttonVariants({ variant: dark && !primary ? "onbrand" : "default", size: "xl" })}
+          >
+            Subscribe
+          </button>
+        </div>
+        <p class:list={["mt-3 text-[0.85rem]", dark ? "text-white/55" : "text-ink-70"]}>
+          We'll email you a link to confirm. See our <a href="/legal/privacy" class="underline underline-offset-2">privacy policy</a>.
+        </p>
+      </form>
+    ) : (
+      <p class="mt-5">
+        <a
+          href={site.cta.href}
+          data-event="book_click"
+          data-primary-cta={primary ? "" : undefined}
+          class={buttonVariants({ variant: dark ? "outlineDark" : "default", size: "xl" })}
+        >
+          {site.cta.short}
+        </a>
+        <span class:list={["mt-3 block text-[0.85rem]", dark ? "text-white/55" : "text-ink-70"]}>
+          Email signup opens soon. Until then, a free 20-minute call is the fastest way to ask us anything.
+        </span>
+      </p>
+    )
+  }
+</div>
