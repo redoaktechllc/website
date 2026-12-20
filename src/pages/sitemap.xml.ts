@@ -1,5 +1,5 @@
 // /sitemap.xml, generated at build time so it can't drift from the real pages.
-// - Every .astro page is listed, except drafts (`_` folders), dynamic routes, 404 and checkout.
+// - Every .astro page is listed, except drafts (`_` folders), dynamic routes, 404, checkout and prototypes.
 // - <lastmod> = the last git commit that touched the page file or the shared layout.
 //   Google only trusts lastmod when it's accurate, so if git has no date (shallow clone),
 //   the tag is left out instead of guessed.
@@ -14,7 +14,7 @@ const pages = (readdirSync("src/pages", { recursive: true }) as string[])
   .filter((f) => f.endsWith(".astro"))
   .map((f) => "./" + f.split("\\").join("/"));
 const SHARED = ["src/layouts/Base.astro"];
-const EXCLUDE = [/(^|\/)_/, /\[/, /^404$/, /^checkout\//];
+const EXCLUDE = [/(^|\/)_/, /\[/, /^404$/, /^checkout\//, /^prototype\//];
 
 function route(key: string) {
   const p = key.replace(/^\.\//, "").replace(/\.astro$/, "").replace(/(^|\/)index$/, "");

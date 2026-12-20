@@ -1,0 +1,40 @@
+---
+// Portal shell (client-portal-and-growth.md §7 "Shell"): no marketing nav, CallBar or marketing
+// footer; noindex and no-referrer on every page; a support mailto in the footer. The top bar lives
+// in the React island so it can mark the active view. First used by the Learning Engine prototype;
+// the real /portal pages (#6) reuse it and add the CSP and no-store headers in vercel.json.
+import "@/styles/global.css";
+import { site } from "@/lib/site";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Red Oak</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/assets/favicon-64.png" sizes="any" type="image/png" />
+    <meta name="theme-color" content="#161419" />
+  </head>
+  <body>
+    <slot />
+    <footer class="border-t border-line-dark bg-char-900 py-6 text-[0.9rem] text-white/75">
+      <div class="mx-auto flex w-full max-w-[80rem] flex-wrap items-center justify-between gap-3 px-4 sm:px-8">
+        <span>{site.legalName}</span>
+        <span>
+          Questions or stuck? <a href={`mailto:${site.email}`} class="text-white underline underline-offset-4">{site.email}</a>
+        </span>
+      </div>
+    </footer>
+    <noscript>
+      <p style="padding:1rem">The Learning Engine needs JavaScript.</p>
+    </noscript>
+  </body>
+</html>

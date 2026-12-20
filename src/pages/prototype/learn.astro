@@ -1,0 +1,17 @@
+---
+// Learning Engine prototype (owner, 2026-12-20). Clickable end-to-end learner flow with
+// representative curriculum and simulated services; design: docs/designs/learning-engine.md.
+// It is a prototype, not the portal: no login, no database, progress lives in the browser.
+// Guard: a production deploy (VERCEL_ENV=production) serves a redirect home instead, so merging
+// this branch can't put the prototype on redoakllc.tech. Local builds and Vercel previews show it.
+// Excluded from the sitemap (src/pages/sitemap.xml.ts) and noindex via the Portal layout.
+import Portal from "@/layouts/Portal.astro";
+import LearningEngine from "@/components/learn/LearningEngine";
+
+const blocked = process.env.VERCEL_ENV === "production";
+if (blocked) return Astro.redirect("/", 302);
+---
+
+<Portal title="Learning Engine (prototype)">
+  <LearningEngine client:only="react" />
+</Portal>
