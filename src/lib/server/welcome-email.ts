@@ -66,7 +66,7 @@ export function welcomeContent(order: WelcomeOrder): { subject: string; email: B
     ? { text: "Giancarlo will email your printable gift certificate within 1 business day." }
     : offer?.paidBooking
       ? { label: "Book your first session", href: offer.paidBooking, hint: "Pick a time that suits you. Need to move it later? Give us 24 hours' notice." }
-      : { text: "Giancarlo will email you within 1 business day to schedule your first session." };
+      : { text: `Giancarlo will email you within 1 business day to schedule ${order.offer === "audit" ? "your Audit" : "your first session"}.` };
 
   return {
     subject: copy.subject,
