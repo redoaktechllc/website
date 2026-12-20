@@ -1,32 +1,89 @@
 ---
-// After Stripe checkout (Phase 2 Payment Links / Phase 3 Checkout Sessions point here).
-// The button books session one on the hidden Cal.com "AI Coaching Session" event (site.calLink).
+// /checkout/success?session_id=cs_… : where Stripe sends a buyer after Checkout (hosted
+// success_url and embedded return_url). Server-rendered: we ask Stripe for the session and show
+// only what it confirms (plan §6 "Success page"). The webhook, not this page, records the order
+// and sends the emails. No customer name or email in the response.
+//
+// TODO(copy): wording drafted from plan §6; not yet in an approved copy deck.
+// TODO(copy): portal opening date stays out until the owner confirms it.
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import Steps from "@/components/site/Steps.astro";
 import { site } from "@/lib/site";
 import { h2, section } from "@/lib/ui";
+import { stripe } from "@/lib/server/stripe";
+import { successState } from "@/lib/server/success-state";
+
+export const prerender = false;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+
+const state = await successState(Astro.url.searchParams.get("session_id"), (id) => stripe().checkout.sessions.retrieve(id));
+
+const support = { label: `Email ${site.email}`, href: `mailto:${site.email}` };
+const call = { label: `Or call ${site.phoneDisplay}`, href: site.phoneHref };
+
+let title: string;
+let ledeText: string;
+let cta: { label: string; href: string; external?: boolean } | undefined;
+let secondary: { label: string; href: string } | undefined;
+let showSteps = false;
+
+switch (state.kind) {
+  case "paid":
+    title = "You're in. Let's book your first session.";
+    ledeText = `Your payment for ${state.offer.name} went through and a receipt is on its way to your email. Pick a time for session one now.`;
+    cta = { label: "Book your first session", href: state.booking, external: true };
+    secondary = call;
+    showSteps = true;
+    break;
+  case "paid_no_event":
+    title = "You're in.";
+    ledeText = `Your payment for ${state.offer.name} went through and a receipt is on its way to your email. Giancarlo will email you within 1 business day to schedule.`;
+    cta = { label: support.label, href: support.href };
+    secondary = call;
+    break;
+  case "paid_gift":
+    title = "Gift purchased.";
+    ledeText = "Giancarlo will email your certificate within 1 business day. A receipt is on its way to your email.";
+    cta = { label: support.label, href: support.href };
+    secondary = call;
+    break;
+  case "processing":
+    title = "Your payment is processing.";
+    ledeText = "We'll email you when it clears. Please don't pay again.";
+    cta = { label: support.label, href: support.href };
+    break;
+  default:
+    title = "We couldn't confirm a payment.";
+    ledeText = `If you were charged, email ${site.email} and we'll sort it out. If not, you can start again.`;
+    cta = { label: support.label, href: support.href };
+    secondary = { label: state.offer ? `Back to ${state.offer.name}` : "Back to Red Oak AI", href: state.offer?.href ?? "/ai" };
+}
 ---
 
-<Base title="You're in" description="Payment received. Book your first session." path="/checkout/success" noindex>
-  <PageHero
-    title="You're in. Let's book your first session."
-    lede="Your payment went through and a receipt is on its way to your email. Pick a time for session one now."
-    cta={{ label: "Book your first session", href: site.calLink || "/book" }}
-    secondary={{ label: `Or call ${site.phoneDisplay}`, href: site.phoneHref }}
-  />
-  <section class={section + " border-t border-line"} aria-labelledby="next">
-    <Container>
-      <h2 id="next" class={h2}>What happens next</h2>
-      <Steps
-        class="mt-[34px] md:mt-[55px]"
-        steps={[
-          { title: "Book session one", text: "Pick a time that suits you. Online, anywhere in the US." },
-          { title: "Tell us your goal", text: "A short note on what you want from it, so we come prepared." },
-          { title: "Start", text: "We work on your real tasks from the first session. Need to move it? Give us 24 hours' notice." },
-        ]}
-      />
-    </Container>
-  </section>
+<Base title={title} description="Your Red Oak checkout." path="/checkout/success" noindex>
+  <meta slot="head" name="referrer" content="no-referrer" />
+  <PageHero title={title} lede={ledeText} cta={cta} secondary={secondary} />
+  {
+    showSteps && (
+      <section class={section + " border-t border-line"} aria-labelledby="next">
+        <Container>
+          <h2 id="next" class={h2}>
+            What happens next
+          </h2>
+          <Steps
+            class="mt-[34px] md:mt-[55px]"
+            steps={[
+              { title: "Book session one", text: "Pick a time that suits you. Online, anywhere in the US." },
+              { title: "Check your inbox", text: "A welcome email from Giancarlo with what to expect and what to bring." },
+              { title: "Start", text: "Session one starts your service. Need to move it? Give us 24 hours' notice." },
+            ]}
+          />
+        </Container>
+      </section>
+    )
+  }
 </Base>

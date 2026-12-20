@@ -1,0 +1,119 @@
+// Buyer emails after checkout (Delivery Standards → Onboarding; plan §6 "Emails and manual
+// delivery"): the welcome after a paid checkout, and "your payment didn't go through" after an
+// async failure. Branded layout: email-layout.ts.
+//
+// TODO(copy): every subject and sentence below is a DRAFT. The copy deck for approval is
+// `07 Operations/09 Agent Inbox/2026-12-20 claude copy - Welcome email copy deck.md` in the
+// vault. Until the owner approves it and WELCOME_COPY_APPROVED is true, fulfill.ts sends these
+// only for test-mode orders; live orders stay unstamped and go out on a replay after approval.
+
+import { offers, type Offer } from "@/lib/offers";
+import { site } from "@/lib/site";
+import type { OrderRow } from "./db";
+import { renderBrandedEmail, type BrandedEmail } from "./email-layout";
+
+/** Flip to true once the owner approves the copy deck. Gates live-mode buyer emails. */
+export const WELCOME_COPY_APPROVED = false;
+
+export const money = (cents: number, currency: string) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+
+const SUPPORT = `Questions? Reply to this email or call ${site.phoneDisplay}.`;
+const SIGNOFF = "Giancarlo, Red Oak";
+
+/** TODO(copy): per-offer subject and "what to expect" lines, drafted from offers.ts facts. */
+const perOffer: Record<string, { subject: string; expect: string; bring?: string }> = {
+  "coaching-session": {
+    subject: "You're in: your AI Coaching Session",
+    expect: "60 minutes, one on one, on the goal you choose. Online, on Zoom, Google Meet or the phone.",
+    bring: "Bring one real task you want AI to help with. We'll work on it together.",
+  },
+  jumpstart: {
+    subject: "Welcome to your AI Jumpstart",
+    expect: "Three 60-minute sessions over three weeks: setup and safety, everyday power uses, then your own project. You keep a custom AI playbook and get 14 days of email and text support.",
+    bring: "Bring the phone or computer you use every day, and one thing you'd like AI to help with.",
+  },
+  "build-it": {
+    subject: "Welcome to Build It With AI",
+    expect: "Four weeks, four 90-minute sessions, with support between sessions. You build your own site, app or tool with AI, and it's live by the end.",
+    bring: "Bring your idea, even if it's rough. A few notes on who it's for is plenty.",
+  },
+  gift: {
+    subject: "Your AI Jumpstart Gift is confirmed",
+    expect: "The gift is the full AI Jumpstart: three 60-minute sessions over three weeks, their own AI playbook and 14 days of email and text support.",
+  },
+  audit: {
+    subject: "Your AI Opportunity Audit is confirmed",
+    expect: "A 90-minute deep dive into your week, then a written roadmap of your top 5 AI opportunities, with hours saved, tools and cost.",
+    bring: "Bring a rough picture of a normal week: the tasks that eat your time and the tools you already use.",
+  },
+};
+
+const offerFor = (slug: string): Offer | undefined => offers.find((o) => o.slug === slug);
+
+type WelcomeOrder = Pick<OrderRow, "offer" | "name" | "amount_total" | "currency"> & Partial<Pick<OrderRow, "price_kind">>;
+
+/** The welcome email's content (also used to render previews). */
+export function welcomeContent(order: WelcomeOrder): { subject: string; email: BrandedEmail } {
+  const offer = offerFor(order.offer);
+  const offerName = offer?.name ?? "your Red Oak program";
+  const copy = perOffer[order.offer] ?? { subject: `You're in: ${offerName}`, expect: "" };
+  const first = order.name?.trim().split(/\s+/)[0] || "there";
+  const paid = money(order.amount_total, order.currency);
+  const isGift = order.offer === "gift";
+
+  const action: BrandedEmail["action"] = isGift
+    ? { text: "Giancarlo will email your printable gift certificate within 1 business day." }
+    : offer?.paidBooking
+      ? { label: "Book your first session", href: offer.paidBooking, hint: "Pick a time that suits you. Need to move it later? Give us 24 hours' notice." }
+      : { text: `Giancarlo will email you within 1 business day to schedule ${order.offer === "audit" ? "your Audit" : "your first session"}.` };
+
+  return {
+    subject: copy.subject,
+    email: {
+      preheader: isGift ? "Your gift is paid for. Here's what happens next." : "Your payment went through. Here's your next step.",
+      heading: isGift ? "Thank you for the gift." : "You're in.",
+      intro: [`Hi ${first},`, isGift ? `Thanks for giving the ${offerName}. Your payment went through.` : `Thanks for choosing ${offerName}. Your payment went through.`, ...(copy.expect ? [copy.expect] : [])],
+      summary: [
+        [isGift ? "Gift" : "Program", offerName],
+        ["Paid", `${paid}${order.price_kind === "founding" ? " (founding price)" : ""}`],
+        ["Receipt", "Sent separately by Stripe"],
+      ],
+      action,
+      outro: [
+        ...(isGift ? ["We won't contact them until you're ready. Reply to tell Giancarlo when you'd like the gift delivered."] : []),
+        ...(copy.bring ? [copy.bring] : []),
+        SUPPORT,
+      ],
+      signoff: SIGNOFF,
+      footnote: `You're receiving this because you bought from ${site.domain}.`,
+    },
+  };
+}
+
+export function welcomeEmail(order: WelcomeOrder) {
+  const { subject, email } = welcomeContent(order);
+  return { subject, ...renderBrandedEmail(email) };
+}
+
+/** "Your payment didn't go through" after checkout.session.async_payment_failed. */
+export function paymentFailedEmail(order: Pick<OrderRow, "offer" | "name" | "email">) {
+  const offer = offerFor(order.offer);
+  const offerName = offer?.name ?? "your Red Oak program";
+  const first = order.name?.trim().split(/\s+/)[0] || "there";
+  // The retry link carries the buyer's own email in the fragment (never sent to a server), so
+  // checkout opens with it filled in (plan §6 "Email prefill").
+  const retry = `${site.canonicalUrl}${offer?.href ?? "/ai"}${order.email ? `#email=${encodeURIComponent(order.email)}` : ""}`;
+  return {
+    subject: "Your payment didn't go through",
+    ...renderBrandedEmail({
+      preheader: `Your payment for ${offerName} didn't go through. Nothing was charged.`,
+      heading: "Your payment didn't go through.",
+      intro: [`Hi ${first},`, `Your bank didn't complete the payment for ${offerName}, so nothing was charged and nothing is booked yet.`],
+      action: { label: "Try again", href: retry, hint: "It takes a minute. A different card or payment method usually works." },
+      outro: [SUPPORT],
+      signoff: SIGNOFF,
+      footnote: `You're receiving this because you started a checkout on ${site.domain}.`,
+    }),
+  };
+}

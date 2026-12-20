@@ -40,7 +40,9 @@ export default defineConfig({
   // Every page is prerendered. Only routes that say `export const prerender = false`
   // (src/pages/api/*) run as Vercel Functions.
   output: 'static',
-  adapter: vercel(),
+  // 60 s for the webhook: it sends the welcome and owner-alert emails (6 s timeout each) and
+  // must answer Stripe before Stripe gives up (plan §6 "Delivery ownership and claims").
+  adapter: vercel({ maxDuration: 60 }),
   // Astro's built-in check compares the browser's Origin with the URL the function sees,
   // which differs behind Vercel's proxy, so it refused genuine same-site buy forms (403).
   // /api/checkout checks Origin against a fixed allowlist instead (allowedOrigin()).
@@ -60,6 +62,14 @@ export default defineConfig({
       STRIPE_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       SUPABASE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Where purchase alerts go (the owner's inbox). Required for payment delivery.
+      OWNER_ALERT_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // "false" stops every payment email; steps stay unstamped so a replay sends them later.
+      PAYMENTS_EMAIL_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Stripe publishable key (pk_test_… on Preview). Set → buy buttons open Embedded Checkout
+      // on our page; unset → the plain form posts and redirects to Stripe-hosted Checkout.
+      PUBLIC_STRIPE_PUBLISHABLE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   vite: {
