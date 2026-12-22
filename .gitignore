@@ -19,3 +19,11 @@ seed.txt
 *.bak
 .vercel
 .env*
+
+# Internal plans live in the private vault (Red Oak Claude, Website Rework/Internal Docs), never in this public repo
+/TODOS.md
+/docs/OPS-TODO.md
+/docs/slash-commands.md
+/docs/designs/consumer-ai-coaching-rework.md*
+/docs/designs/*.history.md
+/BLUEPRINT.md

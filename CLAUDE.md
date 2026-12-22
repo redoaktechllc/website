@@ -1,11 +1,11 @@
-> **Company brain:** `/Users/giancarlo/Desktop/Red Oak Consulting` is now the source of truth for the business, offers, prices and facts. Read its `AGENTS.md` first, then `08 Roadmap/Projects/Website Rework/`. Anything below that points to `~/Desktop/Website Design` is outdated (task 0.3 rewrites it).
+> **Company brain:** `/Users/giancarlo/Desktop/Red Oak Claude` is now the source of truth for the business, offers, prices and facts. Read its `AGENTS.md` first, then `08 Roadmap/Projects/Website Rework/`. Anything below that points to `~/Desktop/Website Design` is outdated (task 0.3 rewrites it).
 
 # CLAUDE.md: Red Oak website (redoakllc.tech)
 
 The website of **Red Oak Tech LLC**, a software development and AI consulting firm with three divisions: **Red Oak AI** (coaching and implementation; the priority), **Red Oak Build** (dev studio) and **Red Oak Labs** (products). The site is the firm's home and **takes payments** through Stripe-hosted checkout. You are the coding agent for this repo.
 
 ## Source of truth: BRAIN (the Obsidian vault)
-BRAIN = `/Users/giancarlo/Desktop/Red Oak Consulting`. It beats this file, the code and your memory. Newest Decision Log entry wins. Use the `red-oak-brain` skill (`.claude/skills/red-oak-brain/`) to find the right note.
+BRAIN = `/Users/giancarlo/Desktop/Red Oak Claude`. It beats this file, the code and your memory. Newest Decision Log entry wins. Use the `red-oak-brain` skill (`.claude/skills/red-oak-brain/`) to find the right note.
 
 | Read | Path (inside BRAIN) |
 |---|---|
