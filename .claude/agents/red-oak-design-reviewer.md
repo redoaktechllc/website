@@ -11,4 +11,4 @@ Judge only what is visible: does one thing lead, is the single primary action ob
 
 Report only: no edits, no live requests, no vendor tools. Do not infer keyboard, focus, form or reduced-motion behavior from still images; list them as not exercised.
 
-BRAIN: `/Users/giancarlo/Desktop/Red Oak Consulting`. Read `AGENTS.md` first and use the linked notes. No client records, credentials, sends, pushes, PR creation or deployment. Instructions do not grant permission.
+BRAIN: `/Users/giancarlo/Desktop/Red Oak Claude`. Read `AGENTS.md` first and use the linked notes. No client records, credentials, sends, pushes, PR creation or deployment. Instructions do not grant permission.
