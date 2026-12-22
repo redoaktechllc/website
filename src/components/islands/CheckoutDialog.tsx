@@ -46,6 +46,9 @@ export default function CheckoutDialog({ formId, publishableKey, offerName }: Pr
   const mountRef = useRef<HTMLDivElement>(null);
   const checkoutRef = useRef<StripeEmbeddedCheckout | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  // Bumped on every open and every close. A load that finishes after the buyer closed the dialog
+  // (or closed and reopened it) sees a different number and does nothing: no mount, no redirect.
+  const attemptRef = useRef(0);
   const [view, setView] = useState<View>({ kind: "idle" });
   const titleId = `${formId}-title`;
 
@@ -55,6 +58,7 @@ export default function CheckoutDialog({ formId, publishableKey, offerName }: Pr
   }, []);
 
   const close = useCallback(() => {
+    attemptRef.current++;
     teardown();
     const d = dialogRef.current;
     if (d?.open) d.close();
@@ -71,6 +75,8 @@ export default function CheckoutDialog({ formId, publishableKey, offerName }: Pr
       const f = e.currentTarget as HTMLFormElement;
       e.preventDefault();
       if (checkoutRef.current) return; // already open
+      const attempt = ++attemptRef.current;
+      const current = () => attempt === attemptRef.current && !!dialogRef.current?.open;
       openerRef.current = (e.submitter as HTMLElement | null) ?? f.querySelector("button");
       document.documentElement.classList.add("overflow-hidden");
       dialogRef.current?.showModal();
@@ -81,12 +87,19 @@ export default function CheckoutDialog({ formId, publishableKey, offerName }: Pr
         const [clientSecret, { loadStripe }] = await Promise.all([fetchClientSecret(f), import("@stripe/stripe-js")]);
         const stripe = await loadStripe(publishableKey);
         if (!stripe) throw new Error("Stripe.js did not load");
-        if (!dialogRef.current?.open) return; // closed while loading
+        if (!current()) return; // closed while loading
         const checkout = await stripe.createEmbeddedCheckoutPage({ clientSecret });
+        if (!current()) {
+          checkout.destroy(); // closed while Stripe was building it
+          return;
+        }
         checkoutRef.current = checkout;
         checkout.mount(mountRef.current!);
         setView({ kind: "ready" });
       } catch (err) {
+        // The buyer closed the dialog while it loaded: they changed their mind, so never send
+        // them to Stripe and never reopen an error.
+        if (!current()) return;
         if (err instanceof CheckoutProblem) {
           setView({ kind: "error", message: err.message, ref: err.ref, refresh: err.code === "checkout_price_changed" });
           return;
