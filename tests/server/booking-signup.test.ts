@@ -1,7 +1,7 @@
 // Clarity Call booking → free account sign-in email (D24). Offline: in-memory deps.
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { onCalBooking, RetryableError, LEASE_MS, type BookingDeps, type BookingRow, type CalBooking } from "@/lib/server/booking-signup";
+import { bookingSignupFailedEmail, onCalBooking, RetryableError, LEASE_MS, type BookingDeps, type BookingRow, type CalBooking } from "@/lib/server/booking-signup";
 import { validCalSignature } from "@/pages/api/cal-webhook";
 
 const booking = (over: Partial<NonNullable<CalBooking["payload"]>> = {}, trigger = "BOOKING_CREATED"): CalBooking => ({
@@ -13,6 +13,7 @@ function memDeps(over: Partial<BookingDeps> = {}) {
   const rows = new Map<string, BookingRow & { email: string; user_id?: string }>();
   let clock = new Date("2027-01-10T12:00:00Z");
   const sent: { to: string; subject: string; idempotencyKey: string; text: string }[] = [];
+  const alerts: { uid: string; email: string; name: string | null; code: string }[] = [];
   const deps: BookingDeps = {
     enabled: true,
     now: () => clock,
@@ -30,6 +31,13 @@ function memDeps(over: Partial<BookingDeps> = {}) {
     async stamp(uid, userId, at) {
       Object.assign(rows.get(uid)!, { link_email_at: at.toISOString(), user_id: userId });
     },
+    async release(uid) {
+      const r = rows.get(uid)!;
+      if (!r.link_email_at) r.link_email_started_at = null;
+    },
+    alertOwner: vi.fn(async (f) => {
+      alerts.push(f);
+    }),
     issueLink: vi.fn(async () => ({ url: "https://www.redoakllc.tech/portal/auth/callback?token_hash=h&type=invite", userId: "u1", created: true })),
     send: vi.fn(async (e) => {
       sent.push(e);
@@ -37,7 +45,7 @@ function memDeps(over: Partial<BookingDeps> = {}) {
     }),
     ...over,
   };
-  return { deps, rows, sent, tick: (ms: number) => (clock = new Date(clock.getTime() + ms)) };
+  return { deps, rows, sent, alerts, tick: (ms: number) => (clock = new Date(clock.getTime() + ms)) };
 }
 
 describe("onCalBooking", () => {
@@ -76,17 +84,44 @@ describe("onCalBooking", () => {
     expect(await onCalBooking(booking({ uid: undefined }), m.deps)).toBe("invalid_attendee");
   });
 
-  it("asks for a retry while another delivery holds the lease, then recovers after it expires", async () => {
-    const send = vi.fn(async () => {
-      throw new Error("Resend send failed: 503");
-    });
-    const m = memDeps({ send });
-    await expect(onCalBooking(booking(), m.deps)).rejects.toThrow(/503/);
-    // A redelivery inside 5 minutes finds the lease.
+  it("asks for a retry while another delivery is mid-send, then recovers after the lease expires", async () => {
+    const m = memDeps();
+    await m.deps.record("bk_1", "ana@example.com", "clarity-call");
+    expect(await m.deps.claim("bk_1", m.deps.now())).toBe(true); // another delivery holds it
     await expect(onCalBooking(booking(), m.deps)).rejects.toBeInstanceOf(RetryableError);
+    expect(m.sent).toHaveLength(0);
     m.tick(LEASE_MS + 1);
+    expect(await onCalBooking(booking(), m.deps)).toBe("sent");
+  });
+
+  it("releases the lease and alerts the owner when the send fails, so a redelivery works at once", async () => {
+    const m = memDeps({ send: vi.fn(async () => { throw new Error("Resend send failed: 503"); }) });
+    await expect(onCalBooking(booking(), m.deps)).rejects.toBeInstanceOf(RetryableError);
+    expect(m.rows.get("bk_1")).toMatchObject({ link_email_at: null, link_email_started_at: null });
+    expect(m.alerts).toEqual([{ uid: "bk_1", email: "ana@example.com", name: "Ana Diaz", code: "SIGNUP_SEND_FAILED" }]);
+    // No 5-minute wait: an immediate redelivery sends.
     m.deps.send = vi.fn(async () => "re_2");
     expect(await onCalBooking(booking(), m.deps)).toBe("sent");
+  });
+
+  it("releases and alerts when issuing the link fails, and still throws if the alert fails", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const m = memDeps({
+      issueLink: vi.fn(async () => { throw new RetryableError("LINK_FAILED: 500"); }),
+      alertOwner: vi.fn(async () => { throw new Error("no owner email"); }),
+    });
+    await expect(onCalBooking(booking(), m.deps)).rejects.toThrow("LINK_FAILED");
+    expect(m.rows.get("bk_1")?.link_email_started_at).toBeNull();
+    expect(m.sent).toHaveLength(0);
+    expect(log.mock.calls.flat().join(" ")).toContain("SIGNUP_ALERT_FAILED");
+  });
+
+  it("writes an owner alert naming the booker and the manual fix", () => {
+    const mail = bookingSignupFailedEmail({ uid: "bk_9", email: "ana@example.com", name: "<Ana>", code: "SIGNUP_SEND_FAILED" });
+    expect(mail.subject).toContain("bk_9");
+    expect(mail.text).toContain("ana@example.com");
+    expect(mail.text).toContain("Send magic link");
+    expect(mail.html).toContain("&lt;Ana&gt;");
   });
 
   it("never logs the email or the link", async () => {

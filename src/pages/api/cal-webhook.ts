@@ -2,16 +2,18 @@
 //
 // Signature: X-Cal-Signature-256 = hex HMAC-SHA256 of the raw body with the subscription's
 // secret (CAL_WEBHOOK_SECRET). Checked before parsing; a bad or missing signature is 400.
-// 5xx makes Cal.com retry, which is safe: src/lib/server/booking-signup.ts is idempotent.
+// A 5xx lets Cal.com retry if it does, which is safe: src/lib/server/booking-signup.ts is
+// idempotent. A failed send also releases its lease and alerts the owner, so no booker is lost
+// silently if Cal.com doesn't redeliver.
 
 import type { APIRoute } from "astro";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getSecret } from "astro:env/server";
 import { issueLoginLink } from "@/lib/server/accounts";
-import { onCalBooking, RetryableError, LEASE_MS, type BookingDeps, type BookingRow } from "@/lib/server/booking-signup";
+import { bookingSignupFailedEmail, onCalBooking, RetryableError, LEASE_MS, type BookingDeps, type BookingRow } from "@/lib/server/booking-signup";
 import { db } from "@/lib/server/db";
-import { sendEmail } from "@/lib/server/email";
-import { requireSecrets } from "@/lib/server/env";
+import { ALERT_FROM, sendEmail } from "@/lib/server/email";
+import { getOwnerAlertEmail, requireSecrets } from "@/lib/server/env";
 
 export const prerender = false;
 
@@ -54,8 +56,18 @@ export function supabaseBookingDeps(): BookingDeps {
       const res = await sb.from("booking_signups").update({ link_email_at: at.toISOString(), user_id: userId }).eq("cal_booking_uid", uid);
       if (res.error) throw new RetryableError(`BOOKING_STAMP_FAILED: ${res.error.code}`);
     },
+    async release(uid) {
+      const res = await sb.from("booking_signups").update({ link_email_started_at: null }).eq("cal_booking_uid", uid).is("link_email_at", null);
+      if (res.error) throw new RetryableError(`BOOKING_RELEASE_FAILED: ${res.error.code}`);
+    },
     issueLink: (email) => issueLoginLink(sb, email),
     send: (email) => sendEmail(email),
+    async alertOwner(f) {
+      const to = getOwnerAlertEmail();
+      if (!to) throw new Error("OWNER_ALERT_EMAIL not set");
+      // One alert per booking per failure code inside Resend's 24-hour idempotency window.
+      await sendEmail({ to, from: ALERT_FROM, ...bookingSignupFailedEmail(f), idempotencyKey: `booking-signup-failed/${f.uid}/${f.code}` });
+    },
   };
 }
 
