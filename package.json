@@ -10,22 +10,25 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "posts:check": "node scripts/posts/validate.ts",
+    "test:db": "vitest run tests/db"
   },
   "dependencies": {
-    "@astrojs/react": "^4.4.2",
-    "@astrojs/vercel": "^8.2.11",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/vercel": "^12.0.2",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
+    "@stripe/stripe-js": "^10.5.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vercel/analytics": "^2.0.1",
     "@xyflow/react": "^12.12.1",
-    "astro": "^5",
+    "astro": "^7.5.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "gsap": "^3.15.1",
@@ -42,11 +45,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^22.20.8",
     "playwright": "^1.64.1",
     "supabase": "^3.6.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "@astrojs/language-server": "2.16.16"

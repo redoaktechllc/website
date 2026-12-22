@@ -7,7 +7,16 @@
 
 import { getSecret } from "astro:env/server";
 
-export type SecretName = "STRIPE_SECRET_KEY" | "STRIPE_WEBHOOK_SECRET" | "SUPABASE_URL" | "SUPABASE_SECRET_KEY";
+export type SecretName =
+  | "STRIPE_SECRET_KEY"
+  | "STRIPE_WEBHOOK_SECRET"
+  | "SUPABASE_URL"
+  | "SUPABASE_SECRET_KEY"
+  | "RESEND_API_KEY"
+  | "OWNER_ALERT_EMAIL"
+  | "PAYMENTS_EMAIL_ENABLED"
+  | "CAL_WEBHOOK_SECRET"
+  | "PORTAL_SIGNUP_ENABLED";
 
 /** The names in `names` that are not set. */
 export function missing(names: SecretName[]): SecretName[] {
@@ -25,8 +34,27 @@ export function requireSecrets<N extends SecretName>(names: N[]): Record<N, stri
 export const vercelEnv = () => process.env.VERCEL_ENV;
 
 /**
- * Online checkout is on when Stripe and Supabase are configured. Read at build time by the
- * buy buttons: a deployment without the keys (today: Production) keeps the Payment Link /
- * book-a-call fallback instead of showing a button that can only fail.
+ * Payment emails (welcome, owner alert, failed payment) are on unless PAYMENTS_EMAIL_ENABLED
+ * is exactly "false": the owner's off switch. While off, nothing is sent and the steps stay
+ * unstamped, so a replay sends them once it's back on.
  */
-export const checkoutEnabled = () => missing(["STRIPE_SECRET_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]).length === 0;
+export const paymentsEmailEnabled = () => (getSecret("PAYMENTS_EMAIL_ENABLED") ?? "").trim().toLowerCase() !== "false";
+
+/** What payment delivery needs to send email. Missing → the webhook answers 500 (Stripe retries). */
+export const EMAIL_SECRETS: SecretName[] = ["RESEND_API_KEY", "OWNER_ALERT_EMAIL"];
+
+/** The email settings that are missing, or [] when email is switched off on purpose. */
+export const missingEmailConfig = (): SecretName[] => (paymentsEmailEnabled() ? missing(EMAIL_SECRETS) : []);
+
+/**
+ * Online checkout is on when Stripe, Supabase, the webhook secret and payment delivery are
+ * configured. Read at build time by the buy buttons and on every /api/checkout request: a
+ * deployment without them keeps the Payment Link / book-a-call fallback instead of selling
+ * something it can't deliver (plan §6 "Delivery steps").
+ */
+export const checkoutEnabled = () =>
+  missing(["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]).length === 0 &&
+  missingEmailConfig().length === 0;
+
+/** The owner's alert inbox (OWNER_ALERT_EMAIL). */
+export const getOwnerAlertEmail = () => getSecret("OWNER_ALERT_EMAIL")?.trim() || undefined;

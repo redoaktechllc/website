@@ -1,0 +1,25 @@
+---
+// /portal/login: request an email sign-in link (plan §7 "Authentication", D24).
+import Portal from "@/layouts/Portal.astro";
+import PortalClosed from "@/components/portal/PortalClosed.astro";
+import LoginForm from "@/components/portal/LoginForm";
+import { TopBar, Main } from "@/components/portal/ui";
+import { portalClosed } from "@/lib/portal/gate";
+
+const closed = portalClosed();
+---
+
+<Portal title="Sign in" noscript="Signing in needs JavaScript. Email giancarlo@redoakllc.tech if you're stuck.">
+  {
+    closed ? (
+      <PortalClosed />
+    ) : (
+      <>
+        <TopBar />
+        <Main narrow>
+          <LoginForm client:load />
+        </Main>
+      </>
+    )
+  }
+</Portal>

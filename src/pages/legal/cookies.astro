@@ -1,0 +1,126 @@
+---
+// TODO(legal): owner and attorney review. Plain-English draft of what this site stores in your
+// browser. Vendor sources are listed in the review note (09 Agent Inbox, 2026-12-20).
+import LegalPage from "@/components/site/LegalPage.astro";
+import { site } from "@/lib/site";
+---
+
+<LegalPage
+  title="Cookies"
+  description="The cookies and browser storage redoakllc.tech uses, why, and how to control them."
+  path="/legal/cookies"
+  updated="December 20, 2026"
+  draft
+>
+  <p>
+    This page lists every cookie and every item of browser storage used on redoakllc.tech, run by {site.legalName}
+    ("Red Oak", "we"). A cookie is a small file a website saves in your browser. Browser storage (such as "local
+    storage") works the same way, but the data stays in your browser and isn't sent with each page request.
+  </p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>We use no advertising cookies and no cross-site tracking.</li>
+    <li>Our site analytics use no cookies at all.</li>
+    <li>
+      The only storage we use is what's needed to keep you signed in, take payments safely and book calls. Most pages
+      store nothing.
+    </li>
+  </ul>
+  <p>
+    Because everything we use is needed for something you asked for (signing in, paying or booking), we don't show a
+    cookie banner. If we ever add cookies that aren't needed, such as advertising cookies, we'll update this page first
+    and ask for your consent where the law requires it.
+  </p>
+
+  <h2>What we use, by service</h2>
+
+  <h3>Red Oak client portal (sign-in), through Supabase</h3>
+  <p>
+    When you sign in to your account at <code>/portal</code> with an emailed sign-in link, your browser saves a sign-in
+    session in local storage, under the key <code>redoak-portal-auth</code>. It
+    keeps you signed in between visits. It's removed when you log out, and you can clear it at any time in your browser.
+    Without it you can't stay signed in.
+  </p>
+
+  <h3>Payments, through Stripe</h3>
+  <p>
+    Checkout runs inside a secure Stripe frame on our checkout pages. Stripe enters your card details, not us. Stripe
+    sets cookies and browser storage on its own domains (such as <code>checkout.stripe.com</code>,
+    <code>js.stripe.com</code> and <code>m.stripe.com</code>) to prevent fraud and keep checkout secure. Stripe lists
+    these as essential. Examples include <code>__stripe_mid</code> (kept about 1 year) and <code>__stripe_sid</code>
+    (about 30 minutes). Stripe's own list, with each cookie's purpose and duration, is in its
+    <a href="https://stripe.com/cookie-settings" rel="noopener">cookie settings</a> and
+    <a href="https://stripe.com/legal/cookies-policy" rel="noopener">cookie policy</a>. Stripe's scripts load only on
+    the pages where you pay.
+  </p>
+
+  <h3>Booking, through Cal.com</h3>
+  <p>
+    Our booking page (<code>/book</code>) shows Cal.com's scheduler inside the page. Cal.com may set its own cookies or
+    browser storage to run the scheduler, remember your choices and keep it secure. Cal.com describes these in its
+    <a href="https://cal.com/privacy" rel="noopener">privacy policy</a>. Cal.com's script loads only on the booking page.
+    <span class="todo">TODO(owner): confirm Cal.com sets no advertising cookies inside our embed.</span>
+  </p>
+
+  <h3>Analytics, through Vercel Web Analytics</h3>
+  <p>
+    We count page views and a few button clicks (such as "book" and "buy") with Vercel Web Analytics. It uses no
+    cookies and stores nothing in your browser. It doesn't identify you: visits are counted in aggregate, and the
+    short-lived code Vercel uses to tell one visit from another is discarded after 24 hours. Vercel explains this in its
+    <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noopener">analytics privacy notes</a>.
+  </p>
+
+  <h3>Newsletter and contact form</h3>
+  <p>
+    Our newsletter signup (through Kit) and our contact form (through Web3Forms) are plain forms. Sending one doesn't set
+    a cookie on our site. What happens to the details you send is covered in our <a href="/legal/privacy">privacy
+    policy</a>.
+  </p>
+
+  <h3>Learning preview</h3>
+  <p>
+    A preview page of our learning tools saves your practice progress in your browser's local storage, under
+    <code>redoak.learn.v1</code>, so you don't lose it when you reload. It never leaves your browser, and the page's
+    "Reset" button erases it.
+  </p>
+
+  <h2>Summary table</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Where</th><th>What</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Supabase</td><td>/portal</td><td>Local storage, <code>redoak-portal-auth</code></td><td>Keeps you signed in</td></tr>
+        <tr><td>Stripe</td><td>Checkout pages</td><td>Stripe's cookies and storage, e.g. <code>__stripe_mid</code>, <code>__stripe_sid</code></td><td>Fraud prevention and secure payment</td></tr>
+        <tr><td>Cal.com</td><td>/book</td><td>Cal.com's cookies and storage</td><td>Runs the booking calendar</td></tr>
+        <tr><td>Vercel Web Analytics</td><td>All pages</td><td>None</td><td>Counts visits without cookies</td></tr>
+        <tr><td>Red Oak learning preview</td><td>Preview page</td><td>Local storage, <code>redoak.learn.v1</code></td><td>Saves practice progress</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How to control cookies</h2>
+  <ul>
+    <li>
+      Every major browser lets you see, block and delete cookies and site data, in its settings under privacy or site
+      data. Clearing site data for redoakllc.tech removes the sign-in session and the learning preview's progress.
+    </li>
+    <li>
+      If you block cookies or storage, the rest of the site still works, but you won't be able to stay signed in, and
+      checkout or booking may not load. You can always email us to buy or book instead.
+    </li>
+    <li>Logging out of the portal removes the sign-in session.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>
+    If we add a service or a cookie, we'll update this page and its date before it goes live on the site.
+  </p>
+
+  <h2>Questions</h2>
+  <p>
+    Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>.
+  </p>
+</LegalPage>

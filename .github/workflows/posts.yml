@@ -1,0 +1,29 @@
+# Newsletter post check: runs on every pull request that adds or changes a post.
+# The automation opens one PR per post on a post/<slug> branch (docs/runbooks/newsletter.md);
+# this check must pass before the owner merges, and the merge publishes the post.
+name: Newsletter posts
+on:
+  pull_request:
+    paths:
+      - "src/content/newsletter/**"
+permissions:
+  contents: read
+jobs:
+  posts-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check posts (front matter, sources, quotes, voice, links)
+        run: npm run posts:check
+      - run: npm run build

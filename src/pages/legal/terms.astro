@@ -1,25 +1,239 @@
 ---
-// TODO(legal): owner review. Plain-English draft from BRAIN payment and refund rules.
+// TODO(legal): owner and attorney review before live payments. Plain-English draft from BRAIN
+// payment and refund rules (02 Offers/Offer Ladder & Pricing.md), D20 and D24, and the portal plan
+// (docs/designs/client-portal-and-growth.md). Prices come from src/lib/offers.ts only.
 import LegalPage from "@/components/site/LegalPage.astro";
 import { site } from "@/lib/site";
+import { offer, usd, FOUNDING_ENDS } from "@/lib/offers";
+
+const weekly = offer("weekly-coaching");
+const circle = offer("circle");
+const jumpstart = offer("jumpstart");
+const buildIt = offer("build-it");
+const gift = offer("gift");
+const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
 ---
 
-<LegalPage title="Terms" description="The terms for using redoakllc.tech and buying Red Oak programs and services." path="/legal/terms" updated="December 14, 2026">
-  <p>These terms cover redoakllc.tech and the programs and services sold by {site.legalName} ("Red Oak", "we").</p>
-  <h2>What you're buying</h2>
-  <p>Each program and service is described on its page, including what's included and the price. Prices are in US dollars.</p>
-  <h2>Payment</h2>
-  <ul>
-    <li>Programs and sessions are paid up front by card through Stripe.</li>
-    <li>Build It With AI at full price can be paid in 2 payments. Founding prices are one payment.</li>
-    <li>Sprints and custom builds are 50% to start and 50% on delivery. Retainers are billed monthly in advance.</li>
-  </ul>
-  <h2>Refunds and rescheduling</h2>
-  <p>See our <a href="/legal/refunds">refund policy</a>.</p>
-  <h2>About AI</h2>
+<LegalPage
+  title="Terms"
+  description="The terms for using redoakllc.tech, your Red Oak account, and buying Red Oak programs, sessions and subscriptions."
+  path="/legal/terms"
+  updated="December 20, 2026"
+  draft
+>
   <p>
-    AI tools can make mistakes, including confidently making things up. We teach you to double-check what they produce, and you are responsible for how you use the results, especially for health, legal, financial or other important decisions.
+    These terms cover redoakllc.tech, your Red Oak account, and the sessions, programs, subscriptions and services sold
+    by {site.legalName} ("Red Oak", "we", "us"). By using the site, creating an account or buying, you agree to them. If
+    you don't agree, please don't use the site.
   </p>
-  <h2>Questions</h2>
-  <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>.</p>
+  <p>Effective date: December 20, 2026. <span class="todo">TODO(owner): confirm the effective date.</span></p>
+
+  <h2>Your account</h2>
+  <ul>
+    <li>
+      Anyone 16 or older can create a free account with their email. <span class="todo">TODO(owner): confirm the minimum age.</span>
+    </li>
+    <li>
+      You sign in with a link we email you. There's no password. Keep your email account secure, because anyone who can
+      open your email can sign in.
+    </li>
+    <li>
+      We may create an account for you when you pay at checkout or book a free AI Clarity Call, using the email you gave,
+      and email you a sign-in link.
+    </li>
+    <li>
+      Purchases attach to the account with the same confirmed email. To change your account email, ask us.
+    </li>
+    <li>One account per person. Don't share your account or sign-in links.</li>
+    <li>
+      We may suspend or close an account that breaks these terms. You can close yours any time by emailing us.
+    </li>
+  </ul>
+
+  <h2>Using the site and portal</h2>
+  <p>Please don't:</p>
+  <ul>
+    <li>copy, resell or publicly share our lessons, videos, worksheets or other course materials;</li>
+    <li>try to get into other people's accounts or parts of the site you don't have access to;</li>
+    <li>disrupt the site, scrape it in bulk, or test it for weaknesses without our written permission;</li>
+    <li>use our services for anything illegal, harmful, deceptive or that infringes someone else's rights;</li>
+    <li>upload other people's personal information without their permission.</li>
+  </ul>
+
+  <h2>Buying</h2>
+  <ul>
+    <li>
+      Each session, program and subscription is described on its page, including what's included and the price. Prices
+      are in US dollars.
+    </li>
+    <li>
+      You pay on our site through Stripe's secure checkout. Stripe processes your card, and we never see your full card
+      number. Stripe emails your receipt.
+    </li>
+    <li>Programs and sessions are paid up front.</li>
+    <li>
+      {buildIt.name} at full price can be paid in 2 payments. Founding prices are one payment only.
+    </li>
+    <li>
+      Founding prices are available until {foundingEnds}, or until all 10 founding spots are taken, whichever comes
+      first. In exchange we ask founding clients for an honest testimonial and two introductions if they're happy.
+    </li>
+    <li>Implementation Sprints and custom builds are paid 50% to start and 50% on delivery, under a written agreement.</li>
+    <li>If a payment fails, the purchase isn't complete and its access isn't granted until it's paid.</li>
+  </ul>
+
+  <h2>Subscriptions and automatic renewal</h2>
+  <div class="mt-[13px] border border-ink p-[21px] leading-[1.618] text-ink" role="note" aria-label="Automatic renewal">
+    <div>
+      <strong>
+        {weekly.name} costs {usd(weekly.full ?? 0)} a month and renews automatically every month until you cancel.
+      </strong>
+      We charge the card you used at checkout on the same date each month.
+    </div>
+    <div class="mt-[13px]">
+      <strong>Cancel any time</strong> in Stripe's billing portal (linked from your account), or by emailing
+      <a href={`mailto:${site.email}`}>{site.email}</a>. Cancelling stops the next payment. You keep access until the end
+      of the month you've paid for. We don't refund partial months.
+    </div>
+  </div>
+  <ul>
+    <li>
+      Each billing month includes 4 one-hour 1:1 sessions. Unused sessions don't roll over. In a month with a 5th week,
+      that week is a week off.
+    </li>
+    <li>
+      If a renewal payment fails, Stripe will try again and we'll email you. Access may continue for a short grace period
+      and then pause until the payment goes through.
+    </li>
+    <li>
+      If the price changes, we'll email you before the change and before you're charged the new price, so you can cancel
+      first. <span class="todo">TODO(legal): confirm the notice period (for example 30 days).</span>
+    </li>
+    <li>
+      {circle.name} ({usd(circle.full ?? 0)} a month), once it opens, works the same way: it renews monthly until you
+      cancel, and you can cancel any time in the billing portal.
+    </li>
+  </ul>
+
+  <h2>Gifts</h2>
+  <ul>
+    <li>
+      The {gift.name} buys the same program as {jumpstart.name} for someone else. We send you a printable gift
+      certificate.
+    </li>
+    <li>
+      When you tell us you've given it, we email the recipient an invitation to their account. The recipient then gets the
+      program's sessions and portal access.
+    </li>
+    <li>
+      Gift refunds follow our <a href="/legal/refunds">refund policy</a>.
+      <span class="todo">TODO(owner): say whether an unused gift expires.</span>
+    </li>
+  </ul>
+
+  <h2>Program access ("lifetime")</h2>
+  <p>
+    {jumpstart.name}, {buildIt.name} and gifted programs include lifetime access to that program's lessons in the Red Oak
+    portal. "Lifetime" means for as long as Red Oak offers the portal. It doesn't mean your lifetime or Red Oak's. Lessons
+    may be updated, reorganized or replaced over time. If we ever close the portal, we'll email you in advance so you can
+    save your notes. <span class="todo">TODO(owner): confirm this definition and the notice period (for example 90 days).</span>
+  </p>
+  <p>
+    Access ends if the purchase is refunded or the payment is reversed. Subscription access lasts only while the
+    subscription is paid. Sessions and email support in a program are used within the program's time frame described on
+    its page.
+  </p>
+
+  <h2>Scheduling and sessions</h2>
+  <ul>
+    <li>You book sessions through our booking page (Cal.com), using the link we send after you buy.</li>
+    <li>Sessions are held online by video call or by phone.</li>
+    <li>You can reschedule any session with at least 24 hours' notice.</li>
+    <li>
+      <span class="todo">TODO(owner): late cancellations and no-shows (is the session counted as used?), how long to wait for a late arrival, and what happens if Red Oak cancels.</span>
+    </li>
+    <li>
+      Sessions may be recorded for your own notes only with your permission.
+      <span class="todo">TODO(owner): confirm the recording practice.</span>
+    </li>
+  </ul>
+
+  <h2>Refunds</h2>
+  <p>See our <a href="/legal/refunds">refund and rescheduling policy</a>. It's part of these terms.</p>
+
+  <h2>Course materials and your work</h2>
+  <ul>
+    <li>
+      Our lessons, videos, worksheets, templates, prompts and the portal are owned by Red Oak. Buying gives you a
+      personal, non-transferable license to use them for yourself (or, for a business purchase, inside your business).
+    </li>
+    <li>
+      What you make in a session or program (your own website, tool, writing or project) is yours. Red Oak keeps its
+      reusable templates and know-how.
+    </li>
+    <li>
+      Implementation Sprints and custom builds follow the ownership terms in their written agreement.
+    </li>
+  </ul>
+
+  <h2>AI-generated content</h2>
+  <ul>
+    <li>
+      We use AI to help run our services, for example to suggest a learning path from your intake answers, and some
+      newsletter and blog posts are written with AI's help. Those posts may summarize news from other sources, with links
+      to them. They're for information only, and we can't promise every summary is complete or current. Check the
+      original source before relying on it.
+    </li>
+    <li>
+      AI tools, including the ones we teach, can make mistakes, including confidently making things up. We teach you to
+      check what they produce. You're responsible for reviewing AI output before you use it and for how you use the tools,
+      including following their own terms.
+    </li>
+  </ul>
+
+  <h2>Education, not professional advice</h2>
+  <p>
+    Our coaching, lessons and content are education about using AI. They are not legal, financial, tax, medical or other
+    professional advice. Talk to a qualified professional before making important decisions in those areas. We don't
+    promise any particular result, such as time saved or income earned.
+  </p>
+
+  <h2>Outside services</h2>
+  <p>
+    The site uses outside services such as Stripe, Cal.com, Kit and video-call tools, and our lessons may point you to
+    AI tools made by other companies. Their own terms apply to them, and we're not responsible for how they work.
+  </p>
+
+  <h2>Limits on our liability</h2>
+  <p>
+    We provide the site and our services with care, but "as is", and we can't promise they'll always be available or
+    error-free. To the fullest extent the law allows, Red Oak isn't liable for indirect or consequential losses (such as
+    lost profits or data), and our total liability for any claim is limited to the amount you paid us in the 12 months
+    before it. Some places don't allow these limits, so they may not all apply to you.
+    <span class="todo">TODO(legal): review the warranty disclaimer and liability cap.</span>
+  </p>
+
+  <h2>Governing law and disputes</h2>
+  <p>
+    If you have a problem, please email us first and we'll try to sort it out.
+    <span class="todo">TODO(owner): which state's law governs these terms and where disputes are heard (the state where Red Oak Tech LLC was formed?).</span>
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    We may update these terms. We'll change the date at the top, and for significant changes we'll email account holders
+    before they take effect. The terms in place when you bought apply to that purchase.
+    <span class="todo">TODO(legal): confirm.</span>
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    {site.legalName} · <a href={`mailto:${site.email}`}>{site.email}</a> ·
+    <a href={site.phoneHref}>{site.phoneDisplay}</a>.
+  </p>
 </LegalPage>

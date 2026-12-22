@@ -11,6 +11,8 @@ interface Props {
 const { offer: o, tone = "light", size = "lg" } = Astro.props;
 const founding = isFoundingActive() && o.founding !== undefined;
 const muted = tone === "dark" ? "text-white/60" : "text-ink-70";
+// Amount and unit stay on one line: Astro 7's compiler keeps a line break between them as a
+// visible space ("$260 /mo").
 const big = size === "lg" ? priceSize : "font-heading text-[1.625rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums";
 ---
 
@@ -23,13 +25,11 @@ const big = size === "lg" ? priceSize : "font-heading text-[1.625rem] font-extra
         {o.from && <span class:list={["text-sm", muted]}>from</span>}
         <span class="sr-only">Founding price </span>
         <span class={big}>
-          {usd(o.founding!)}
-          {o.per && <span class:list={["ml-[3px] text-base font-semibold", muted]}>{o.per}</span>}
+          {usd(o.founding!)}{o.per && <span class:list={["ml-[3px] text-base font-semibold", muted]}>{o.per}</span>}
         </span>
         <s class:list={["tabular-nums", muted]}>
           <span class="sr-only">Regular price </span>
-          {usd(o.full)}
-          {o.per}
+          {usd(o.full)}{o.per}
         </s>
       </p>
       <p class:list={["mt-[8px] text-sm", muted]}>
@@ -41,8 +41,7 @@ const big = size === "lg" ? priceSize : "font-heading text-[1.625rem] font-extra
       <p class="flex items-baseline gap-x-[13px]">
         {o.from && <span class:list={["text-sm", muted]}>from</span>}
         <span class={big}>
-          {usd(o.full)}
-          {o.per && <span class:list={["ml-[3px] text-base font-semibold", muted]}>{o.per}</span>}
+          {usd(o.full)}{o.per && <span class:list={["ml-[3px] text-base font-semibold", muted]}>{o.per}</span>}
         </span>
       </p>
       {o.installment && <p class:list={["mt-[8px] text-sm", muted]}>{o.installment}</p>}

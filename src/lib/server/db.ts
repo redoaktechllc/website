@@ -27,7 +27,7 @@ export interface OrderRow {
   price_kind: "full" | "founding" | "installment";
   amount_total: number;
   currency: string;
-  status: "paid" | "refunded";
+  status: "paid" | "refunded" | "payment_failed";
   email: string | null;
   name: string | null;
   phone: string | null;
@@ -37,5 +37,10 @@ export interface OrderRow {
   welcome_email_at: string | null;
   kit_tagged_at: string | null;
   owner_alerted_at: string | null;
+  payment_failed_email_at: string | null;
+  /** Delivery leases (claim → send → stamp), supabase/migrations/20261220130000_payment_delivery.sql. */
+  welcome_email_started_at: string | null;
+  owner_alert_started_at: string | null;
+  payment_failed_email_started_at: string | null;
   created_at: string;
 }

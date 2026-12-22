@@ -1,56 +1,64 @@
 ---
+// Site footer (used by Base.astro): brand, divisions, contact, newsletter signup and legal links.
+// Owned by the newsletter lane in the 2026-12-20 round.
 import Container from "@/components/Container.astro";
-import { nav, site } from "@/lib/site";
+import Signup from "@/components/newsletter/Signup.astro";
+import { site, divisions, legal } from "@/lib/site";
+import { kitFormUrl } from "@/lib/newsletter/kit";
+import { portalClosed } from "@/lib/portal/gate";
+
+// The cookie policy page lives at /legal/cookies (legal lane). De-duplicated in case `legal` gains it too.
+const legalLinks = [...legal, { label: "Cookies", href: "/legal/cookies" }].filter(
+  (l, i, all) => all.findIndex((x) => x.href === l.href) === i,
+);
+// "Client login" only once the portal is open (plan §7 design lock); always shown on previews.
+const clientLogin = !portalClosed();
+const linkClass = "inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300";
 ---
 
-<footer class="bg-char-900 py-12 text-white/75 md:py-14">
-  <Container>
-    <div class="grid gap-9 md:grid-cols-[2fr_1fr_1fr] md:gap-10">
-      <div>
-        <a
-          href="/"
-          aria-label="Red Oak home"
-          class="mb-3 inline-flex items-center gap-2.5 font-heading text-[1.2rem] font-extrabold tracking-[-0.02em] text-white"
-        >
-          <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="h-[26px] w-auto" />
+<footer class="band-dark bg-char text-white/80 on-dark">
+  <Container class="py-[55px] md:py-[89px]">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <a href="/" class="inline-flex items-center gap-2.5 font-heading text-lg font-extrabold text-white">
+          <img src="/assets/logo-mark.png" alt="" width="430" height="244" loading="lazy" class="h-[22px] w-auto" />
           Red Oak
         </a>
-        <p class="max-w-[34ch] text-[0.95rem] text-white/55">
-          Fast, modern websites for local businesses across Northeast Ohio. Built to last, and yours
-          to keep.
-        </p>
+        <p class="mt-3 font-heading text-[1.3125rem] font-extrabold leading-[1.2] text-white">{site.tagline}</p>
+        <p class="mt-3 max-w-[40ch] text-pretty">{site.serviceArea}</p>
       </div>
-
-      <div>
-        <h4 class="mb-3 font-heading text-[0.95rem] font-bold text-white">Explore</h4>
-        <ul class="grid gap-2">
-          {
-            nav.map((item) => (
-              <li>
-                <a href={item.href} class="text-[0.95rem] text-white/70 transition-colors hover:text-brand-300">
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
+      <div class="md:col-span-3">
+        <p class="font-heading font-bold text-white">Divisions</p>
+        <ul class="mt-2">
+          {divisions.map((d) => <li><a href={d.href} class={linkClass}>{d.name}</a></li>)}
+          <li><a href="/newsletter" class={linkClass}>Newsletter</a></li>
+          <li><a href="/about" class={linkClass}>About</a></li>
         </ul>
       </div>
-
-      <div>
-        <h4 class="mb-3 font-heading text-[0.95rem] font-bold text-white">Contact</h4>
-        <ul class="grid gap-2 text-[0.95rem]">
-          <li><a href={site.phoneHref} class="text-white/70 transition-colors hover:text-brand-300">{site.phoneDisplay}</a></li>
-          <li><a href={`mailto:${site.email}`} class="text-white/70 transition-colors hover:text-brand-300">{site.email}</a></li>
-          <li class="text-white/70">{site.region}</li>
+      <div class="md:col-span-4">
+        <p class="font-heading font-bold text-white">Contact</p>
+        <ul class="mt-2">
+          <li><a href={`mailto:${site.email}`} class={linkClass}>{site.email}</a></li>
+          <li><a href={site.phoneHref} class={linkClass + " tabular-nums"}>{site.phoneDisplay}</a></li>
+          <li><a href={site.cta.href} data-event="book_click" class={linkClass}>{site.cta.short}</a></li>
         </ul>
       </div>
     </div>
 
-    <div
-      class="mt-10 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line-dark pt-6 text-[0.85rem] text-white/50"
-    >
-      <span>&copy; 2026 {site.legalName}. All rights reserved.</span>
-      <span>Websites for Northeast Ohio.</span>
+    {
+      kitFormUrl() && (
+        <div class="mt-12 border-t border-line-dark pt-10">
+          <Signup tone="dark" id="footer-newsletter-email" compact formOnly title="The Red Oak AI newsletter" />
+        </div>
+      )
+    }
+
+    <div class="mt-12 flex flex-col gap-2 border-t border-line-dark pt-6 text-sm md:flex-row md:items-center md:justify-between">
+      <p>&copy; {new Date().getFullYear()} {site.legalName}</p>
+      <ul class="flex flex-wrap gap-x-5">
+        {clientLogin && <li><a href="/portal/login" class={linkClass}>Client login</a></li>}
+        {legalLinks.map((l) => <li><a href={l.href} class={linkClass}>{l.label}</a></li>)}
+      </ul>
     </div>
   </Container>
 </footer>

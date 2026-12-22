@@ -1,0 +1,22 @@
+---
+// Production stand-in for every /portal page until PUBLIC_PORTAL_OPEN=true (src/lib/portal/gate.ts).
+// Static HTML only: no island, so no Supabase JavaScript ships.
+import { site } from "@/lib/site";
+---
+
+<header class="border-b border-line-dark bg-char text-white">
+  <div class="mx-auto flex min-h-[60px] w-full max-w-[64rem] items-center px-4 sm:px-8">
+    <a href="/" class="inline-flex min-h-11 items-center gap-2.5 font-heading text-[1.05rem] font-extrabold tracking-[-0.02em]">
+      <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="h-[22px] w-auto" />
+      <span>Red Oak</span>
+    </a>
+  </div>
+</header>
+<main id="main" class="mx-auto w-full max-w-[30rem] px-4 pb-20 pt-10 sm:px-8 sm:pt-16">
+  <!-- TODO(copy): closed-portal wording. -->
+  <h1 class="font-heading text-h1 font-extrabold text-balance text-ink">Member access opens soon</h1>
+  <p class="mt-4 text-pretty text-lede text-ink-70">
+    Client sign-in isn't open yet. Questions about a purchase? Email <a href={`mailto:${site.email}`} class="font-medium text-ink underline underline-offset-4">{site.email}</a>.
+  </p>
+  <a href={site.cta.href} class="mt-8 inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary px-6 font-heading text-[0.98rem] font-semibold text-primary-foreground hover:bg-primary/80 sm:w-auto">{site.cta.label}</a>
+</main>

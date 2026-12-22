@@ -4,11 +4,12 @@
 // the phone call bar. Promoted from Draft B v3's DraftShell (owner-picked 2026-12-11).
 import "@/styles/global.css";
 import Container from "@/components/Container.astro";
+import Footer from "@/components/Footer.astro";
 import Icon from "@/components/Icon.astro";
 import PillNav from "@/components/islands/PillNav.tsx";
 import Analytics from "@vercel/analytics/astro";
 import { buttonVariants } from "@/components/ui/button";
-import { site, nav, divisions, legal } from "@/lib/site";
+import { site, nav } from "@/lib/site";
 
 interface Props {
   title: string;
@@ -18,12 +19,16 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD objects for this page (an Offer, an FAQ). */
   schema?: Record<string, unknown>[];
+  /** Open Graph type: "article" on newsletter posts. */
+  ogType?: "website" | "article";
+  /** Share image: absolute https URL or a /public path. Defaults to /assets/og.png. */
+  ogImage?: string;
 }
 
-const { title, description, noindex = false, schema = [] } = Astro.props;
+const { title, description, noindex = false, schema = [], ogType = "website" } = Astro.props;
 const path = Astro.props.path ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
 const canonical = new URL(path || "/", site.canonicalUrl).href;
-const ogImage = new URL("/assets/og.png", site.canonicalUrl).href;
+const ogImage = new URL(Astro.props.ogImage ?? "/assets/og.png", site.canonicalUrl).href;
 const fullTitle = path === "/" || path === "" ? title : `${title} | Red Oak`;
 
 // Which top-level section this page belongs to, for the nav highlight.
@@ -64,13 +69,16 @@ const ldJson = [org, ...schema];
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <meta name="theme-color" content="#161419" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Red Oak" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(ldJson.length === 1 ? org : ldJson)} />
     <script is:inline>document.documentElement.classList.add("js");</script>
@@ -164,71 +172,7 @@ const ldJson = [org, ...schema];
       <slot />
     </main>
 
-    <footer class="band-dark bg-char text-white/80 on-dark">
-      <Container class="py-[55px] md:py-[89px]">
-        <div class="grid gap-10 md:grid-cols-12">
-          <div class="md:col-span-5">
-            <a href="/" class="inline-flex items-center gap-2.5 font-heading text-lg font-extrabold text-white">
-              <img src="/assets/logo-mark.png" alt="" width="430" height="244" loading="lazy" class="h-[22px] w-auto" />
-              Red Oak
-            </a>
-            <p class="mt-3 font-heading text-[1.3125rem] font-extrabold leading-[1.2] text-white">{site.tagline}</p>
-            <p class="mt-3 max-w-[40ch] text-pretty">{site.serviceArea}</p>
-          </div>
-          <div class="md:col-span-3">
-            <p class="font-heading font-bold text-white">Divisions</p>
-            <ul class="mt-2">
-              {
-                divisions.map((d) => (
-                  <li>
-                    <a href={d.href} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300">
-                      {d.name}
-                    </a>
-                  </li>
-                ))
-              }
-              <li>
-                <a href="/about" class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300">About</a>
-              </li>
-            </ul>
-          </div>
-          <div class="md:col-span-4">
-            <p class="font-heading font-bold text-white">Contact</p>
-            <ul class="mt-2">
-              <li>
-                <a href={`mailto:${site.email}`} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300"
-                  >{site.email}</a
-                >
-              </li>
-              <li>
-                <a href={site.phoneHref} class="inline-flex min-h-11 items-center tabular-nums text-white transition-colors duration-200 hover:text-brand-300"
-                  >{site.phoneDisplay}</a
-                >
-              </li>
-              <li>
-                <a href={site.cta.href} data-event="book_click" class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300"
-                  >{site.cta.short}</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="mt-12 flex flex-col gap-2 border-t border-line-dark pt-6 text-sm md:flex-row md:items-center md:justify-between">
-          <p>&copy; {new Date().getFullYear()} {site.legalName}</p>
-          <ul class="flex flex-wrap gap-x-5">
-            {
-              legal.map((l) => (
-                <li>
-                  <a href={l.href} class="inline-flex min-h-11 items-center text-white transition-colors duration-200 hover:text-brand-300">
-                    {l.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </Container>
-    </footer>
+    <Footer />
 
     <!-- Phones: one sticky "Book a free call". Hidden while a page's own primary button is on screen
          ([data-primary-cta]), so the first screen never shows two red buttons. -->

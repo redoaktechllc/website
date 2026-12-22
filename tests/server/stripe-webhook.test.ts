@@ -17,7 +17,8 @@ const call = async (req: Request) => {
 
 beforeEach(() => {
   fake = createFakeDb();
-  setSecrets({ STRIPE_SECRET_KEY: "sk_test_fixture_key_not_real", STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET });
+  // Emails are covered in delivery.test.ts; here they're switched off so only recording is tested.
+  setSecrets({ STRIPE_SECRET_KEY: "sk_test_fixture_key_not_real", STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, PAYMENTS_EMAIL_ENABLED: "false" });
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -126,9 +127,8 @@ describe("checkout.session.completed", () => {
     expect(fake.orders).toHaveLength(1);
   });
 
-  // Today's behavior: delivery steps are not configured, so the order is left unstamped
-  // for a later replay. Plan #3a turns a missing required step into an error (X6).
-  it("leaves delivery steps unstamped while they are not configured", async () => {
+  // protects: with PAYMENTS_EMAIL_ENABLED=false nothing is stamped, so a replay sends later
+  it("leaves delivery steps unstamped while payment email is switched off", async () => {
     await call(signedRequest(event("checkout.session.completed", checkoutSession())));
     expect(fake.orders[0]).toMatchObject({ welcome_email_at: null, kit_tagged_at: null, owner_alerted_at: null });
   });
@@ -161,10 +161,11 @@ describe("charge.refunded", () => {
 });
 
 describe("other events", () => {
-  it("acknowledges async_payment_failed without recording an order", async () => {
+  it("records async_payment_failed as a payment_failed order (no access)", async () => {
     const res = await call(signedRequest(event("checkout.session.async_payment_failed", checkoutSession({ payment_status: "unpaid" }))));
     expect(res.status).toBe(200);
-    expect(fake.orders).toHaveLength(0);
+    expect(fake.orders).toHaveLength(1);
+    expect(fake.orders[0].status).toBe("payment_failed");
   });
 
   it("acknowledges unsubscribed event types (200) so Stripe stops resending", async () => {
@@ -176,7 +177,4 @@ describe("other events", () => {
 describe("planned in #3a (not built yet)", () => {
   it.todo("a refund that arrives before its checkout is kept and applied when the order is recorded (E3)");
   it.todo("a paid session with bad metadata goes to payment_exceptions and alerts the owner (E1)");
-  it.todo("async_payment_failed sets status payment_failed and emails the buyer once (E12)");
-  it.todo("each delivery step sends once under concurrent deliveries (E2)");
-  it.todo("a missing email provider makes the webhook answer 500 (X6)");
 });

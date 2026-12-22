@@ -1,19 +1,221 @@
 ---
-// TODO(legal): owner review. Plain-English draft describing what this site actually does today.
+// TODO(legal): owner and attorney review before live payments. Plain-English draft covering
+// accounts, intake, progress, AI processing and recurring billing (plan issue #9).
+// Facts from BRAIN: 01 Company/Business Facts.md, 07 Operations/Email Setup.md,
+// 07 Operations/Payments & Revenue Architecture.md, AGENTS.md (client privacy rule), D24.
 import LegalPage from "@/components/site/LegalPage.astro";
 import { site } from "@/lib/site";
 ---
 
-<LegalPage title="Privacy" description="What Red Oak collects on this website and how we use it." path="/legal/privacy" updated="December 14, 2026">
-  <p>{site.legalName} ("Red Oak", "we") runs redoakllc.tech. This page explains what we collect and why, in plain English.</p>
+<LegalPage
+  title="Privacy"
+  description="What Red Oak collects, why, who helps us process it, and your choices."
+  path="/legal/privacy"
+  updated="December 20, 2026"
+  draft
+>
+  <p>
+    {site.legalName} ("Red Oak", "we", "us") runs redoakllc.tech and provides AI coaching, programs and related services.
+    This policy explains, in plain English, what we collect, why, who helps us handle it and what you can ask us to do.
+  </p>
+  <p>
+    Effective date: December 20, 2026. <span class="todo">TODO(owner): confirm the effective date.</span>
+  </p>
+
   <h2>What we collect</h2>
+  <h3>When you create or use an account</h3>
   <ul>
-    <li><strong>What you send us.</strong> If you use our contact form, we receive your name, email, phone (if given) and message. The form is delivered to our inbox by Web3Forms.</li>
-    <li><strong>Payments.</strong> Payments are handled by Stripe. We never see or store your full card number.</li>
-    <li><strong>Basic server logs.</strong> Our host, Vercel, keeps standard technical logs (such as IP address and pages requested) to run and protect the site.</li>
+    <li>
+      <strong>Account details:</strong> your email address and, if you add one, a display name. You sign in with a
+      link we email you, so we don't have a password for you.
+    </li>
+    <li>
+      <strong>Learning records:</strong> your intake survey answers (such as your goals, role, how you use AI today,
+      the tools you use, your confidence and the time you have), the lessons and checklist items you complete, and the
+      levels Giancarlo signs off with you.
+    </li>
+    <li><strong>Purchases:</strong> what you bought, when, the amount, and whether it was refunded.</li>
   </ul>
-  <h2>How we use it</h2>
-  <p>To reply to you, deliver what you bought, and run our business. We don't sell your information, and we don't use advertising trackers on this site.</p>
-  <h2>Your choices</h2>
-  <p>Ask us to see, correct or delete what we hold about you at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+  <p>
+    We may create an account for you automatically when you pay at checkout or book a free AI Clarity Call, using the
+    email you gave. We then email you a sign-in link. You don't have to use the account, and you can ask us to close it.
+  </p>
+
+  <h3>When you buy</h3>
+  <ul>
+    <li>
+      Your name, email, phone number, billing details and, for gifts, the recipient's name, email and your gift message.
+    </li>
+    <li>
+      <strong>Card details go to Stripe, not us.</strong> Checkout runs in a secure Stripe frame on our site. We never
+      see or store your full card number. Stripe tells us whether the payment went through and sends your receipt.
+    </li>
+    <li>For a subscription: its status, billing dates and whether you've cancelled.</li>
+  </ul>
+
+  <h3>When you book a call or session</h3>
+  <p>
+    Cal.com collects your name, email, the time you pick and anything you add to the booking form, and shares it with us.
+  </p>
+
+  <h3>When you contact us or join the newsletter</h3>
+  <ul>
+    <li>Contact form: your name, email, phone (if given) and message, delivered to our inbox by Web3Forms.</li>
+    <li>Newsletter: your email (and name, if given), and whether you opened or clicked our emails, through Kit.</li>
+    <li>Email, phone and text: whatever you send us.</li>
+  </ul>
+
+  <h3>Automatically</h3>
+  <ul>
+    <li>
+      <strong>Analytics:</strong> Vercel Web Analytics counts page views and a few clicks in aggregate, without cookies
+      and without identifying you.
+    </li>
+    <li>
+      <strong>Server logs:</strong> our host, Vercel, keeps standard technical logs (such as IP address, browser and
+      pages requested) to run and protect the site.
+    </li>
+    <li>
+      <strong>Cookies and browser storage:</strong> only what's needed to sign in, pay and book. See our
+      <a href="/legal/cookies">cookie policy</a>.
+    </li>
+  </ul>
+
+  <h2>Why we use it</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Purpose</th><th>What we use</th><th>Legal basis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Run your account, sign you in and show your progress</td><td>Account and learning records</td><td>To provide the service you asked for (contract)</td></tr>
+        <tr><td>Take payment, deliver what you bought, handle refunds and gifts</td><td>Purchase and booking details</td><td>Contract</td></tr>
+        <tr><td>Suggest a personal learning path and prepare your coaching</td><td>Intake answers and progress</td><td>Contract</td></tr>
+        <tr><td>Send sign-in links, welcome emails and service messages</td><td>Email address</td><td>Contract</td></tr>
+        <tr><td>Send the newsletter</td><td>Email address</td><td>Your consent (you confirm by email and can unsubscribe any time)</td></tr>
+        <tr><td>Answer your questions</td><td>What you send us</td><td>Our legitimate interest in replying, or contract</td></tr>
+        <tr><td>Keep the site secure, prevent fraud and improve the site</td><td>Logs, analytics, Stripe fraud signals</td><td>Legitimate interest</td></tr>
+        <tr><td>Keep tax and accounting records</td><td>Purchase records</td><td>Legal obligation</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    We don't sell your personal information, we don't share it for cross-context behavioral advertising, and we don't
+    use advertising trackers on this site.
+  </p>
+
+  <h2>How we use AI with your information</h2>
+  <ul>
+    <li>
+      Your intake answers and progress may be processed by AI to suggest a personal learning path and to help Giancarlo
+      prepare for your sessions. Giancarlo reviews what the AI suggests. It doesn't make decisions about you that have
+      legal or similarly significant effects.
+    </li>
+    <li>
+      This processing happens in Red Oak's own systems, including AI models that run on computers Red Oak controls. It
+      may also use third-party AI providers.
+      <span class="todo">TODO(owner): confirm AI providers, and whether intake data ever leaves Red Oak's own hardware.</span>
+    </li>
+    <li>
+      We don't put sensitive personal information (such as Social Security numbers, financial, medical or login details)
+      into an outside AI service without your written permission.
+    </li>
+    <li>
+      <span class="todo">TODO(owner): confirm whether we can promise that your data is not used to train third-party AI models. State it only if every provider's terms guarantee it.</span>
+    </li>
+  </ul>
+
+  <h2>Who helps us (service providers)</h2>
+  <p>We share information only with the services that help us run Red Oak, and only what each one needs:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Service</th><th>What it does for us</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Stripe</td><td>Payments, subscriptions, receipts, the billing portal and fraud prevention</td></tr>
+        <tr><td>Supabase</td><td>Database and sign-in for accounts, purchases, intake and progress</td></tr>
+        <tr><td>Vercel</td><td>Website hosting, server logs and cookieless analytics</td></tr>
+        <tr><td>Resend</td><td>Service emails: sign-in links, welcome emails, payment messages and owner alerts</td></tr>
+        <tr><td>Kit</td><td>The newsletter (double opt-in)</td></tr>
+        <tr><td>Cal.com</td><td>Booking calls and sessions</td></tr>
+        <tr><td>Web3Forms</td><td>Delivering contact-form messages to our inbox</td></tr>
+        <tr><td>Google Workspace</td><td>Our business email</td></tr>
+        <tr><td>Video calls (Zoom, Google Meet) and phone</td><td>Holding sessions</td></tr>
+        <tr><td>AI providers <span class="todo">TODO(owner): list</span></td><td>Possible AI processing, as described above</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    We may also share information if the law requires it, to protect our rights or someone's safety, or with a buyer if
+    Red Oak or one of its divisions is sold (they'd have to honor this policy). For a gift, we share the buyer's name and
+    message with the recipient.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Account and learning records: while your account is open. If you ask us to delete it, we do so within 30 days. <span class="todo">TODO(owner): confirm 30 days.</span></li>
+    <li>Purchase and payment records: as long as tax and accounting law requires. <span class="todo">TODO(owner): confirm the period with your CPA.</span></li>
+    <li>Newsletter: until you unsubscribe.</li>
+    <li>Contact messages and booking details: as long as needed to help you. <span class="todo">TODO(owner): set a period.</span></li>
+    <li>Server logs: for the period our host keeps them.</li>
+  </ul>
+
+  <h2>Your choices and rights</h2>
+  <ul>
+    <li>
+      Email <a href={`mailto:${site.email}`}>{site.email}</a> to see, export, correct or delete your information, or to
+      close your account. We'll confirm the request came from you, usually by replying to your account email, and answer
+      within 30 days. <span class="todo">TODO(owner): confirm 30 days.</span>
+    </li>
+    <li>You can change your display name in your account. To change your email, ask us.</li>
+    <li>
+      Unsubscribe from the newsletter with the link in any issue. Service emails (such as sign-in links and messages
+      about a purchase) continue while you have an account or an active purchase.
+    </li>
+    <li>You can cancel a subscription any time in Stripe's billing portal, linked from your account.</li>
+  </ul>
+
+  <h3>If you live in a US state with a privacy law</h3>
+  <p>
+    Residents of states such as California, Colorado, Connecticut, Virginia and others may have the right to know what
+    personal information we hold, to get a copy, to correct it, to delete it, and to opt out of its sale, of targeted
+    advertising and of certain profiling. We don't sell personal information or use it for targeted advertising. You can
+    use any of these rights by emailing us, or through an authorized agent, and we won't treat you differently for doing
+    so. If we turn down a request, you can appeal by replying to our answer.
+    <span class="todo">TODO(legal): confirm which state laws apply to a business our size and whether any extra notice is required.</span>
+  </p>
+
+  <h2>Children</h2>
+  <p>
+    Our site and services are not meant for anyone under 16, and we don't knowingly collect information from them. If you
+    believe a child has given us information, email us and we'll delete it.
+    <span class="todo">TODO(owner): confirm the minimum age (and how gifts for minors are handled).</span>
+  </p>
+
+  <h2>Security</h2>
+  <p>
+    We use sign-in links instead of passwords, encrypted connections (HTTPS), access rules that let each account see
+    only its own records, and limited access for our own team. Card details stay with Stripe. No system is perfectly
+    secure. If a breach affects your information, we'll tell you as the law requires.
+  </p>
+
+  <h2>Where your information is handled</h2>
+  <p>
+    Red Oak is based in the United States. Our service providers handle information in the US and possibly other
+    countries. <span class="todo">TODO(owner): confirm the Supabase project's region.</span>
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    If we change this policy, we'll update the date at the top. If a change is significant, we'll email account holders
+    before it takes effect.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    {site.legalName} · <a href={`mailto:${site.email}`}>{site.email}</a> ·
+    <a href={site.phoneHref}>{site.phoneDisplay}</a>.
+    <span class="todo">TODO(owner): add a mailing address if you want one listed (some state laws expect one).</span>
+  </p>
 </LegalPage>
