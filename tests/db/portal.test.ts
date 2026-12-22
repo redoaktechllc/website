@@ -66,6 +66,30 @@ describe("purchase binding by confirmed email", () => {
     expect(await db.as(b, `select offer from public.orders`)).toHaveLength(1);
   });
 
+  it("binds a purchase made after the account was confirmed (free account buys later)", async () => {
+    const b = await db.user("buyer@example.com");
+    await db.order({ offer: "jumpstart", email: "Buyer@Example.com" });
+    expect(await db.as(b, `select offer from public.orders`)).toEqual([{ offer: "jumpstart" }]);
+    await db.config({ members_open: true });
+    expect((await db.as<{ ok: boolean }>(b, `select public.has_member_access() as ok`))[0].ok).toBe(true);
+  });
+
+  it("does not bind a later purchase to an unconfirmed account", async () => {
+    const b = await db.user("buyer@example.com", { confirmed: false });
+    await db.order({ offer: "jumpstart", email: "buyer@example.com" });
+    expect(await db.as("postgres", `select user_id from public.orders`)).toEqual([{ user_id: null }]);
+    await db.as("postgres", `update auth.users set email_confirmed_at = now() where id = $1`, [b.uid]);
+    expect(await db.as(b, `select offer from public.orders`)).toHaveLength(1);
+  });
+
+  it("binds a later weekly subscription by confirmed email", async () => {
+    const b = await db.user("sub@example.com");
+    await db.as("service_role",
+      `insert into public.subscriptions (email, stripe_subscription_id, offer, livemode, status, paid_through)
+       values ('SUB@example.com', 'sub_late', 'weekly-coaching', false, 'active', now() + interval '30 days')`);
+    expect(await db.as("postgres", `select user_id from public.subscriptions`)).toEqual([{ user_id: b.uid }]);
+  });
+
   it("never shows another buyer's order and never exposes contact or login-link columns", async () => {
     await db.order({ offer: "jumpstart", email: "a@example.com" });
     const b = await db.user("b@example.com");
