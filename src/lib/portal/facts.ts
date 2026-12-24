@@ -3,9 +3,11 @@
 // Column lists are exactly the ones granted to `authenticated` in
 // supabase/migrations/20261220120000_portal_foundation.sql: asking for any other column fails.
 // The owner can read every row (RLS), so each read also filters to the caller's own id.
+// learning_plans (20261223160000_learning_plans.sql) is optional: if it can't be read, the
+// portal shows the default path instead of failing.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { OrderStatus, PortalFacts, SubStatus } from "@/lib/portal/state";
+import type { FollowUpQuestion, LearningPlan, OrderStatus, PortalFacts, SubStatus } from "@/lib/portal/state";
 import { portalError, toPortalError, type PortalError } from "@/lib/portal/errors";
 
 export const COLUMNS = {
@@ -13,11 +15,15 @@ export const COLUMNS = {
   orders:
     "id, offer, price_kind, amount_total, currency, status, livemode, created_at, gift_recipient_name, gift_released_at, gift_invited_at, gift_certificate_sent_at",
   subscriptions: "id, status, current_period_end, cancel_at_period_end, paid_through, created_at",
-  intake_responses: "submitted_at, intake_waived_at",
-  lessons: "slug, level, title, sort_order, access, homework_count",
+  intake_responses: "submitted_at, intake_waived_at, version",
+  lessons: "slug, level, title, sort_order, access, homework_count, course",
   progress: "lesson_slug",
   level_signoffs: "level, signed_at",
+  learning_plans: "path, start, rationale, follow_up, intake_version",
 } as const;
+
+/** Reads whose failure leaves the portal usable (the personalized plan). */
+const OPTIONAL = new Set(["plan"]);
 
 export interface OrderRow {
   id: string;
@@ -93,6 +99,7 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
     lessons: client.from("lessons").select(COLUMNS.lessons).eq("published", true).order("level").order("sort_order"),
     progress: client.from("progress").select(COLUMNS.progress).eq("user_id", userId),
     signoffs: client.from("level_signoffs").select(COLUMNS.level_signoffs).eq("user_id", userId),
+    plan: client.from("learning_plans").select(COLUMNS.learning_plans).eq("user_id", userId).maybeSingle(),
   };
 
   const keys = Object.keys(reads) as (keyof typeof reads)[];
@@ -107,6 +114,10 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
   for (const k of keys) {
     if (r[k].error) {
       const e = toPortalError(r[k].error, k);
+      if (OPTIONAL.has(k)) {
+        r[k] = { data: null, error: null };
+        continue;
+      }
       if (e.code === "PERMISSION_DENIED" && k === "profile") return { kind: "signed_out" };
       return { kind: "error", error: e };
     }
@@ -118,8 +129,8 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
 
   const orders = (r.orders.data as OrderRow[] | null) ?? [];
   const subscription = first(r.subscriptions.data as SubscriptionRow[] | null);
-  const intake = r.intake.data as { submitted_at: string | null; intake_waived_at: string | null } | null;
-  const lessons = (r.lessons.data as { slug: string; level: string; title: string; sort_order: number; access: "free" | "member"; homework_count: number }[] | null) ?? [];
+  const intake = r.intake.data as { submitted_at: string | null; intake_waived_at: string | null; version?: number } | null;
+  const lessons = (r.lessons.data as { slug: string; level: string; title: string; sort_order: number; access: "free" | "member"; homework_count: number; course?: string | null }[] | null) ?? [];
   const progress = (r.progress.data as { lesson_slug: string }[] | null) ?? [];
   const signoffs = (r.signoffs.data as { level: string; signed_at: string }[] | null) ?? [];
 
@@ -140,10 +151,11 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
           cancelAtPeriodEnd: subscription.cancel_at_period_end,
         }
       : null,
-    intake: intake ? { submittedAt: intake.submitted_at, waivedAt: intake.intake_waived_at } : null,
-    lessons: lessons.map((l) => ({ slug: l.slug, level: l.level, title: l.title, sortOrder: l.sort_order, access: l.access, homeworkCount: l.homework_count })),
+    intake: intake ? { submittedAt: intake.submitted_at, waivedAt: intake.intake_waived_at, version: intake.version ?? 1 } : null,
+    lessons: lessons.map((l) => ({ slug: l.slug, level: l.level, title: l.title, sortOrder: l.sort_order, access: l.access, homeworkCount: l.homework_count, course: l.course ?? null })),
     ticks,
     signedOff: signoffs.map((s) => s.level),
+    plan: parsePlan(r.plan.data),
   };
 
   return {
@@ -158,6 +170,30 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
       subscription,
       signoffs,
     },
+  };
+}
+
+/** A learning_plans row as PortalFacts.plan. Drops anything malformed instead of throwing. */
+export function parsePlan(row: unknown): LearningPlan | null {
+  if (!row || typeof row !== "object") return null;
+  const p = row as { path?: unknown; start?: unknown; rationale?: unknown; follow_up?: unknown; intake_version?: unknown };
+  if (!Array.isArray(p.path)) return null;
+  const str = (v: unknown) => (typeof v === "string" ? v : null);
+  const followUp: FollowUpQuestion[] = [];
+  for (const q of Array.isArray(p.follow_up) ? p.follow_up.slice(0, 3) : []) {
+    if (!q || typeof q !== "object") continue;
+    const { key, question, kind, choices } = q as Record<string, unknown>;
+    if (typeof key !== "string" || typeof question !== "string") continue;
+    if (kind === "text") followUp.push({ key, question, kind });
+    else if ((kind === "single" || kind === "multi") && Array.isArray(choices) && choices.every((c) => typeof c === "string"))
+      followUp.push({ key, question, kind, choices: choices as string[] });
+  }
+  return {
+    path: p.path.filter((s): s is string => typeof s === "string"),
+    start: str(p.start),
+    rationale: str(p.rationale),
+    followUp,
+    intakeVersion: typeof p.intake_version === "number" ? p.intake_version : null,
   };
 }
 

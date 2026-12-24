@@ -3,10 +3,11 @@
 // TODO(copy): all wording.
 
 import { Check } from "lucide-react";
+import FollowUp from "@/components/portal/FollowUp";
 import { usePortal, logout } from "@/components/portal/usePortal";
 import { FocusHeading, LoadFailure, Main, Skeleton, TopBar, cx, primaryCta, textLink } from "@/components/portal/ui";
 import { actionView, bannerText, fmtDate, LESSON_STATUS, LEVEL_STATUS, lessonHref, lifetimeOffer, nextStepText, planLabel, type Links } from "@/lib/portal/view";
-import type { PortalState, RoadmapLesson, RoadmapLevel } from "@/lib/portal/state";
+import type { PortalState, RoadmapCourse, RoadmapLesson, RoadmapLevel } from "@/lib/portal/state";
 import type { AccountDetails } from "@/lib/portal/facts";
 import { site } from "@/lib/site";
 
@@ -19,15 +20,14 @@ export default function PortalHome({ billingUrl = "" }: { billingUrl?: string })
       <Main>
         {data.kind === "loading" && <Skeleton />}
         {data.kind === "error" && <LoadFailure error={data.error} onRetry={retry} />}
-        {data.kind === "ok" && <Home state={data.state} account={data.account} links={{ billingUrl }} />}
+        {data.kind === "ok" && <Home state={data.state} account={data.account} links={{ billingUrl }} reload={retry} />}
       </Main>
     </>
   );
 }
 
-function Home({ state, account, links }: { state: PortalState; account: AccountDetails; links: Links }) {
-  const lessonLevel = state.roadmap.find((l) => l.lessons.some((x) => x.slug === state.currentLesson))?.id;
-  const action = actionView(state.primary, links, lessonLevel);
+function Home({ state, account, links, reload }: { state: PortalState; account: AccountDetails; links: Links; reload: () => void }) {
+  const action = actionView(state.primary, links, state.currentLevel ?? undefined);
   const first = account.displayName?.split(" ")[0];
   const coached = state.plan === "weekly" || state.plan === "lifetime" || state.plan === "gifted";
   const bookingIsPrimary = action.href === site.calLink || action.href === site.cta.href;
@@ -97,7 +97,16 @@ function Home({ state, account, links }: { state: PortalState; account: AccountD
         <p className="mt-6 text-pretty text-ink-70">Member lessons open after your intake. The free lessons are open now.</p>
       )}
 
+      {state.rationale && (
+        <section aria-labelledby="why-title" className="mt-12 max-w-[60ch]">
+          <h2 id="why-title" className="font-heading text-h3 font-extrabold text-ink">Why this order</h2>
+          <p className="mt-2 text-pretty text-ink">{state.rationale}</p>
+        </section>
+      )}
+      {state.followUp.length > 0 && <FollowUp questions={state.followUp} onDone={reload} />}
+
       <Roadmap levels={state.roadmap} signoffs={account.signoffs} />
+      {state.courses.map((course) => <Course key={course.title} course={course} />)}
     </>
   );
 }
@@ -124,12 +133,26 @@ function Roadmap({ levels, signoffs }: { levels: RoadmapLevel[]; signoffs: Accou
               </div>
               <ol className="mt-4 border-l border-line pl-0">
                 {level.lessons.map((lesson) => (
-                  <LessonRow key={lesson.slug} lesson={lesson} level={level.id} />
+                  <LessonRow key={lesson.slug} lesson={lesson} />
                 ))}
               </ol>
             </li>
           );
         })}
+      </ol>
+    </section>
+  );
+}
+
+function Course({ course }: { course: RoadmapCourse }) {
+  return (
+    <section aria-label={course.title} className="mt-12 border-t border-line pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="min-w-0 font-heading text-h3 font-extrabold text-ink">{course.title}</h2>
+        <p className="text-[0.9rem] text-ink-70 tabular-nums">{course.done} of {course.total} done</p>
+      </div>
+      <ol className="mt-4 border-l border-line pl-0">
+        {course.lessons.map((lesson) => <LessonRow key={lesson.slug} lesson={lesson} />)}
       </ol>
     </section>
   );
@@ -154,7 +177,7 @@ function Node({ status }: { status: RoadmapLesson["status"] }) {
   return <span aria-hidden="true" className={cx(base, "border-dashed border-ink-70/50")} />;
 }
 
-function LessonRow({ lesson, level }: { lesson: RoadmapLesson; level: string }) {
+function LessonRow({ lesson }: { lesson: RoadmapLesson }) {
   const open = lesson.status === "available" || lesson.status === "in_progress" || lesson.status === "done";
   const muted = lesson.status === "coming_later" || lesson.status === "locked";
   const label = LESSON_STATUS[lesson.status] + (lesson.status === "in_progress" ? `, ${lesson.done} of ${lesson.total}` : "");
@@ -165,7 +188,7 @@ function LessonRow({ lesson, level }: { lesson: RoadmapLesson; level: string }) 
       </span>
       <div className="min-w-0 flex-1">
         {open ? (
-          <a href={lessonHref(level, lesson.slug)} className={cx("font-medium text-ink underline-offset-4 hover:underline", lesson.current && "font-semibold")}>
+          <a href={lessonHref(lesson.level, lesson.slug)} className={cx("font-medium text-ink underline-offset-4 hover:underline", lesson.current && "font-semibold")}>
             {lesson.title}
           </a>
         ) : (

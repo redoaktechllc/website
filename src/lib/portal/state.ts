@@ -22,13 +22,33 @@ export interface PortalFacts {
   orders: { offer: string; status: OrderStatus }[];
   /** The user's weekly-coaching subscription, if any. */
   subscription: { status: SubStatus; paidThrough: string | null; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean } | null;
-  intake: { submittedAt: string | null; waivedAt: string | null } | null;
+  /** version counts drafts and follow-up rounds (intake_responses.version). */
+  intake: { submittedAt: string | null; waivedAt: string | null; version?: number } | null;
   /** Published lesson outline rows (lessons table). */
-  lessons: { slug: string; level: string; title: string; sortOrder: number; access: "free" | "member"; homeworkCount: number }[];
+  lessons: { slug: string; level: string; title: string; sortOrder: number; access: "free" | "member"; homeworkCount: number; /** null: the AI Journey. */ course?: string | null }[];
   /** Ticked homework: count per lesson slug. */
   ticks: Record<string, number>;
   /** Levels Giancarlo has signed off. */
   signedOff: string[];
+  /** The personalized plan Red Oak Core wrote (learning_plans), if it has arrived. */
+  plan?: LearningPlan | null;
+}
+
+export interface FollowUpQuestion {
+  key: string;
+  question: string;
+  kind: "single" | "multi" | "text";
+  choices?: string[];
+}
+
+export interface LearningPlan {
+  /** Lesson slugs in the order Core recommends. Unknown or unpublished slugs are ignored. */
+  path: string[];
+  start: string | null;
+  rationale: string | null;
+  followUp: FollowUpQuestion[];
+  /** The intake version Core planned from. */
+  intakeVersion: number | null;
 }
 
 export type Plan = "owner" | "weekly" | "lifetime" | "gifted" | "single-session" | "gift-buyer" | "audit" | "free";
@@ -51,8 +71,11 @@ export type Action =
 export type LessonStatus = "coming_later" | "locked" | "available" | "in_progress" | "done";
 export type LevelStatus = "not_started" | "in_progress" | "waiting_signoff" | "signed_off";
 
-export interface RoadmapLesson { slug: string; title: string; status: LessonStatus; done: number; total: number; current: boolean }
+export interface RoadmapLesson { slug: string; level: string; title: string; status: LessonStatus; done: number; total: number; current: boolean }
 export interface RoadmapLevel { id: string; name: string; status: LevelStatus; done: number; total: number; lessons: RoadmapLesson[] }
+
+/** A course beside the AI Journey. Only its published lessons are known here. */
+export interface RoadmapCourse { title: string; done: number; total: number; lessons: RoadmapLesson[] }
 
 export interface PortalState {
   plan: Plan;
@@ -63,7 +86,16 @@ export interface PortalState {
   banner: Banner | null;
   primary: Action;
   currentLesson: string | null;
+  /** The level in the current lesson's address. */
+  currentLevel: string | null;
   roadmap: RoadmapLevel[];
+  courses: RoadmapCourse[];
+  /** Published lessons in learning order: the plan's path first, then the curriculum. */
+  order: string[];
+  /** Why this path (from the plan), shown once it arrives. */
+  rationale: string | null;
+  /** Follow-up questions from the plan the client hasn't answered yet. */
+  followUp: FollowUpQuestion[];
 }
 
 const DAY = 86_400_000;
@@ -99,25 +131,52 @@ function bannerOf(f: PortalFacts, plan: Plan): Banner | null {
   return null;
 }
 
-function roadmapOf(f: PortalFacts, learning: "member" | "free"): RoadmapLevel[] {
-  const bySlug = new Map(f.lessons.map((l) => [l.slug, l]));
+/** Position of each slug in the plan's path (first occurrence wins). */
+function pathRank(f: PortalFacts): Map<string, number> {
+  const rank = new Map<string, number>();
+  for (const slug of f.plan?.path ?? []) if (!rank.has(slug)) rank.set(slug, rank.size);
+  return rank;
+}
+
+/** Sort key: plan position, or after every planned lesson. Finite, so ties compare as 0. */
+const rankOf = (rank: Map<string, number>) => (slug: string) => rank.get(slug) ?? Number.MAX_SAFE_INTEGER;
+
+function rowOf(slug: string, level: string, title: string, row: PortalFacts["lessons"][number] | undefined, f: PortalFacts, learning: "member" | "free"): RoadmapLesson {
+  const total = row?.homeworkCount ?? 0;
+  const done = Math.min(f.ticks[slug] ?? 0, total);
+  let status: LessonStatus;
+  if (!row) status = "coming_later";
+  else if (row.access === "member" && learning !== "member") status = "locked";
+  else if (total > 0 && done >= total) status = "done";
+  else if (done > 0) status = "in_progress";
+  else status = "available";
+  return { slug, level, title: row?.title ?? title, status, done, total, current: false };
+}
+
+function coursesOf(f: PortalFacts, learning: "member" | "free", rank: Map<string, number>): RoadmapCourse[] {
+  const at = rankOf(rank);
+  const byCourse = new Map<string, PortalFacts["lessons"]>();
+  for (const l of f.lessons) if (l.course) byCourse.set(l.course, [...(byCourse.get(l.course) ?? []), l]);
+  return [...byCourse].map(([title, rows]) => {
+    const lessons = [...rows]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((l) => rowOf(l.slug, l.level, l.title, l, f, learning))
+      .sort((a, b) => at(a.slug) - at(b.slug));
+    return { title, lessons, total: lessons.length, done: lessons.filter((l) => l.status === "done").length };
+  });
+}
+
+function roadmapOf(f: PortalFacts, learning: "member" | "free", rank: Map<string, number>): RoadmapLevel[] {
+  const bySlug = new Map(f.lessons.filter((l) => !l.course).map((l) => [l.slug, l]));
+  const at = rankOf(rank);
   return ROADMAP_LEVELS.map((id) => {
     const level = levels.find((l) => l.id === id)!;
     // Topic order from education.ts is the curriculum spine; lesson rows say what is published.
     const lessons: RoadmapLesson[] = topics
       .filter((t) => t.level === id)
-      .map((t) => {
-        const row = bySlug.get(t.slug);
-        const total = row?.homeworkCount ?? 0;
-        const done = Math.min(f.ticks[t.slug] ?? 0, total);
-        let status: LessonStatus;
-        if (!row) status = "coming_later";
-        else if (row.access === "member" && learning !== "member") status = "locked";
-        else if (total > 0 && done >= total) status = "done";
-        else if (done > 0) status = "in_progress";
-        else status = "available";
-        return { slug: t.slug, title: row?.title ?? t.title, status, done, total, current: false };
-      });
+      .map((t) => rowOf(t.slug, id, t.title, bySlug.get(t.slug), f, learning))
+      // The plan's order inside each level, then the curriculum order (sort is stable).
+      .sort((a, b) => at(a.slug) - at(b.slug));
     const published = lessons.filter((l) => l.status !== "coming_later");
     const done = published.filter((l) => l.status === "done").length;
     let status: LevelStatus = "not_started";
@@ -135,10 +194,22 @@ export function portalState(f: PortalFacts): PortalState {
   const learnsAsMember = f.memberAccess && (plan === "owner" || intakeDone);
   const learning = learnsAsMember ? "member" : "free";
   const intakeRequired = f.memberAccess && plan !== "owner" && !intakeDone;
-  const roadmap = roadmapOf(f, learning);
+  const rank = pathRank(f);
+  const roadmap = roadmapOf(f, learning, rank);
+  const courses = coursesOf(f, learning, rank);
 
-  const next = roadmap.flatMap((l) => l.lessons).find((l) => l.status === "available" || l.status === "in_progress") ?? null;
+  // Learning order: the plan's path (across levels), then everything else in curriculum order.
+  const all = [...roadmap, ...courses].flatMap((l) => l.lessons).filter((l) => l.status !== "coming_later");
+  const at = rankOf(rank);
+  const ordered = [...all].sort((a, b) => at(a.slug) - at(b.slug));
+  const openable = (l: RoadmapLesson) => l.status === "available" || l.status === "in_progress";
+  const start = f.plan?.start ? all.find((l) => l.slug === f.plan!.start && openable(l)) : undefined;
+  const next = start ?? ordered.find(openable) ?? null;
   if (next) next.current = true;
+
+  const intakeVersion = f.intake?.version ?? 1;
+  const followUp =
+    f.plan && f.intake?.submittedAt && f.plan.followUp.length > 0 && intakeVersion <= (f.plan.intakeVersion ?? 0) ? f.plan.followUp : [];
 
   const coached = plan === "weekly" || plan === "lifetime" || plan === "gifted";
   const level1 = roadmap[0];
@@ -153,5 +224,18 @@ export function portalState(f: PortalFacts): PortalState {
   // Nothing left to open: members book a session, free accounts the free Clarity Call.
   else primary = f.memberAccess ? { kind: "book_session" } : { kind: "book_clarity_call" };
 
-  return { plan, learning, intakeRequired, banner, primary, currentLesson: next?.slug ?? null, roadmap };
+  return {
+    plan,
+    learning,
+    intakeRequired,
+    banner,
+    primary,
+    currentLesson: next?.slug ?? null,
+    currentLevel: next?.level ?? null,
+    roadmap,
+    courses,
+    order: ordered.map((l) => l.slug),
+    rationale: f.plan?.rationale?.trim() || null,
+    followUp,
+  };
 }

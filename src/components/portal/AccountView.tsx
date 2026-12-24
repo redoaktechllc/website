@@ -30,8 +30,7 @@ const section = "border-t border-line pt-8 mt-12";
 const h2 = "font-heading text-h3 font-extrabold text-ink";
 
 function Account({ state, account, links }: { state: PortalState; account: AccountDetails; links: Links }) {
-  const lessonLevel = state.roadmap.find((l) => l.lessons.some((x) => x.slug === state.currentLesson))?.id;
-  const action = actionView(state.primary, links, lessonLevel);
+  const action = actionView(state.primary, links, state.currentLevel ?? undefined);
   const sub = account.subscription;
 
   return (
