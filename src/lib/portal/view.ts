@@ -2,7 +2,7 @@
 // TODO(copy): every visible string below is placeholder wording until the owner approves the
 // portal copy deck in 09 Agent Inbox.
 
-import { offer } from "@/lib/offers";
+import { offer, offers } from "@/lib/offers";
 import { findPayable } from "@/lib/payable";
 import { site } from "@/lib/site";
 import type { Action, Banner, LessonStatus, LevelStatus, Plan } from "@/lib/portal/state";
@@ -113,3 +113,31 @@ export const offerName = (slug: string) => {
 /** Which lifetime program the user bought (labels the plan). */
 export const lifetimeOffer = (orders: { offer: string; status: string }[]) =>
   orders.find((o) => o.status === "paid" && (o.offer === "jumpstart" || o.offer === "build-it"))?.offer;
+
+export interface Purchase {
+  slug: string;
+  name: string;
+  boughtAt: string;
+  includes: string[];
+  /** Where a paid buyer books, when the offer has an event. */
+  booking: string | null;
+  bookingFor: string;
+}
+
+/** What the client has paid for, newest first, one entry per offer. Refunds and failures don't count. */
+export function purchases(orders: { offer: string; status: string; created_at: string }[]): Purchase[] {
+  const seen = new Set<string>();
+  return orders
+    .filter((o) => o.status === "paid" && !seen.has(o.offer) && !!seen.add(o.offer))
+    .map((o) => {
+      const sold = offers.find((x) => x.slug === o.offer);
+      return {
+        slug: o.offer,
+        name: offerName(o.offer),
+        boughtAt: o.created_at,
+        includes: sold?.includes ?? [],
+        booking: sold?.paidBooking || null,
+        bookingFor: sold?.paidBookingFor ?? "session",
+      };
+    });
+}

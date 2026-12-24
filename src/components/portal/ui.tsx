@@ -20,7 +20,7 @@ export function TopBar({ active = null, signedIn = false, isOwner = false, onLog
   const links: { id: Exclude<View, null>; label: string; href: string }[] = [
     { id: "journey", label: "Journey", href: "/portal" },
     { id: "account", label: "Account", href: "/portal/account" },
-    ...(isOwner ? [{ id: "admin" as const, label: "Admin", href: "/portal/admin" }] : []),
+    ...(isOwner ? [{ id: "admin" as const, label: "Students", href: "/portal/admin" }] : []),
   ];
   const item = "inline-flex min-h-11 items-center border-b-2 text-[0.92rem] font-medium transition-colors duration-200";
   return (

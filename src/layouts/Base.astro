@@ -10,6 +10,7 @@ import PillNav from "@/components/islands/PillNav.tsx";
 import Analytics from "@vercel/analytics/astro";
 import { buttonVariants } from "@/components/ui/button";
 import { site, nav } from "@/lib/site";
+import { portalClosed } from "@/lib/portal/gate";
 
 interface Props {
   title: string;
@@ -27,6 +28,8 @@ interface Props {
   ogImage?: string;
 }
 
+// "Sign in" shows only once the portal is open, like the footer's "Client login" (always on previews).
+const signIn = !portalClosed();
 const { title, description, noindex = false, analytics = true, schema = [], ogType = "website" } = Astro.props;
 const path = Astro.props.path ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
 const canonical = new URL(path || "/", site.canonicalUrl).href;
@@ -100,7 +103,9 @@ const ldJson = [org, ...schema];
         <div class="flex min-h-[68px] items-center justify-between gap-4 lg:min-h-[84px]">
           <div class="flex items-center gap-[34px]">
             <a href="/" aria-label="Red Oak home" class="inline-flex min-h-11 items-center">
-              <img src="/assets/logo-wordmark.png" alt="" width="503" height="64" class="h-[22px] w-auto lg:h-[30px]" />
+              {/* Between phone and desktop widths the full menu leaves no room for the wordmark. */}
+              <img src="/assets/logo-wordmark.png" alt="" width="503" height="64" class:list={["h-[22px] w-auto lg:h-[30px]", signIn && "md:max-lg:hidden"]} />
+              {signIn && <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="hidden h-[26px] w-auto max-w-none md:max-lg:block" />}
             </a>
             <span aria-hidden="true" class="hidden h-[42px] w-px bg-white/25 lg:block"></span>
           </div>
@@ -125,11 +130,21 @@ const ldJson = [org, ...schema];
           </div>
 
           <div class="flex items-center gap-4">
+            {
+              signIn && (
+                <a
+                  href="/portal/login"
+                  class="inline-flex min-h-11 items-center px-1 text-[0.95rem] font-medium whitespace-nowrap text-white transition-colors duration-200 hover:text-brand-300"
+                >
+                  Sign in
+                </a>
+              )
+            }
             <div class="hidden md:block">
               <a
                 href={site.cta.href}
                 data-event="book_click"
-                class="inline-flex h-11 items-center rounded-lg border-[1.5px] border-brand px-[21px] text-[0.95rem] font-semibold text-white transition-colors duration-200 hover:bg-brand"
+                class="inline-flex h-11 items-center rounded-lg border-[1.5px] border-brand px-[21px] text-[0.95rem] font-semibold whitespace-nowrap text-white transition-colors duration-200 hover:bg-brand"
               >
                 {site.cta.short}
               </a>

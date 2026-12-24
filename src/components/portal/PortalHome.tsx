@@ -2,13 +2,16 @@
 // access states", "Roadmap"). Renders portalState(); it never decides access itself.
 // TODO(copy): all wording.
 
+import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import FollowUp from "@/components/portal/FollowUp";
 import { usePortal, logout } from "@/components/portal/usePortal";
-import { FocusHeading, LoadFailure, Main, Skeleton, TopBar, cx, primaryCta, textLink } from "@/components/portal/ui";
-import { actionView, bannerText, fmtDate, LESSON_STATUS, LEVEL_STATUS, lessonHref, lifetimeOffer, nextStepText, planLabel, type Links } from "@/lib/portal/view";
+import { FocusHeading, LoadFailure, Main, Skeleton, TopBar, cx, primaryCta, secondaryCta, textLink } from "@/components/portal/ui";
+import { actionView, bannerText, purchases, fmtDate, LESSON_STATUS, LEVEL_STATUS, lessonHref, lifetimeOffer, nextStepText, planLabel, type Links } from "@/lib/portal/view";
 import type { PortalState, RoadmapCourse, RoadmapLesson, RoadmapLevel } from "@/lib/portal/state";
 import type { AccountDetails } from "@/lib/portal/facts";
+import { lessonStatus, loadMyLessons, personalHref, type MyLesson } from "@/lib/portal/personal";
+import { portalClient } from "@/lib/portal/supabase";
 import { site } from "@/lib/site";
 
 export default function PortalHome({ billingUrl = "" }: { billingUrl?: string }) {
@@ -94,8 +97,10 @@ function Home({ state, account, links, reload }: { state: PortalState; account: 
       )}
 
       {state.intakeRequired && (
-        <p className="mt-6 text-pretty text-ink-70">Member lessons open after your intake. The free lessons are open now.</p>
+        <p className="mt-6 text-pretty text-ink-70">Member lessons open after your intake.</p>
       )}
+
+      <MadeForYou />
 
       {state.rationale && (
         <section aria-labelledby="why-title" className="mt-12 max-w-[60ch]">
@@ -105,9 +110,85 @@ function Home({ state, account, links, reload }: { state: PortalState; account: 
       )}
       {state.followUp.length > 0 && <FollowUp questions={state.followUp} onDone={reload} />}
 
-      <Roadmap levels={state.roadmap} signoffs={account.signoffs} />
+      {state.surveyOpen && state.primary.kind !== "start_intake" && (
+        <section aria-labelledby="survey-title" className="mt-12 rounded-lg border border-line bg-card p-5 sm:p-8">
+          <h2 id="survey-title" className="font-heading text-h3 font-extrabold text-ink">Tell us what you want to learn</h2>
+          <p className="mt-2 max-w-[60ch] text-pretty text-ink-70">About 3 minutes. Giancarlo reads your answers and plans your sessions around them.</p>
+          <a href="/portal/welcome" className={cx(secondaryCta, "mt-5 w-full sm:w-auto")}>Start the survey</a>
+        </section>
+      )}
+
+      {state.surveySent && (
+        <p className="mt-12 text-pretty text-ink-70">
+          Has your goal changed? <a href="/portal/welcome" className={textLink}>Update your survey answers</a>
+        </p>
+      )}
+
+      <Purchases orders={account.orders} />
+
+      {/* Until a lesson is published the roadmap is only "Coming later", so it stays out. */}
+      {state.roadmap.some((l) => l.total > 0) && <Roadmap levels={state.roadmap} signoffs={account.signoffs} />}
       {state.courses.map((course) => <Course key={course.title} course={course} />)}
     </>
+  );
+}
+
+/** Lessons Giancarlo sent this student. Shown whatever their plan: sending one is the permission. */
+function MadeForYou() {
+  const [lessons, setLessons] = useState<MyLesson[]>([]);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    void loadMyLessons(portalClient()!).then((r) => ("error" in r ? setFailed(true) : setLessons(r.lessons)));
+  }, []);
+  if (failed) return <p role="alert" className="mt-12 text-ink">We couldn't load the lessons made for you. Reload the page to try again.</p>;
+  if (!lessons.length) return null;
+  return (
+    <section aria-labelledby="made-title" className="mt-12">
+      <h2 id="made-title" className="font-heading text-h2 font-extrabold text-ink">Made for you</h2>
+      <p className="mt-2 max-w-[60ch] text-pretty text-ink-70">Lessons Giancarlo put together from what you told us.</p>
+      <ul className="mt-5 divide-y divide-line border-y border-line">
+        {lessons.map((l) => (
+          <li key={l.id}>
+            <a href={personalHref(l.id)} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 underline-offset-4 hover:underline">
+              <span className="min-w-0 font-medium break-words text-ink">{l.title}</span>
+              <span className={cx("text-[0.9rem]", l.worked_at ? "text-ink-70" : "font-medium text-brand-ink")}>{lessonStatus(l)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Purchases({ orders }: { orders: AccountDetails["orders"] }) {
+  const items = purchases(orders);
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="paid-title" className="mt-16 border-t border-line pt-10">
+      <h2 id="paid-title" className="font-heading text-h2 font-extrabold text-ink">What you paid for</h2>
+      <ul className="mt-6 grid gap-10">
+        {items.map((item) => (
+          <li key={item.slug}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="font-heading text-h3 font-extrabold text-ink">{item.name}</h3>
+              <p className="text-[0.9rem] text-ink-70 tabular-nums">Bought {fmtDate(item.boughtAt)}</p>
+            </div>
+            {item.includes.length > 0 && (
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-pretty text-ink-70">
+                {item.includes.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+            )}
+            {/* Session clients already have "Book a session" at the top. */}
+            {item.booking && item.booking !== site.calLink && (
+              <a href={item.booking} target="_blank" rel="noopener" className={cx(textLink, "mt-3 inline-flex min-h-11 items-center")}>
+                Book your {item.bookingFor}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      <a href="/portal/account" className={cx(textLink, "mt-6 inline-flex min-h-11 items-center")}>Orders and billing</a>
+    </section>
   );
 }
 
