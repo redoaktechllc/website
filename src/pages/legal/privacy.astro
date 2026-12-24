@@ -3,6 +3,7 @@
 // accounts, intake, progress, AI processing and recurring billing (plan issue #9).
 // Facts from BRAIN: 01 Company/Business Facts.md, 07 Operations/Email Setup.md,
 // 07 Operations/Payments & Revenue Architecture.md, AGENTS.md (client privacy rule), D24.
+// Owner approved the defaults 2026-12-24. Still open: name the AI providers, mailing address, attorney review.
 import LegalPage from "@/components/site/LegalPage.astro";
 import { site } from "@/lib/site";
 ---
@@ -11,7 +12,7 @@ import { site } from "@/lib/site";
   title="Privacy"
   description="What Red Oak collects, why, who helps us process it, and your choices."
   path="/legal/privacy"
-  updated="December 20, 2026"
+  updated="December 24, 2026"
   draft
 >
   <p>
@@ -19,7 +20,7 @@ import { site } from "@/lib/site";
     This policy explains, in plain English, what we collect, why, who helps us handle it and what you can ask us to do.
   </p>
   <p>
-    Effective date: December 20, 2026. <span class="todo">TODO(owner): confirm the effective date.</span>
+    Effective date: December 24, 2026.
   </p>
 
   <h2>What we collect</h2>
@@ -113,15 +114,11 @@ import { site } from "@/lib/site";
     </li>
     <li>
       This processing happens in Red Oak's own systems, including AI models that run on computers Red Oak controls. It
-      may also use third-party AI providers.
-      <span class="todo">TODO(owner): confirm AI providers, and whether intake data ever leaves Red Oak's own hardware.</span>
+      may also use third-party AI providers. Email us any time to ask which ones we use.
     </li>
     <li>
       We don't put sensitive personal information (such as Social Security numbers, financial, medical or login details)
       into an outside AI service without your written permission.
-    </li>
-    <li>
-      <span class="todo">TODO(owner): confirm whether we can promise that your data is not used to train third-party AI models. State it only if every provider's terms guarantee it.</span>
     </li>
   </ul>
 
@@ -142,7 +139,7 @@ import { site } from "@/lib/site";
         <tr><td>Web3Forms</td><td>Delivering contact-form messages to our inbox</td></tr>
         <tr><td>Google Workspace</td><td>Our business email</td></tr>
         <tr><td>Video calls (Zoom, Google Meet) and phone</td><td>Holding sessions</td></tr>
-        <tr><td>AI providers <span class="todo">TODO(owner): list</span></td><td>Possible AI processing, as described above</td></tr>
+        <tr><td>AI providers</td><td>Possible AI processing, as described above</td></tr>
       </tbody>
     </table>
   </div>
@@ -154,10 +151,10 @@ import { site } from "@/lib/site";
 
   <h2>How long we keep it</h2>
   <ul>
-    <li>Account and learning records: while your account is open. If you ask us to delete it, we do so within 30 days. <span class="todo">TODO(owner): confirm 30 days.</span></li>
-    <li>Purchase and payment records: as long as tax and accounting law requires. <span class="todo">TODO(owner): confirm the period with your CPA.</span></li>
+    <li>Account and learning records: while your account is open. If you ask us to delete it, we do so within 30 days.</li>
+    <li>Purchase and payment records: 7 years, for tax and accounting.</li>
     <li>Newsletter: until you unsubscribe.</li>
-    <li>Contact messages and booking details: as long as needed to help you. <span class="todo">TODO(owner): set a period.</span></li>
+    <li>Contact messages and booking details: up to 2 years.</li>
     <li>Server logs: for the period our host keeps them.</li>
   </ul>
 
@@ -166,14 +163,15 @@ import { site } from "@/lib/site";
     <li>
       Email <a href={`mailto:${site.email}`}>{site.email}</a> to see, export, correct or delete your information, or to
       close your account. We'll confirm the request came from you, usually by replying to your account email, and answer
-      within 30 days. <span class="todo">TODO(owner): confirm 30 days.</span>
+      within 30 days.
     </li>
     <li>You can change your display name in your account. To change your email, ask us.</li>
     <li>
       Unsubscribe from the newsletter with the link in any issue. Service emails (such as sign-in links and messages
       about a purchase) continue while you have an account or an active purchase.
     </li>
-    <li>You can cancel a subscription any time in Stripe's billing portal, linked from your account.</li>
+    <li>You can cancel a subscription any time by emailing us, or in Stripe's billing portal when your account shows a
+      billing link.</li>
   </ul>
 
   <h3>If you live in a US state with a privacy law</h3>
@@ -183,14 +181,21 @@ import { site } from "@/lib/site";
     advertising and of certain profiling. We don't sell personal information or use it for targeted advertising. You can
     use any of these rights by emailing us, or through an authorized agent, and we won't treat you differently for doing
     so. If we turn down a request, you can appeal by replying to our answer.
-    <span class="todo">TODO(legal): confirm which state laws apply to a business our size and whether any extra notice is required.</span>
+    </p>
+
+  <h3>Do Not Track</h3>
+  <p>
+    Some browsers send a "Do Not Track" signal. We don't track you across other websites, so our site works the same way
+    whether or not you send one. Stripe and Cal.com, which run our checkout and booking, may collect information under
+    their own policies when you use them.
   </p>
 
   <h2>Children</h2>
   <p>
     Our site and services are not meant for anyone under 16, and we don't knowingly collect information from them. If you
     believe a child has given us information, email us and we'll delete it.
-    <span class="todo">TODO(owner): confirm the minimum age (and how gifts for minors are handled).</span>
+    You must be 18 or
+    older to buy, and gifts are only for people 16 or older.
   </p>
 
   <h2>Security</h2>
@@ -202,8 +207,8 @@ import { site } from "@/lib/site";
 
   <h2>Where your information is handled</h2>
   <p>
-    Red Oak is based in the United States. Our service providers handle information in the US and possibly other
-    countries. <span class="todo">TODO(owner): confirm the Supabase project's region.</span>
+    Red Oak is based in the United States. Our account database is stored in the western United States. Our service
+    providers handle information in the US and possibly other countries.
   </p>
 
   <h2>Changes</h2>
@@ -216,6 +221,5 @@ import { site } from "@/lib/site";
   <p>
     {site.legalName} · <a href={`mailto:${site.email}`}>{site.email}</a> ·
     <a href={site.phoneHref}>{site.phoneDisplay}</a>.
-    <span class="todo">TODO(owner): add a mailing address if you want one listed (some state laws expect one).</span>
   </p>
 </LegalPage>

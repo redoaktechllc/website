@@ -17,7 +17,7 @@ const buildIt = offer("build-it");
   title="Refunds and rescheduling"
   description="Refund, cancellation and rescheduling policy for Red Oak sessions, programs and subscriptions."
   path="/legal/refunds"
-  updated="December 20, 2026"
+  updated="December 24, 2026"
   draft
 >
   <p>
@@ -34,37 +34,36 @@ const buildIt = offer("build-it");
     <li>
       {buildIt.name} on the 2-payment plan: the same rule applies. Cancel before your first session and we refund what
       you've paid and cancel the second payment. After your first session, the second payment is still due.
-      <span class="todo">TODO(owner): confirm the second payment stays due after session one.</span>
     </li>
   </ul>
 
   <h3>Gifts</h3>
   <p>
     For the {gift.name}, the buyer can get a full refund until the recipient's first session. After that, it isn't
-    refundable. <span class="todo">TODO(owner): confirm, and say whether an unused gift expires.</span>
+    refundable. Unused gifts don't expire.
   </p>
 
   <h2>{weekly.name} (monthly subscription)</h2>
   <ul>
     <li>Billed monthly in advance, on the same date each month, until you cancel.</li>
     <li>
-      Cancel any time in Stripe's billing portal (linked from your account), or by emailing us. Cancelling stops the
+      Cancel any time by emailing us, or in Stripe's billing portal when your account shows a billing link. Cancelling stops the
       next payment. You keep your sessions and access until the end of the month you've paid for.
     </li>
-    <li>We don't refund partial months.</li>
+    <li>
+      Cancel before your first session and we refund your first month in full. After that, we don't refund partial months.
+    </li>
     <li>
       Each billing month includes 4 sessions. Unused sessions don't roll over to the next month. In a month with a 5th
       week, that week is a week off.
-    </li>
-    <li>
-      <span class="todo">TODO(owner): does the "full refund before your first session" rule also apply to the first month of a subscription?</span>
     </li>
   </ul>
 
   <h2>{circle.name} (monthly subscription, when it opens)</h2>
   <p>
-    The same as {weekly.name}: billed monthly in advance, cancel any time, access until the end of the paid month, no
-    refunds for partial months.
+    The same as {weekly.name}: billed monthly in advance, cancel any time, access until the end of the paid month,
+    a full refund of the first month if you cancel before your first live session, and no refunds for partial months after
+    that.
   </p>
 
   <h2>{cohort.name} (group cohort, when it opens)</h2>
@@ -74,9 +73,7 @@ const buildIt = offer("build-it");
       Each cohort runs only with at least 6 people. If it doesn't reach 6 by its sales cutoff, everyone who bought is
       refunded in full.
     </li>
-    <li>
-      <span class="todo">TODO(owner): refund rule when the cohort runs and a buyer cancels (before the first call: full refund?).</span>
-    </li>
+    <li>If the cohort runs, cancel before its first session and we refund you in full. After that, it isn't refundable.</li>
   </ul>
 
   <h2>Sprints, builds and retainers</h2>
@@ -90,13 +87,14 @@ const buildIt = offer("build-it");
   <ul>
     <li>Reschedule any session with at least 24 hours' notice, using the link in your booking email or by emailing us.</li>
     <li>
-      <span class="todo">TODO(owner): what happens with less than 24 hours' notice or a no-show (session counted as used?), and if Red Oak has to cancel.</span>
+      With less than 24 hours' notice, or if you miss a session, it counts as used. We wait 15 minutes for a late arrival.
     </li>
+    <li>If Red Oak has to cancel, you choose: a new time, or a refund for that session.</li>
   </ul>
 
   <h2>How to ask</h2>
   <p>
     Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phoneDisplay}</a>. We
-    reply within 2 business days. <span class="todo">TODO(owner): confirm the reply time.</span>
+    reply within 2 business days.
   </p>
 </LegalPage>
