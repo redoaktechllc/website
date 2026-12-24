@@ -5,15 +5,14 @@
 // Answers 2xx when handled; 5xx makes Stripe retry, which is safe because handling is
 // idempotent (src/lib/server/fulfill.ts).
 //
-// Subscribe the endpoint to: checkout.session.completed,
-// checkout.session.async_payment_succeeded, checkout.session.async_payment_failed,
-// charge.refunded.
+// Subscribe the endpoint to exactly the events in the switch below (docs/runbooks/payments.md).
 
 import type { APIRoute } from "astro";
 import type Stripe from "stripe";
 import { requireSecrets } from "@/lib/server/env";
 import { stripe } from "@/lib/server/stripe";
-import { onChargeRefunded, onCheckoutFailed, onCheckoutSession } from "@/lib/server/fulfill";
+import { onChargeRefunded, onCheckoutFailed, onCheckoutSession, onDispute } from "@/lib/server/fulfill";
+import { onInvoicePaid, onInvoiceProblem, onSubscriptionChange } from "@/lib/server/subscriptions";
 
 export const prerender = false;
 
@@ -52,6 +51,24 @@ export const POST: APIRoute = async ({ request }) => {
         break;
       case "charge.refunded":
         await onChargeRefunded(event.data.object);
+        break;
+      case "charge.dispute.created":
+      case "charge.dispute.closed":
+        await onDispute(event.data.object, event.type === "charge.dispute.closed");
+        break;
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+      case "customer.subscription.deleted":
+        await onSubscriptionChange(event.data.object);
+        break;
+      case "invoice.paid":
+        await onInvoicePaid(event.data.object.id!);
+        break;
+      case "invoice.payment_failed":
+        await onInvoiceProblem(event.data.object.id!, "invoice_failed");
+        break;
+      case "invoice.payment_action_required":
+        await onInvoiceProblem(event.data.object.id!, "invoice_action_required");
         break;
       default:
         break; // not subscribed on purpose; acknowledge so Stripe stops sending it

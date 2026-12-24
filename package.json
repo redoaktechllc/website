@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "posts:check": "node scripts/posts/validate.ts",
-    "test:db": "vitest run tests/db"
+    "test:db": "vitest run tests/db",
+    "payments": "node scripts/payments/admin.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",

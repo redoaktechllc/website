@@ -12,7 +12,7 @@ export function stripe(): Stripe {
 
   // A live key may only ever run in Production. Stops a preview or local run from charging
   // real cards if a live key is pasted into the wrong environment.
-  if (key.startsWith("sk_live_") && vercelEnv() !== "production") {
+  if (/^(sk|rk)_live_/.test(key) && vercelEnv() !== "production") {
     throw new Error("Refusing a live Stripe key outside Production (VERCEL_ENV is not 'production')");
   }
 

@@ -3,6 +3,7 @@
 // portal copy deck in 09 Agent Inbox.
 
 import { offer } from "@/lib/offers";
+import { findPayable } from "@/lib/payable";
 import { site } from "@/lib/site";
 import type { Action, Banner, LessonStatus, LevelStatus, Plan } from "@/lib/portal/state";
 
@@ -108,11 +109,7 @@ export const ORDER_STATUS = { paid: "Paid", refunded: "Refunded", payment_failed
 export const hasSessions = (p: Plan) => p === "weekly" || p === "lifetime" || p === "gifted" || p === "single-session";
 
 export const offerName = (slug: string) => {
-  try {
-    return offer(slug).name;
-  } catch {
-    return slug;
-  }
+  return findPayable(slug)?.name ?? slug;
 };
 
 /** Which lifetime program the user bought (labels the plan). */

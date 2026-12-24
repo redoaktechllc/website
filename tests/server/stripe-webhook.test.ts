@@ -133,13 +133,13 @@ describe("checkout.session.completed", () => {
     expect(fake.orders[0]).toMatchObject({ welcome_email_at: null, kit_tagged_at: null, owner_alerted_at: null });
   });
 
-  // Today's behavior: bad metadata is logged and acknowledged. Plan #3a/E1 routes it to
-  // payment_exceptions and alerts the owner instead.
-  it("acknowledges a paid session with bad metadata without recording an order (current behavior)", async () => {
+  // protects: money we can't match is kept for the owner, never only logged
+  it("keeps a paid session with bad metadata as an exception and queues an owner alert", async () => {
     const res = await call(signedRequest(event("checkout.session.completed", checkoutSession({ metadata: { site: "redoakllc.tech", offer: "jumpstart", price_kind: "bogus" } }))));
     expect(res.status).toBe(200);
     expect(fake.orders).toHaveLength(0);
-    expect(console.error).toHaveBeenCalled();
+    expect(fake.exceptions).toHaveLength(1);
+    expect(fake.alerts[0]).toMatchObject({ kind: "payment_exception" });
   });
 });
 
@@ -155,7 +155,7 @@ describe("charge.refunded", () => {
   it("leaves the order paid on a partial refund", async () => {
     const s = checkoutSession();
     await call(signedRequest(event("checkout.session.completed", s)));
-    await call(signedRequest(event("charge.refunded", refundedCharge(s.payment_intent as string, { refunded: false }))));
+    await call(signedRequest(event("charge.refunded", refundedCharge(s.payment_intent as string, { refunded: false, amount_refunded: 100 }))));
     expect(fake.orders[0].status).toBe("paid");
   });
 });
@@ -172,9 +172,4 @@ describe("other events", () => {
     const res = await call(signedRequest(event("customer.created", { id: "cus_x", object: "customer" })));
     expect(res).toEqual({ status: 200, body: { received: true } });
   });
-});
-
-describe("planned in #3a (not built yet)", () => {
-  it.todo("a refund that arrives before its checkout is kept and applied when the order is recorded (E3)");
-  it.todo("a paid session with bad metadata goes to payment_exceptions and alerts the owner (E1)");
 });

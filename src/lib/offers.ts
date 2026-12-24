@@ -353,6 +353,11 @@ export const offers: Offer[] = [
   },
 ];
 
+/** Live workshop seat (paid, 90 minutes). Not on the website; sold by pay link only. */
+export const WORKSHOP_SEAT = 47;
+/** Team AI Training, full day. The half day is the "teams" offer above. */
+export const TEAMS_FULL_DAY = 2500;
+
 export const offer = (slug: string): Offer => {
   const o = offers.find((x) => x.slug === slug);
   if (!o) throw new Error(`Unknown offer: ${slug}`);

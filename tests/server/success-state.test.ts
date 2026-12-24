@@ -27,6 +27,12 @@ describe("successState", () => {
     expect((await successState(ID, session({}, { offer: "gift" }))).kind).toBe("paid_gift");
   });
 
+  it("paid monthly plan and a build deposit → scheduled by email; a final payment has nothing to book", async () => {
+    expect((await successState(ID, session({ mode: "subscription" }, { offer: "weekly-coaching" }))).kind).toBe("paid_no_event");
+    expect((await successState(ID, session({}, { offer: "website-launch", price_kind: "deposit" }))).kind).toBe("paid_no_event");
+    expect((await successState(ID, session({}, { offer: "website-launch", price_kind: "final" }))).kind).toBe("paid_final");
+  });
+
   it("complete but unpaid (delayed method) → processing", async () => {
     expect((await successState(ID, session({ payment_status: "unpaid" }))).kind).toBe("processing");
   });
@@ -37,7 +43,6 @@ describe("successState", () => {
     ["open session", ID, session({ status: "open", payment_status: "unpaid" })],
     ["expired session", ID, session({ status: "expired", payment_status: "unpaid" })],
     ["another site", ID, session({}, { site: "explorevieques.com" })],
-    ["subscription mode", ID, session({ mode: "subscription" })],
     ["unknown offer", ID, session({}, { offer: "nope" })],
     ["Stripe error", ID, async () => { throw new Error("No such checkout.session"); }],
   ])("%s → unconfirmed", async (_n, id, retrieve) => {

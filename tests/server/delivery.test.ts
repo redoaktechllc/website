@@ -123,7 +123,7 @@ describe("paid checkout", () => {
       const body = JSON.parse(init.body as string);
       sent.push({ headers: init.headers as Record<string, string>, body });
       const firstWelcome = body.to[0] === "buyer@example.com" && buyerMail().length === 1;
-      return firstWelcome ? new Response(JSON.stringify({ name: "validation_error" }), { status: 422 }) : ok();
+      return firstWelcome ? new Response(JSON.stringify({ name: "invalid_api_key" }), { status: 403 }) : ok();
     });
     const first = await call(signedRequest(evt));
     expect(first.status).toBe(500);
@@ -289,6 +289,8 @@ describe("offer-specific delivery", () => {
       gift_recipient_name: null,
       gift_recipient_email: null,
       gift_message: null,
+      stripe_subscription: null,
+      payment_request_id: null,
     });
     expect(audit.text).toContain("No portal access comes with the Audit");
   });

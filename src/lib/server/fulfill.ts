@@ -26,14 +26,18 @@
 //   WELCOME_COPY_APPROVED=false   buyer emails go to test-mode orders only; live ones wait
 
 import type Stripe from "stripe";
+import { findPayable, type PriceKind } from "@/lib/payable";
+import { raiseAlert, stripeLink } from "./alerts";
 import { db, type OrderRow } from "./db";
-import { ALERT_FROM, sendEmail, type Email } from "./email";
+import { ALERT_FROM, EmailRejected, sendEmail, type Email } from "./email";
 import { getOwnerAlertEmail, missingEmailConfig, paymentsEmailEnabled } from "./env";
 import { ownerAlertEmail } from "./owner-alert-email";
 import { logEvent } from "./problem";
-import { WELCOME_COPY_APPROVED, paymentFailedEmail, welcomeEmail } from "./welcome-email";
+import { payUrl } from "./requests";
+import { SITE, onSubscriptionRefund, syncSubscription } from "./subscriptions";
+import { WELCOME_COPY_APPROVED, money, paymentFailedEmail, welcomeEmail } from "./welcome-email";
 
-const SITE = "redoakllc.tech";
+const PRICE_KINDS: PriceKind[] = ["full", "founding", "installment", "deposit", "final"];
 /** A claim older than this with no stamp is an abandoned attempt and may be taken over. */
 export const LEASE_MS = 5 * 60 * 1000;
 
@@ -44,18 +48,12 @@ function customField(session: Stripe.Checkout.Session, key: string): string | nu
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : x?.id) ?? null;
 
-type Outcome = "paid" | "payment_failed";
-
-/** The order row for a session, or null when it isn't ours or its metadata is unusable. */
-function orderRow(session: Stripe.Checkout.Session, status: Outcome) {
+/** The order row for a session, or null when its metadata doesn't name something we sell. */
+function orderRow(session: Stripe.Checkout.Session) {
   const meta = session.metadata ?? {};
   const offer = meta.offer;
-  const priceKind = meta.price_kind;
-  if (!offer || !["full", "founding", "installment"].includes(priceKind ?? "")) {
-    // TODO(#3a payment_exceptions): store and alert the owner instead of only logging.
-    logEvent("error", { code: "WEBHOOK_BAD_METADATA", step: "record", session_id: session.id, fix: "Resolve by hand: check the session in Stripe" });
-    return null;
-  }
+  const priceKind = meta.price_kind as PriceKind;
+  if (!findPayable(offer) || !PRICE_KINDS.includes(priceKind)) return null;
   const d = session.customer_details;
   return {
     stripe_session_id: session.id,
@@ -63,11 +61,12 @@ function orderRow(session: Stripe.Checkout.Session, status: Outcome) {
     stripe_subscription: idOf(session.subscription),
     stripe_customer: idOf(session.customer),
     livemode: session.livemode,
+    division: meta.division === "build" ? "build" : "ai",
+    payment_request_id: meta.payment_request || null,
     offer,
     price_kind: priceKind,
     amount_total: session.amount_total ?? 0,
     currency: session.currency ?? "usd",
-    status,
     email: d?.email ?? null,
     name: d?.name ?? null,
     phone: d?.phone ?? null,
@@ -77,13 +76,61 @@ function orderRow(session: Stripe.Checkout.Session, status: Outcome) {
   };
 }
 
-/** Insert once (ON CONFLICT DO NOTHING on stripe_session_id), then read the stored row. */
-async function recordOrder(row: NonNullable<ReturnType<typeof orderRow>>): Promise<OrderRow> {
-  const claim = await db().from("orders").upsert(row, { onConflict: "stripe_session_id", ignoreDuplicates: true });
-  if (claim.error) throw new Error(`orders insert failed for ${row.stripe_session_id}: ${claim.error.message}`);
-  const { data: order, error } = await db().from("orders").select("*").eq("stripe_session_id", row.stripe_session_id).single<OrderRow>();
-  if (error || !order) throw new Error(`orders read failed for ${row.stripe_session_id}: ${error?.message ?? "no row"}`);
+type NewOrder = NonNullable<ReturnType<typeof orderRow>>;
+
+async function readOrder(sessionId: string): Promise<OrderRow> {
+  const { data: order, error } = await db().from("orders").select("*").eq("stripe_session_id", sessionId).single<OrderRow>();
+  if (error || !order) throw new Error(`orders read failed for ${sessionId}: ${error?.message ?? "no row"}`);
   return order;
+}
+
+/** Record a paid order once. The database also applies a refund that got here first. */
+async function recordPaid(row: NewOrder): Promise<OrderRow> {
+  const { error } = await db().rpc("record_paid_order", { o: row });
+  if (error) throw new Error(`orders insert failed for ${row.stripe_session_id}: ${error.message}`);
+  return readOrder(row.stripe_session_id);
+}
+
+/** Record a failed payment once (ON CONFLICT DO NOTHING on stripe_session_id). */
+async function recordFailed(row: NewOrder): Promise<OrderRow> {
+  const { error } = await db().from("orders").upsert({ ...row, status: "payment_failed" }, { onConflict: "stripe_session_id", ignoreDuplicates: true });
+  if (error) throw new Error(`orders insert failed for ${row.stripe_session_id}: ${error.message}`);
+  return readOrder(row.stripe_session_id);
+}
+
+/** A paid session we can't match to something we sell: keep it and tell the owner. */
+async function keepException(session: Stripe.Checkout.Session): Promise<void> {
+  const { offer, price_kind, division, payment_request } = session.metadata ?? {};
+  const { error } = await db()
+    .from("payment_exceptions")
+    .upsert(
+      { stripe_session_id: session.id, reason: "bad_metadata", metadata: { offer, price_kind, division, payment_request }, livemode: session.livemode },
+      { onConflict: "stripe_session_id", ignoreDuplicates: true },
+    );
+  if (error) throw new Error(`payment exception insert failed: ${error.message}`);
+  logEvent("error", { code: "WEBHOOK_BAD_METADATA", step: "record", session_id: session.id, fix: "Resolve it: docs/runbooks/payments.md" });
+  await raiseAlert(`payment_exception:${session.id}`, "payment_exception", session.livemode, {
+    Amount: money(session.amount_total ?? 0, session.currency ?? "usd"),
+    Buyer: session.customer_details?.name,
+    Email: session.customer_details?.email,
+    Offer: offer,
+    Session: session.id,
+    Stripe: stripeLink(session.livemode, idOf(session.payment_intent) ? `payments/${idOf(session.payment_intent)}` : "payments"),
+  });
+}
+
+/** The pay link's request keeps its first order. A second one means the client paid twice. */
+async function checkPaidTwice(order: OrderRow): Promise<void> {
+  if (!order.payment_request_id || order.status !== "paid") return;
+  const { data, error } = await db().from("payment_requests").select("order_id").eq("id", order.payment_request_id).maybeSingle<{ order_id: string | null }>();
+  if (error) throw new Error(`payment request read failed: ${error.message}`);
+  if (!data?.order_id || data.order_id === order.id) return;
+  await raiseAlert(`duplicate_payment:${order.id}`, "duplicate_payment", order.livemode, {
+    Client: order.email,
+    Item: findPayable(order.offer)?.name,
+    Amount: money(order.amount_total, order.currency),
+    Order: order.id,
+  });
 }
 
 /** Missing email settings are an error while email is on: Stripe must retry, not lose the send. */
@@ -106,13 +153,15 @@ export async function onCheckoutSession(session: Stripe.Checkout.Session, eventT
     console.log(`webhook: ${eventType} for ${session.id} is ${session.payment_status}; waiting for async_payment_succeeded`);
     return;
   }
-  const row = orderRow(session, "paid");
-  if (!row) return; // paid, but we can't tell what for: logged for manual follow-up
-  const order = await recordOrder(row);
+  const row = orderRow(session);
+  if (!row) return keepException(session);
+  const order = await recordPaid(row);
+  if (row.stripe_subscription) await syncSubscription(row.stripe_subscription);
   if (order.status !== "paid") {
     logEvent("log", { code: "DELIVERY_SKIPPED_NOT_PAID", step: "delivery", session_id: session.id, offer: order.offer });
     return;
   }
+  await checkPaidTwice(order);
   requireEmailConfig();
   await runSteps(order, [welcomeStep, ownerAlertStep]);
 }
@@ -120,12 +169,20 @@ export async function onCheckoutSession(session: Stripe.Checkout.Session, eventT
 /** checkout.session.async_payment_failed: record it, tell the buyer once and the owner. No access. */
 export async function onCheckoutFailed(session: Stripe.Checkout.Session): Promise<void> {
   if (session.metadata?.site !== SITE) return;
-  const row = orderRow(session, "payment_failed");
-  if (!row) return;
-  const order = await recordOrder(row);
+  const row = orderRow(session);
+  if (!row) return; // nothing was charged
+  const order = await recordFailed(row);
   if (order.status !== "payment_failed") return; // already recorded as paid: never contradict it
+  const retry = order.payment_request_id ? await reopenPayLink(order.payment_request_id) : undefined;
   requireEmailConfig();
-  await runSteps(order, [paymentFailedStep, ownerAlertStep]);
+  await runSteps(order, [paymentFailedStep(retry), ownerAlertStep]);
+}
+
+/** After a failed bank payment the client may use the same pay link again. Returns its address. */
+async function reopenPayLink(id: string): Promise<string | undefined> {
+  const { data, error } = await db().from("payment_requests").update({ stripe_session_id: null }).eq("id", id).eq("status", "open").select("token").maybeSingle<{ token: string }>();
+  if (error) throw new Error(`pay link reopen failed: ${error.message}`);
+  return data ? payUrl(data.token) : undefined;
 }
 
 // ─── Delivery steps ─────────────────────────────────────────────────────────────────────
@@ -156,14 +213,14 @@ const welcomeStep: Step = {
   email: (o) => ({ to: o.email!, ...welcomeEmail(o) }),
 };
 
-const paymentFailedStep: Step = {
+const paymentFailedStep = (retryUrl?: string): Step => ({
   name: "payment_failed",
   stamp: "payment_failed_email_at",
   lease: "payment_failed_email_started_at",
   statuses: ["payment_failed"],
   skip: (o) => buyerCopyHeld(o) ?? (o.email ? null : "no buyer email on the order"),
-  email: (o) => ({ to: o.email!, ...paymentFailedEmail(o) }),
-};
+  email: (o) => ({ to: o.email!, ...paymentFailedEmail(o, retryUrl) }),
+});
 
 const ownerAlertStep: Step = {
   name: "owner_alert",
@@ -216,6 +273,18 @@ async function runStep(order: OrderRow, step: Step): Promise<void> {
   } catch (e) {
     // Release the lease so the retry can go straight away (the idempotency key still dedupes).
     await db().from("orders").update({ [step.lease]: null }).eq("id", order.id);
+    if (e instanceof EmailRejected && step.name !== "owner_alert") {
+      // The buyer's address was refused. A retry can't fix that, so tell the owner instead.
+      logEvent("warn", { code: "BUYER_EMAIL_REFUSED", ...ids, fix: "The owner is alerted to call the buyer" });
+      await raiseAlert(`welcome_undeliverable:${order.id}`, "welcome_undeliverable", order.livemode, {
+        Buyer: order.name,
+        Email: order.email,
+        Phone: order.phone,
+        Item: findPayable(order.offer)?.name,
+        Order: order.id,
+      });
+      return;
+    }
     logEvent("error", { code: "DELIVERY_SEND_FAILED", ...ids, retryable: true, fix: String((e as Error).message).slice(0, 120) });
     throw e;
   }
@@ -237,10 +306,39 @@ async function runSteps(order: OrderRow, steps: Step[]) {
   if (failed.length) throw new Error(`after-payment steps unfinished: ${failed.join(", ")}`);
 }
 
-/** A fully refunded charge marks its order refunded. Partial refunds are left as paid. */
+/**
+ * charge.refunded, full or partial. A one-time payment carries our metadata on the charge; a
+ * monthly one is found through its invoice. A charge that is neither (made by hand in the
+ * Stripe dashboard) isn't ours to track.
+ */
 export async function onChargeRefunded(charge: Stripe.Charge): Promise<void> {
   const pi = idOf(charge.payment_intent);
-  if (!pi || !charge.refunded) return;
-  const { error } = await db().from("orders").update({ status: "refunded" }).eq("stripe_payment_intent", pi);
-  if (error) throw new Error(`orders refund update failed for ${pi}: ${error.message}`);
+  if (!pi || !charge.amount_refunded) return;
+
+  if (charge.metadata?.site !== SITE) {
+    if (!(await onSubscriptionRefund(charge, pi))) logEvent("log", { code: "REFUND_NOT_OURS", step: "refund" });
+    return;
+  }
+
+  const { data: outcome, error } = await db().rpc("record_refund", { pi, live: charge.livemode, cents: charge.amount_refunded, is_full: charge.refunded });
+  if (error) throw new Error(`refund update failed for ${pi}: ${error.message}`);
+  const detail = {
+    Item: findPayable(charge.metadata.offer)?.name,
+    Buyer: charge.billing_details?.email,
+    Refunded: money(charge.amount_refunded, charge.currency),
+    Stripe: stripeLink(charge.livemode, `payments/${pi}`),
+  };
+  if (outcome === "pending") await raiseAlert(`pending_refund:${pi}`, "pending_refund", charge.livemode, detail);
+  if (outcome === "partial") await raiseAlert(`partial_refund:${pi}:${charge.amount_refunded}`, "partial_refund", charge.livemode, detail);
+}
+
+/** charge.dispute.created / charge.dispute.closed */
+export async function onDispute(d: Stripe.Dispute, closed: boolean): Promise<void> {
+  const pi = idOf(d.payment_intent);
+  await raiseAlert(`${closed ? "dispute_closed" : "dispute"}:${d.id}`, closed ? "dispute_closed" : "dispute", d.livemode, {
+    Amount: money(d.amount, d.currency),
+    Reason: d.reason.replaceAll("_", " "),
+    ...(closed ? { Result: d.status } : { "Answer by": d.evidence_details?.due_by ? new Date(d.evidence_details.due_by * 1000).toISOString().slice(0, 10) : null }),
+    Stripe: stripeLink(d.livemode, pi ? `payments/${pi}` : "disputes"),
+  });
 }

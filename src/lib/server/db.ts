@@ -3,6 +3,7 @@
 // See supabase/migrations/20261214173806_orders.sql.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { PriceKind } from "@/lib/payable";
 import { requireSecrets } from "./env";
 
 let client: SupabaseClient | null = null;
@@ -24,8 +25,11 @@ export interface OrderRow {
   stripe_customer: string | null;
   livemode: boolean;
   offer: string;
-  price_kind: "full" | "founding" | "installment";
+  division: "ai" | "build";
+  price_kind: PriceKind;
+  payment_request_id: string | null;
   amount_total: number;
+  amount_refunded: number;
   currency: string;
   status: "paid" | "refunded" | "payment_failed";
   email: string | null;
