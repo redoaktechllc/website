@@ -1,7 +1,8 @@
 ---
 // TODO(legal): owner and attorney review before live payments. Plain-English draft from BRAIN
 // payment and refund rules (02 Offers/Offer Ladder & Pricing.md), D20 and D24, and the portal plan
-// (docs/designs/client-portal-and-growth.md). Prices come from src/lib/offers.ts only.
+// (docs/designs/client-portal-and-growth.md). Owner approved the defaults 2026-12-24. Still open:
+// governing law and venue (state of formation), plus attorney review. Prices come from src/lib/offers.ts only.
 import LegalPage from "@/components/site/LegalPage.astro";
 import { site } from "@/lib/site";
 import { offer, usd, FOUNDING_ENDS } from "@/lib/offers";
@@ -23,7 +24,7 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
   title="Terms"
   description="The terms for using redoakllc.tech, your Red Oak account, and buying Red Oak programs, sessions and subscriptions."
   path="/legal/terms"
-  updated="December 20, 2026"
+  updated="December 24, 2026"
   draft
 >
   <p>
@@ -31,12 +32,12 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
     by {site.legalName} ("Red Oak", "we", "us"). By using the site, creating an account or buying, you agree to them. If
     you don't agree, please don't use the site.
   </p>
-  <p>Effective date: December 20, 2026. <span class="todo">TODO(owner): confirm the effective date.</span></p>
+  <p>Effective date: December 24, 2026.</p>
 
   <h2>Your account</h2>
   <ul>
     <li>
-      Anyone 16 or older can create a free account with their email. <span class="todo">TODO(owner): confirm the minimum age.</span>
+      Anyone 16 or older can create a free account with their email. You must be 18 or older to buy.
     </li>
     <li>
       You sign in with a link we email you. There's no password. Keep your email account secure, because anyone who can
@@ -96,9 +97,10 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
       We charge the card you used at checkout on the same date each month.
     </div>
     <div class="mt-[13px]">
-      <strong>Cancel any time</strong> in Stripe's billing portal (linked from your account), or by emailing
-      <a href={`mailto:${site.email}`}>{site.email}</a>. Cancelling stops the next payment. You keep access until the end
-      of the month you've paid for. We don't refund partial months.
+      <strong>Cancel any time</strong> by emailing <a href={`mailto:${site.email}`}>{site.email}</a>, or in
+      Stripe's billing portal when your account shows a billing link. Cancelling stops the next payment. You keep access until the end
+      of the month you've paid for. If you cancel before your first session, we refund
+      your first month in full. After that, we don't refund partial months.
     </div>
   </div>
   <ul>
@@ -111,12 +113,15 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
       and then pause until the payment goes through.
     </li>
     <li>
-      If the price changes, we'll email you before the change and before you're charged the new price, so you can cancel
-      first. <span class="todo">TODO(legal): confirm the notice period (for example 30 days).</span>
+      If the price changes, we'll email you at least 30 days before you're charged the new price, so you can cancel first.
     </li>
     <li>
       {circle.name} ({usd(circle.full ?? 0)} a month), once it opens, works the same way: it renews monthly until you
-      cancel, and you can cancel any time in the billing portal.
+      cancel, and you can cancel any time in the same ways.
+    </li>
+    <li>
+      AI Partner retainers and website care plans also renew monthly until cancelled. AI Partner retainers have a 3-month
+      minimum. The price and terms are in your written agreement.
     </li>
   </ul>
 
@@ -132,7 +137,7 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
     </li>
     <li>
       Gift refunds follow our <a href="/legal/refunds">refund policy</a>.
-      <span class="todo">TODO(owner): say whether an unused gift expires.</span>
+      Unused gifts don't expire.
     </li>
   </ul>
 
@@ -140,8 +145,8 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
   <p>
     {jumpstart.name}, {buildIt.name} and gifted programs include lifetime access to that program's lessons in the Red Oak
     portal. "Lifetime" means for as long as Red Oak offers the portal. It doesn't mean your lifetime or Red Oak's. Lessons
-    may be updated, reorganized or replaced over time. If we ever close the portal, we'll email you in advance so you can
-    save your notes. <span class="todo">TODO(owner): confirm this definition and the notice period (for example 90 days).</span>
+    may be updated, reorganized or replaced over time. If we ever close the portal, we'll email you at least 90 days
+    in advance so you can save your notes.
   </p>
   <p>
     Access ends if the purchase is refunded or the payment is reversed. Subscription access lasts only while the
@@ -155,11 +160,12 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
     <li>Sessions are held online by video call or by phone.</li>
     <li>You can reschedule any session with at least 24 hours' notice.</li>
     <li>
-      <span class="todo">TODO(owner): late cancellations and no-shows (is the session counted as used?), how long to wait for a late arrival, and what happens if Red Oak cancels.</span>
+      If you cancel or reschedule with less than 24 hours' notice, or miss a session, it counts as used. We wait 15
+      minutes for a late arrival before counting the session as missed.
     </li>
+    <li>If Red Oak has to cancel, you choose: a new time, or a refund for that session.</li>
     <li>
-      Sessions may be recorded for your own notes only with your permission.
-      <span class="todo">TODO(owner): confirm the recording practice.</span>
+      We record a session only with your permission, and only for your own notes.
     </li>
   </ul>
 
@@ -215,20 +221,18 @@ const foundingEnds = new Date(`${FOUNDING_ENDS}T12:00:00Z`).toLocaleDateString("
     error-free. To the fullest extent the law allows, Red Oak isn't liable for indirect or consequential losses (such as
     lost profits or data), and our total liability for any claim is limited to the amount you paid us in the 12 months
     before it. Some places don't allow these limits, so they may not all apply to you.
-    <span class="todo">TODO(legal): review the warranty disclaimer and liability cap.</span>
   </p>
 
   <h2>Governing law and disputes</h2>
   <p>
-    If you have a problem, please email us first and we'll try to sort it out.
-    <span class="todo">TODO(owner): which state's law governs these terms and where disputes are heard (the state where Red Oak Tech LLC was formed?).</span>
+    If you have a problem, please email us first and we'll try to sort it out. Nothing in
+    these terms takes away rights your state's law gives you.
   </p>
 
   <h2>Changes</h2>
   <p>
     We may update these terms. We'll change the date at the top, and for significant changes we'll email account holders
     before they take effect. The terms in place when you bought apply to that purchase.
-    <span class="todo">TODO(legal): confirm.</span>
   </p>
 
   <h2>Contact</h2>
