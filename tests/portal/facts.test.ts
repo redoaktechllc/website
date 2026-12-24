@@ -1,7 +1,7 @@
 // loadFacts(): reads only granted columns, filters to the caller, maps failures to stable codes.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { COLUMNS, cleanDisplayName, loadFacts, saveDisplayName } from "@/lib/portal/facts";
+import { COLUMNS, cleanDisplayName, loadFacts, parsePlan, saveDisplayName } from "@/lib/portal/facts";
 import { portalState } from "@/lib/portal/state";
 
 // Granted to `authenticated` in 20261220120000_portal_foundation.sql. A select outside these fails.
@@ -13,6 +13,8 @@ const GRANTED: Record<string, string[]> = {
   lessons: ["slug", "level", "title", "sort_order", "access", "published", "homework_count"],
   progress: ["user_id", "lesson_slug", "item", "completed_at"],
   level_signoffs: ["user_id", "level", "signed_by", "signed_at"],
+  // 20261223160000_learning_plans.sql
+  learning_plans: ["user_id", "path", "start", "rationale", "follow_up", "intake_version", "updated_at"],
 };
 
 const UID = "u-1";
@@ -31,6 +33,7 @@ function fakeClient(opts: { session?: boolean; userError?: unknown; data?: Data;
     lessons: [{ slug: "how-ai-works", level: "1", title: "How AI works", sort_order: 1, access: "free", homework_count: 3 }],
     progress: [{ lesson_slug: "how-ai-works" }, { lesson_slug: "how-ai-works" }],
     level_signoffs: [],
+    learning_plans: null,
     ...opts.data,
   };
   const result = (name: string) => Promise.resolve({ data: opts.errors?.[name] ? null : data[name], error: opts.errors?.[name] ?? null });
@@ -105,6 +108,24 @@ describe("loadFacts", () => {
     const denied = await loadFacts(fakeClient({ errors: { lessons: { code: "42501", message: "permission denied for table lessons" } } }).client);
     expect(denied).toMatchObject({ kind: "error", error: { code: "PERMISSION_DENIED" } });
     for (const call of warn.mock.calls) expect(String(call[0])).not.toMatch(/does not exist|permission denied|Failed to fetch|@/);
+  });
+
+  it("passes the plan on, and falls back to the default path when it can't be read", async () => {
+    const row = { path: ["how-ai-works"], start: "how-ai-works", rationale: "r", follow_up: [], intake_version: 2 };
+    const ok = await loadFacts(fakeClient({ data: { learning_plans: row } }).client);
+    expect(ok).toMatchObject({ kind: "ok", facts: { plan: { path: ["how-ai-works"], start: "how-ai-works", intakeVersion: 2 } } });
+    quiet();
+    const missing = await loadFacts(fakeClient({ errors: { learning_plans: { code: "PGRST205", message: "no such table" } } }).client);
+    if (missing.kind !== "ok") throw new Error(missing.kind);
+    expect(missing.facts.plan).toBeNull();
+    expect(portalState(missing.facts).currentLesson).toBe("how-ai-works");
+  });
+
+  it("drops malformed plan data instead of throwing", () => {
+    for (const bad of [null, "x", {}, { path: "how-ai-works" }]) expect(parsePlan(bad)).toBeNull();
+    const plan = parsePlan({ path: ["a", 1], start: 3, rationale: null, intake_version: "2",
+      follow_up: [null, { key: "k", question: "q", kind: "single" }, { key: "t", question: "q", kind: "text", extra: 1 }] });
+    expect(plan).toEqual({ path: ["a"], start: null, rationale: null, intakeVersion: null, followUp: [{ key: "t", question: "q", kind: "text" }] });
   });
 
   it("flags a missing profile and a missing client", async () => {
