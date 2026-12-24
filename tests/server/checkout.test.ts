@@ -79,7 +79,6 @@ describe("form mode (no JavaScript)", () => {
   it.each([
     ["coaching-session", "payment", 7500],
     ["weekly-coaching", "subscription", 26000],
-    ["cohort", "payment", 29700],
   ])("pricing card %s is paid first: %s, %i cents", async (slug, mode, cents) => {
     const res = await post({ offer: slug, kind: "full" });
     expect(res.status).toBe(303);
@@ -87,6 +86,11 @@ describe("form mode (no JavaScript)", () => {
     expect(created[0].mode).toBe(mode);
     expect(created[0].line_items[0].price_data.unit_amount).toBe(cents);
     expect(created[0].line_items[0].price_data.recurring).toEqual(mode === "subscription" ? { interval: "month" } : undefined);
+  });
+
+  it("doesn't sell the group while it's a waitlist", async () => {
+    await post({ offer: "cohort" });
+    expect(created).toHaveLength(0);
   });
 
   it("sends call-first offers back to /ai", async () => {

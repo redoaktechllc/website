@@ -171,14 +171,14 @@ describe("paid checkout", () => {
     expect(ownerMail()).toHaveLength(1);
   });
 
-  // protects: draft copy never reaches a real buyer; the owner still hears about it
-  it("live order: welcome held (unstamped) until the copy is approved, owner alert sent", async () => {
+  // protects: real buyers get their booking link now that the copy is approved (2026-12-24)
+  it("live order: welcome and owner alert both sent", async () => {
     const res = await call(signedRequest(event("checkout.session.completed", checkoutSession({ livemode: true }))));
     expect(res.status).toBe(200);
-    expect(buyerMail()).toHaveLength(0);
+    expect(buyerMail()).toHaveLength(1);
     expect(ownerMail()).toHaveLength(1);
-    expect(ownerMail()[0].body.text).toContain("HELD until the welcome copy is approved");
-    expect(fake.orders[0].welcome_email_at).toBeNull();
+    expect(ownerMail()[0].body.text).not.toContain("HELD");
+    expect(fake.orders[0].welcome_email_at).not.toBeNull();
   });
 
   it("a refunded order gets no welcome", async () => {

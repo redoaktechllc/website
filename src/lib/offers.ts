@@ -137,14 +137,13 @@ export const offers: Offer[] = [
       "4 weeks, one 90-minute live group call a week",
       "8 to 12 seats",
       "Runs with at least 6 people; otherwise a full refund",
-      "We email you the start date once it's set",
-      "A free 20-minute welcome call, booked right after you pay",
+      "No start date yet: join the waitlist on a free 20-minute call",
     ],
-    action: "Join the group",
-    // Pay first (owner, 2026-12-24). The group has no session to pick, so the buyer books the
-    // included 20-minute call. TODO(T3/E1): the 12-seat cap, cohort_id and dates aren't enforced
-    // in code yet: the owner alert says to count seats, and to set start back to "waitlist" at 12.
-    start: "buy",
+    action: "Join the waitlist",
+    // Waitlist until there's a start date (owner, 2026-12-24). To sell it, set start to "buy":
+    // buyers then pay first and book the included 20-minute call. TODO(T3/E1): the 12-seat cap,
+    // cohort_id and dates aren't enforced in code.
+    start: "waitlist",
     paidBooking: "https://cal.com/redoaktech/clarity-call",
     paidBookingFor: "welcome call",
   },
