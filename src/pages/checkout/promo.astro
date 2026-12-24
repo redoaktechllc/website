@@ -1,0 +1,17 @@
+---
+// /checkout/promo: the $75 session's checkout with Stripe's promo code box, for the owner to check
+// live orders with a one-use 100%-off code. Unlisted and noindex: nothing links here, and the
+// page gives nothing away without a code made in Stripe.
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import BuyButton from "@/components/site/BuyButton.astro";
+import { offer } from "@/lib/offers";
+
+const session = offer("coaching-session");
+---
+
+<Base title="Have a promo code?" description="Check out with a promo code." path="/checkout/promo" noindex>
+  <PageHero title="Have a promo code?" lede={`This is the checkout for one ${session.name}. Enter your code on the payment form, then pick a time.`}>
+    <div class="mt-[34px] max-w-[20rem]"><BuyButton offer={session} primary promo /></div>
+  </PageHero>
+</Base>
