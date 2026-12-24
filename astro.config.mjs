@@ -67,6 +67,8 @@ export default defineConfig({
       OWNER_ALERT_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       // "false" stops every payment email; steps stay unstamped so a replay sends them later.
       PAYMENTS_EMAIL_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Password for /api/payments/admin (pay links, replay, reports): 32+ random characters.
+      PAYMENTS_ADMIN_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Stripe publishable key (pk_test_… on Preview). Set → buy buttons open Embedded Checkout
       // on our page; unset → the plain form posts and redirects to Stripe-hosted Checkout.
       PUBLIC_STRIPE_PUBLISHABLE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),

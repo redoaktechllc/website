@@ -16,7 +16,8 @@ export type SecretName =
   | "OWNER_ALERT_EMAIL"
   | "PAYMENTS_EMAIL_ENABLED"
   | "CAL_WEBHOOK_SECRET"
-  | "PORTAL_SIGNUP_ENABLED";
+  | "PORTAL_SIGNUP_ENABLED"
+  | "PAYMENTS_ADMIN_SECRET";
 
 /** The names in `names` that are not set. */
 export function missing(names: SecretName[]): SecretName[] {
@@ -58,3 +59,6 @@ export const checkoutEnabled = () =>
 
 /** The owner's alert inbox (OWNER_ALERT_EMAIL). */
 export const getOwnerAlertEmail = () => getSecret("OWNER_ALERT_EMAIL")?.trim() || undefined;
+
+/** True when this deployment's Stripe key charges real cards. */
+export const liveMode = () => /^(sk|rk)_live_/.test(getSecret("STRIPE_SECRET_KEY") ?? "");

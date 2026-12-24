@@ -22,4 +22,5 @@ jobs:
         run: |
           node .claude/scripts/astro-check-deps.mjs
           ./node_modules/.bin/astro check
+      - run: npm test
       - run: npm run build

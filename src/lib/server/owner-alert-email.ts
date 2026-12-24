@@ -1,7 +1,7 @@
 // The owner's alert for every recorded order (plan §6 "Delivery steps" → Owner alert). Internal,
 // so it carries the buyer's details and the action the owner has to take. Plain and scannable.
 
-import { offers } from "@/lib/offers";
+import { findPayable } from "@/lib/payable";
 import type { OrderRow } from "./db";
 import { esc } from "./email-layout";
 import { money, WELCOME_COPY_APPROVED } from "./welcome-email";
@@ -20,6 +20,8 @@ type AlertOrder = Pick<
   | "phone"
   | "stripe_payment_intent"
   | "stripe_session_id"
+  | "stripe_subscription"
+  | "payment_request_id"
   | "gift_recipient_name"
   | "gift_recipient_email"
   | "gift_message"
@@ -29,7 +31,14 @@ function nextAction(order: AlertOrder): string[] {
   if (order.status === "payment_failed") {
     return ["The payment failed. No access was granted. The buyer was sent a 'try again' email with the offer link."];
   }
-  const offer = offers.find((o) => o.slug === order.offer);
+  const offer = findPayable(order.offer);
+  if (order.price_kind === "final") return ["Paid in full. Close out the project."];
+  if (order.price_kind === "deposit") {
+    return [
+      "Email the client within 1 business day to schedule the kickoff.",
+      `On delivery, make the final payment link: npm run payments -- final --deposit ${order.payment_request_id ?? "<deposit link id>"}`,
+    ];
+  }
   if (order.offer === "gift") {
     return [
       "Issue the printable gift certificate to the BUYER within 1 business day.",
@@ -43,12 +52,12 @@ function nextAction(order: AlertOrder): string[] {
 }
 
 export function ownerAlertEmail(order: AlertOrder) {
-  const offerName = offers.find((o) => o.slug === order.offer)?.name ?? order.offer;
+  const offerName = findPayable(order.offer)?.name ?? order.offer;
   const amount = money(order.amount_total, order.currency);
   const failed = order.status === "payment_failed";
   const mode = order.livemode ? "" : " [TEST]";
   const subject = `${failed ? "Payment failed" : "New order"}: ${offerName} ${amount}${mode}`;
-  const dash = `https://dashboard.stripe.com/${order.livemode ? "" : "test/"}${order.stripe_payment_intent ? `payments/${order.stripe_payment_intent}` : "payments"}`;
+  const dash = `https://dashboard.stripe.com/${order.livemode ? "" : "test/"}${order.stripe_subscription ? `subscriptions/${order.stripe_subscription}` : order.stripe_payment_intent ? `payments/${order.stripe_payment_intent}` : "payments"}`;
   const welcome = failed
     ? "Welcome email: not sent (payment failed)."
     : order.livemode && !WELCOME_COPY_APPROVED
@@ -57,7 +66,7 @@ export function ownerAlertEmail(order: AlertOrder) {
 
   const rows: [string, string][] = [
     ["Offer", offerName],
-    ["Amount", `${amount} (${order.price_kind} price)`],
+    ["Amount", `${amount} (${order.price_kind === "deposit" || order.price_kind === "final" ? `${order.price_kind} payment` : order.price_kind === "installment" ? "payment 1 of 2" : `${order.price_kind} price`}${order.stripe_subscription ? ", monthly" : ""})`],
     ["Buyer", order.name ?? "(no name)"],
     ["Email", order.email ?? "(missing)"],
     ["Phone", order.phone ?? "(none)"],
@@ -72,9 +81,6 @@ export function ownerAlertEmail(order: AlertOrder) {
     ["Stripe", dash],
   ];
   const actions = [...nextAction(order), welcome];
-  // TODO: a secure resend link arrives with /api/admin (#8a). Until then, resend by clearing the
-  // step's stamp in Supabase and replaying the event from the Stripe dashboard (runbook).
-
   const text = [subject, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", "To do:", ...actions.map((a) => `- ${a}`)].join("\n");
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#17161A">
 <p style="margin:0 0 12px;font-size:16px;font-weight:bold;color:${failed ? "#AF1420" : "#17161A"}">${esc(subject)}</p>

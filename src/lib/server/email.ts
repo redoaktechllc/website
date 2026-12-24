@@ -30,6 +30,9 @@ export interface Email {
   replyTo?: string;
 }
 
+/** Resend refused this email for good (a malformed or blocked address). Retrying can't help. */
+export class EmailRejected extends Error {}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Send one email. Retries 429 and 5xx; throws on anything else, naming the status. Returns the Resend id. */
@@ -65,6 +68,7 @@ export async function sendEmail(email: Email, opts: { backoffMs?: number; timeou
       .then((b: { name?: string }) => b?.name ?? "")
       .catch(() => "");
     last = `${res.status}${name ? ` ${name}` : ""}`;
+    if (res.status === 422) throw new EmailRejected(`Resend send failed: ${last}`);
     const retryable = res.status === 429 || res.status >= 500;
     if (!retryable || attempt === ATTEMPTS) break;
     await sleep(backoff * attempt);

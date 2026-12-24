@@ -9,37 +9,48 @@
 //     waitlist are refused.
 //   - Founding price while isFoundingActive(): on until 2027-01-31 or until the manual
 //     foundingOpen switch is off. Otherwise full price.
-//   - Build It With AI's 2 × $1,050 plan exists only at full price. It is not sold online
-//     yet (TODO: task 3.2, needs a 2-payment subscription), so "installment" is refused.
+//   - Build It With AI's 2 × $1,050 plan, deposits and call-first offers are paid through a
+//     private pay link (src/lib/server/requests.ts), never from a public button.
 
 import { isFoundingActive, offers, type Offer } from "./offers";
+import type { Division, Part, PriceKind } from "./payable";
 
-export type PriceKind = "full" | "founding" | "installment";
+export type { PriceKind };
 
 export interface CheckoutPlan {
-  offer: Offer;
+  offer: Pick<Offer, "slug" | "name" | "pitch">;
+  division: Division;
+  part: Part;
   priceKind: PriceKind;
-  /** What Stripe charges, in cents. */
+  /** What Stripe charges, in cents: once, or every month when `recurring`. */
   amountCents: number;
+  recurring: boolean;
+  /** Lower monthly price for the first months of a founding retainer. */
+  introCents: number | null;
+  /** Full price before splitting into deposit and final. */
+  totalCents: number;
   /** Stable Stripe Product id for this offer, so the Stripe dashboard reports sales per offer. */
   productId: string;
   /** Gift purchases collect the recipient on Stripe's page. */
   isGift: boolean;
+  /** Set when the buyer came from a private pay link (payment_requests.id). */
+  requestId?: string;
 }
 
 export type CheckoutResult = { ok: true; plan: CheckoutPlan } | { ok: false; reason: string };
 
 /** Stripe Product id for an offer, e.g. "redoak_ai_power_session". Never change one once live. */
-export const productIdFor = (slug: string) => `redoak_ai_${slug.replace(/[^a-z0-9]+/gi, "_").toLowerCase()}`;
+export const productIdFor = (slug: string, division: Division = "ai") =>
+  `redoak_${division}_${slug.replace(/[^a-z0-9]+/gi, "_").toLowerCase()}`;
 
-/** Offers that can be bought on the site right now. */
-export const buyableOffers = () => offers.filter((o) => o.start === "buy" && !o.per && o.full !== null);
+/** Offers that can be bought on the site right now. A monthly offer works too once its `start` is "buy". */
+export const buyableOffers = () => offers.filter((o) => o.start === "buy" && o.full !== null);
 
 export function planCheckout(slug: unknown, kind: unknown = "", now: Date = new Date()): CheckoutResult {
   if (typeof slug !== "string" || !slug) return { ok: false, reason: "missing offer" };
   const offer = buyableOffers().find((o) => o.slug === slug);
   if (!offer) return { ok: false, reason: `offer not sold online: ${slug}` };
-  if (kind === "installment") return { ok: false, reason: "installments are not sold online yet" };
+  if (kind === "installment") return { ok: false, reason: "installments are paid through a pay link" };
   if (kind !== "" && kind !== undefined && kind !== null && kind !== "full" && kind !== "founding") {
     return { ok: false, reason: `unknown price kind: ${String(kind)}` };
   }
@@ -48,12 +59,21 @@ export function planCheckout(slug: unknown, kind: unknown = "", now: Date = new 
   const founding = isFoundingActive(now) && offer.founding !== undefined;
   const dollars = founding ? offer.founding! : offer.full!;
 
+  const recurring = !!offer.per;
+  const cents = Math.round(dollars * 100);
+  const monthly = recurring ? Math.round(offer.full! * 100) : cents;
+
   return {
     ok: true,
     plan: {
       offer,
+      division: "ai",
+      part: recurring ? "monthly" : "full",
       priceKind: founding ? "founding" : "full",
-      amountCents: Math.round(dollars * 100),
+      amountCents: monthly,
+      recurring,
+      introCents: recurring && founding ? cents : null,
+      totalCents: monthly,
       productId: productIdFor(offer.slug),
       isGift: offer.slug === "gift",
     },

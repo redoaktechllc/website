@@ -1,0 +1,80 @@
+---
+// /pay/<token>: a private pay link the owner sends after a call. Shows what was agreed and the
+// exact terms, then uses the same checkout as the site's buy buttons (/api/checkout).
+// The address is the key, so this page is never indexed, cached or sent to analytics.
+//
+// TODO(copy): wording not yet in an approved copy deck.
+import { PUBLIC_STRIPE_PUBLISHABLE_KEY } from "astro:env/client";
+import Base from "@/layouts/Base.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import CheckoutDialog from "@/components/islands/CheckoutDialog.tsx";
+import { dollars, findPayable, termsFor } from "@/lib/payable";
+import { site } from "@/lib/site";
+import { cta } from "@/lib/ui";
+import { checkoutEnabled } from "@/lib/server/env";
+import { logEvent } from "@/lib/server/problem";
+import { findRequest, requestState } from "@/lib/server/requests";
+
+export const prerender = false;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+// Not "no-referrer": that makes browsers send "Origin: null" with the form, which checkout refuses.
+Astro.response.headers.set("Referrer-Policy", "same-origin");
+
+let view: { kind: "open" | "paid" | "expired" | "void" | "missing" | "error"; name?: string } = { kind: "missing" };
+let request: Awaited<ReturnType<typeof findRequest>> = null;
+try {
+  request = checkoutEnabled() ? await findRequest(Astro.params.token) : null;
+  const item = request && findPayable(request.item);
+  if (request && item) view = { kind: requestState(request), name: item.name };
+} catch (e) {
+  logEvent("error", { code: "PAY_PAGE_FAILED", step: "pay", retryable: true, fix: String((e as Error).message).slice(0, 120) });
+  view = { kind: "error" };
+}
+if (view.kind === "missing") Astro.response.status = 404;
+if (view.kind === "error") Astro.response.status = 503;
+
+const email = { label: `Email ${site.email}`, href: `mailto:${site.email}` };
+const call = { label: `Or call ${site.phoneDisplay}`, href: site.phoneHref };
+const messages = {
+  open: ["", ""],
+  paid: ["This is already paid.", `Your payment for ${view.name} went through. There's nothing else to do here.`],
+  expired: ["This link has expired.", "Nothing was charged. Ask Giancarlo for a new one and he'll send it over."],
+  void: ["This link was replaced.", "Nothing was charged. Check for a newer link from Giancarlo, or ask him to resend it."],
+  missing: ["We couldn't find this payment.", "Check that you copied the whole link, or ask Giancarlo to resend it."],
+  error: ["Something went wrong on our side.", "Nothing was charged. Please try again in a minute."],
+} as const;
+const [title, text] = messages[view.kind];
+const partLabel = { full: "", monthly: "Monthly plan", installment: "Payment 1 of 2", deposit: "Deposit", final: "Final payment" } as const;
+const key = PUBLIC_STRIPE_PUBLISHABLE_KEY?.startsWith("pk_") ? PUBLIC_STRIPE_PUBLISHABLE_KEY : "";
+---
+
+<Base title={view.kind === "open" ? `Pay for ${view.name}` : title} description="A private Red Oak payment link." path="/pay" noindex analytics={false}>
+  {
+    view.kind === "open" && request ? (
+      <PageHero title={view.name!} lede={findPayable(request.item)!.pitch}>
+        <div slot="aside" class="rounded-[13px] border border-line bg-white p-[21px] shadow-soft lg:p-[34px]">
+          {partLabel[request.part] && <p class="text-sm font-medium text-ink-70">{partLabel[request.part]}</p>}
+          <p class="mt-[8px] font-heading text-[2.625rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums">
+            {dollars(request.intro_cents ?? request.amount_cents)}{request.part === "monthly" && <span class="ml-[3px] text-base font-semibold text-ink-70">/mo</span>}
+          </p>
+          <p class="mt-[13px] text-[0.9375rem] leading-[1.5] text-pretty text-ink-70">
+            {termsFor({ slug: request.item, part: request.part, amountCents: request.amount_cents, introCents: request.intro_cents, totalCents: request.total_cents })}
+          </p>
+          <form id="pay-link" method="post" action="/api/checkout" class="mt-[21px]">
+            <input type="hidden" name="request" value={request.token} />
+            <button type="submit" data-primary-cta class:list={[cta, "w-full cursor-pointer"]}>
+              Pay {dollars(request.intro_cents ?? request.amount_cents)}
+            </button>
+          </form>
+          {key && <CheckoutDialog client:idle formId="pay-link" publishableKey={key} offerName={view.name!} />}
+          <p class="mt-[13px] text-sm text-pretty text-ink-70">
+            Secure checkout by Stripe. Questions first? Call <a href={site.phoneHref} class="whitespace-nowrap underline underline-offset-4">{site.phoneDisplay}</a>.
+          </p>
+        </div>
+      </PageHero>
+    ) : (
+      <PageHero title={title} lede={text} cta={email} secondary={call} />
+    )
+  }
+</Base>

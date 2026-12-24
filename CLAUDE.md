@@ -37,7 +37,7 @@ Facts you'll use constantly (verify in BRAIN if in doubt): legal name **Red Oak 
 
 ## Tech stack
 **Astro 7** (static output) + **React islands** (`@astrojs/react`) + **Tailwind v4** (`@tailwindcss/vite`) + **shadcn/ui** (Base UI primitives, `base-nova` style; `src/components/ui/`). Ships zero JS except React islands (today only the contact form); the header menu uses a small inline script. Hosted on Vercel (preset Astro, output `dist`).
-- **Payments:** Phase 2 = buy buttons link to Stripe **Payment Links** (no server code). Phase 3 = add `@astrojs/vercel`, keep pages prerendered, add only `/api/checkout` (Checkout Sessions) and `/api/stripe-webhook` (signature verified, idempotent). Card data never touches our pages.
+- **Payments:** buy buttons and private pay links (`/pay/<token>`, made with `npm run payments`) both go through `/api/checkout` (Stripe Checkout) and `/api/stripe-webhook` (signature verified, idempotent), then Supabase and Resend. Card data never touches our pages. Everything chargeable: `src/lib/payable.ts`. How it works and setup: `docs/runbooks/payments.md`.
 - Booking: Cal.com embed · Email list: Kit forms · Workshops: Luma or Kit · Analytics: Vercel Web Analytics (`book_click`, `buy_click`, `signup`) · Fallback "ask a question" form: Web3Forms island.
 - Upgraded Astro 5 → 7 on 2026-12-20 (security advisories, see the Log). Astro 7 / Vite 8 notes: `astro.config.mjs` sets `compressHTML: true`, a `cssTarget`, and the client file names through `vite.environments.client` + `rolldownOptions`; keep an amount and its unit on one line in `.astro` markup (a line break between them renders as a space).
 

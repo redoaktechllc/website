@@ -27,7 +27,7 @@ export function checkoutSession(overrides: Record<string, unknown> = {}) {
 }
 
 export function refundedCharge(paymentIntent: string, overrides: Record<string, unknown> = {}) {
-  return { id: `ch_test_${++seq}`, object: "charge", payment_intent: paymentIntent, refunded: true, ...overrides };
+  return { id: `ch_test_${++seq}`, object: "charge", livemode: false, payment_intent: paymentIntent, amount: 49700, amount_refunded: 49700, currency: "usd", refunded: true, metadata: { site: "redoakllc.tech", offer: "jumpstart" }, ...overrides };
 }
 
 export function event(type: string, object: unknown) {

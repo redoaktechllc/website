@@ -3,14 +3,15 @@
 // Nothing here grants anything; the webhook records and delivers the order.
 
 import type Stripe from "stripe";
-import { offers, type Offer } from "@/lib/offers";
+import { findPayable, type Payable } from "@/lib/payable";
 
 export type SuccessState =
-  | { kind: "paid"; offer: Offer; booking: string }
-  | { kind: "paid_no_event"; offer: Offer }
-  | { kind: "paid_gift"; offer: Offer }
-  | { kind: "processing"; offer: Offer }
-  | { kind: "unconfirmed"; offer: Offer | null };
+  | { kind: "paid"; offer: Payable; booking: string }
+  | { kind: "paid_no_event"; offer: Payable }
+  | { kind: "paid_gift"; offer: Payable }
+  | { kind: "paid_final"; offer: Payable }
+  | { kind: "processing"; offer: Payable }
+  | { kind: "unconfirmed"; offer: Payable | null };
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 
@@ -27,13 +28,15 @@ export async function successState(
     return { kind: "unconfirmed", offer: null };
   }
 
-  const offer = offers.find((o) => o.slug === session.metadata?.offer) ?? null;
-  if (session.metadata?.site !== "redoakllc.tech" || session.mode !== "payment" || !offer) return { kind: "unconfirmed", offer };
+  const offer = findPayable(session.metadata?.offer) ?? null;
+  if (session.metadata?.site !== "redoakllc.tech" || !offer) return { kind: "unconfirmed", offer };
   if (session.status !== "complete") return { kind: "unconfirmed", offer };
 
   if (session.payment_status === "unpaid") return { kind: "processing", offer };
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return { kind: "unconfirmed", offer };
 
+  // The final 50% closes finished work: there is nothing left to book.
+  if (session.metadata?.price_kind === "final") return { kind: "paid_final", offer };
   if (offer.slug === "gift") return { kind: "paid_gift", offer };
   if (offer.paidBooking) return { kind: "paid", offer, booking: offer.paidBooking };
   return { kind: "paid_no_event", offer };
