@@ -275,7 +275,7 @@ export const homeC = {
     link: { label: "See what it costs", href: "#pricing" },
   },
   pricingHeading: "Start small. Keep going if it helps.",
-  pricingNote: "Pay online, then pick your time. Not sure yet? The free 20-minute call is included with all three.",
+  pricingNote: "Pay online, then pick your time. Not sure yet? Start with the free 20-minute call.",
   how: {
     heading: "How it works",
   },
@@ -327,6 +327,6 @@ export const pricingValue: Record<string, { value: string; assurance?: string }>
   },
   cohort: {
     value: `Six hours of live coaching over four weeks, under ${usd(Math.ceil(cohortOffer.full! / 4))} a week.`,
-    assurance: "Full refund if the group doesn't fill.",
+    assurance: "Nothing to pay now.",
   },
 };

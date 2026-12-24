@@ -2,18 +2,17 @@
 // delivery"): the welcome after a paid checkout, and "your payment didn't go through" after an
 // async failure. Branded layout: email-layout.ts.
 //
-// TODO(copy): every subject and sentence below is a DRAFT. The copy deck for approval is
-// `07 Operations/09 Agent Inbox/2026-12-20 claude copy - Welcome email copy deck.md` in the
-// vault. Until the owner approves it and WELCOME_COPY_APPROVED is true, fulfill.ts sends these
-// only for test-mode orders; live orders stay unstamped and go out on a replay after approval.
+// Wording approved by the owner on 2026-12-24 (vault: `07 Operations/09 Agent Inbox/2026-12-20
+// claude copy - Welcome email copy deck.md`). While WELCOME_COPY_APPROVED is false, fulfill.ts
+// sends these only for test-mode orders; live orders stay unstamped and go out on a replay.
 
 import { findPayable, FOUNDING_RETAINER_MONTHS } from "@/lib/payable";
 import { site } from "@/lib/site";
 import type { OrderRow } from "./db";
 import { renderBrandedEmail, type BrandedEmail } from "./email-layout";
 
-/** Flip to true once the owner approves the copy deck. Gates live-mode buyer emails. */
-export const WELCOME_COPY_APPROVED = false;
+/** The owner approved the copy (2026-12-24). Gates live-mode buyer emails. */
+export const WELCOME_COPY_APPROVED: boolean = true;
 
 export const money = (cents: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
