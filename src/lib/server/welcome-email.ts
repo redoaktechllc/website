@@ -49,6 +49,11 @@ const perOffer: Record<string, { subject: string; expect: string; bring?: string
     expect: "Four 60-minute sessions, one on one, every billing month, plus your own playbook of prompts and setups.",
     bring: "Bring one real task you want AI to help with. We'll start there.",
   },
+  cohort: {
+    subject: "You're in: AI Journey Live",
+    expect: "Four weeks, one 90-minute live group call a week. We'll email you the start date once it's set. The group runs with at least 6 people; if it doesn't fill, you get a full refund.",
+    bring: "Use the welcome call to tell us what you want to get out of the four weeks.",
+  },
   jumpstart: {
     subject: "Welcome to your AI Jumpstart",
     expect: "Three 60-minute sessions over three weeks: setup and safety, everyday power uses, then your own project. You keep a custom AI playbook and get 14 days of email and text support.",
@@ -102,7 +107,7 @@ export function welcomeContent(order: WelcomeOrder): { subject: string; email: B
   const action: BrandedEmail["action"] = isGift
     ? { text: "Giancarlo will email your printable gift certificate within 1 business day." }
     : offer?.paidBooking
-      ? { label: "Book your first session", href: offer.paidBooking, hint: "Pick a time that suits you. Need to move it later? Give us 24 hours' notice." }
+      ? { label: `Book your ${offer.paidBookingFor ?? "first session"}`, href: offer.paidBooking, hint: "Pick a time that suits you. Need to move it later? Give us 24 hours' notice." }
       : { text: `Giancarlo will email you within 1 business day to schedule ${order.offer === "audit" ? "your Audit" : offer?.division === "build" || offer?.slug.startsWith("sprint-") ? "your kickoff" : "your first session"}.` };
 
   return {

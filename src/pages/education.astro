@@ -18,7 +18,7 @@ import { h2, h3, section, split, textLink } from "@/lib/ui";
 
 const founding = isFoundingActive();
 // AI Journey Live has no page yet; it books a call (same as /ai).
-const hrefOf = (o: Offer) => (o.slug === "cohort" ? `/book?topic=${o.slug}` : o.href);
+const hrefOf = (o: Offer) => o.href;
 const priceOf = (o: Offer) => {
   const n = founding && o.founding ? o.founding : o.full!;
   return { text: `${o.from ? "from " : ""}${usd(n)}${o.per ?? ""}`, founding: founding && !!o.founding };

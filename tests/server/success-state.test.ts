@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { successState } from "@/lib/server/success-state";
 import { offer } from "@/lib/offers";
+import { site } from "@/lib/site";
 
 const ID = "cs_test_a1B2c3D4e5F6g7";
 const session = (over: Record<string, unknown> = {}, meta: Record<string, string> = {}) => async () =>
@@ -23,12 +24,16 @@ describe("successState", () => {
     expect((await successState(ID, session({}, { offer: "audit" }))).kind).toBe("paid_no_event");
   });
 
+  it("weekly coaching books session one; the group books its included 20-minute call", async () => {
+    expect(await successState(ID, session({ mode: "subscription" }, { offer: "weekly-coaching" }))).toMatchObject({ kind: "paid", booking: offer("coaching-session").paidBooking });
+    expect(await successState(ID, session({}, { offer: "cohort" }))).toMatchObject({ kind: "paid", booking: site.clarityCallLink, offer: { paidBookingFor: "welcome call" } });
+  });
+
   it("paid gift → certificate state, no booking", async () => {
     expect((await successState(ID, session({}, { offer: "gift" }))).kind).toBe("paid_gift");
   });
 
-  it("paid monthly plan and a build deposit → scheduled by email; a final payment has nothing to book", async () => {
-    expect((await successState(ID, session({ mode: "subscription" }, { offer: "weekly-coaching" }))).kind).toBe("paid_no_event");
+  it("a build deposit → scheduled by email; a final payment has nothing to book", async () => {
     expect((await successState(ID, session({}, { offer: "website-launch", price_kind: "deposit" }))).kind).toBe("paid_no_event");
     expect((await successState(ID, session({}, { offer: "website-launch", price_kind: "final" }))).kind).toBe("paid_final");
   });

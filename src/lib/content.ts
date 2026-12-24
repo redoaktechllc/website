@@ -275,7 +275,7 @@ export const homeC = {
     link: { label: "See what it costs", href: "#pricing" },
   },
   pricingHeading: "Start small. Keep going if it helps.",
-  pricingNote: "Every path starts with the free 20-minute call. No card needed.",
+  pricingNote: "Pay online, then pick your time. Not sure yet? The free 20-minute call is included with all three.",
   how: {
     heading: "How it works",
   },
@@ -296,7 +296,7 @@ const session = offer("coaching-session");
 const weekly = offer("weekly-coaching");
 
 export const homeSteps = [
-  { title: "Book a free call", text: "20 minutes. Tell us what you want AI to do for you; you leave with a first step either way." },
+  { title: "Book a free call", text: "20 minutes. Tell us what you want AI to do for you; you leave with a first step either way. Already know what you want? Skip it and pick a plan." },
   { title: "Do one session", text: `${usd(session.full!)} for 60 minutes, one on one, on one real task, start to finish.` },
   { title: "Keep going weekly", text: `${usd(weekly.full!)} a month for a session every week, plus lessons and your own playbook. Cancel anytime.` },
 ];

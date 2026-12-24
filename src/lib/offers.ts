@@ -63,6 +63,8 @@ export interface Offer {
    * day to schedule. Only offers sold online need one (plan §6 "Success page").
    */
   paidBooking?: string;
+  /** What the buyer books there, when it isn't session one. */
+  paidBookingFor?: string;
   /** Who it's for, as short lines. */
   forWho?: string[];
   steps?: Step[];
@@ -81,9 +83,9 @@ export const offers: Offer[] = [
     full: 75,
     audience: "people",
     featured: true,
-    pitch: "60 minutes, one on one, on whatever you want AI to help with. The first paid step after your free Clarity Call.",
+    pitch: "60 minutes, one on one, on whatever you want AI to help with. Pay, pick a time, and bring your task.",
     fit: "For one goal, one question, or a first real session.",
-    includes: ["60 minutes, 1:1, on your goal", "You book a time right after you pay", "Online, on Zoom, Google Meet or the phone"],
+    includes: ["60 minutes, 1:1, on your goal", "You book a time right after you pay", "Online, on Zoom, Google Meet or the phone", "A free 20-minute call is included, if you'd like to talk first"],
     action: "Book a coaching session",
     start: "buy",
     // Hidden 60-minute "AI Coaching Session" event (Business Facts → Booking).
@@ -114,16 +116,19 @@ export const offers: Offer[] = [
       "AI Journey access: lessons, homework, progress map",
       "My Playbook: your prompts and setups, kept for you",
       "Billed monthly; cancel anytime, effective at the end of the paid month",
+      "A free 20-minute call is included, if you'd like to talk first",
     ],
     action: "Start weekly coaching",
-    // TODO(T2): monthly subscriptions aren't sold online yet (Checkout runs in payment mode only).
-    // Until the subscription flow ships, this offer books the free Clarity Call.
-    start: "call",
+    // Pay first, then book (owner, 2026-12-24).
+    start: "buy",
+    // Session one is the same 60-minute 1:1 event as a single coaching session.
+    paidBooking: "https://cal.com/redoaktech/ai-coaching-session",
   },
   {
     slug: "cohort",
     name: "AI Journey Live",
-    href: "/ai/cohort",
+    // No page of its own yet: the pricing cards on /ai.
+    href: "/ai#pricing",
     full: 297,
     audience: "people",
     pitch: "Four weeks, one 90-minute live group call a week, following the AI Journey with 8 to 12 people.",
@@ -132,10 +137,16 @@ export const offers: Offer[] = [
       "4 weeks, one 90-minute live group call a week",
       "8 to 12 seats",
       "Runs with at least 6 people; otherwise a full refund",
+      "We email you the start date once it's set",
+      "A free 20-minute welcome call, booked right after you pay",
     ],
-    action: "Join the waitlist",
-    // TODO(T3/E1): seat cap, cohort_id and dates arrive with the cohort build. Waitlist until then.
-    start: "waitlist",
+    action: "Join the group",
+    // Pay first (owner, 2026-12-24). The group has no session to pick, so the buyer books the
+    // included 20-minute call. TODO(T3/E1): the 12-seat cap, cohort_id and dates aren't enforced
+    // in code yet: the owner alert says to count seats, and to set start back to "waitlist" at 12.
+    start: "buy",
+    paidBooking: "https://cal.com/redoaktech/clarity-call",
+    paidBookingFor: "welcome call",
   },
   {
     slug: "jumpstart",
