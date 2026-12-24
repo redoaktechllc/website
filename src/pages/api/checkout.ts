@@ -29,6 +29,9 @@ import { findRequest, planFromRequest, rememberSession, requestState, type Payme
 
 export const prerender = false;
 
+/** The only offer whose checkout can show Stripe's promo code box (/checkout/promo, `promo=1`). */
+const PROMO_OFFER = "coaching-session";
+
 const PROD_HOSTS = new Set(["redoakllc.tech", "www.redoakllc.tech"]);
 
 /** Where Stripe sends the buyer back. Production only trusts our own domains. */
@@ -134,7 +137,7 @@ async function ensureIntroCoupon(s: Stripe, plan: CheckoutPlan): Promise<string 
 /** The Checkout Session we ask Stripe for. Exported for tests. */
 export function sessionParams(
   plan: CheckoutPlan,
-  opts: { back: string; ui: CheckoutUi; email?: string | null; cancelPath?: string; coupon?: string },
+  opts: { back: string; ui: CheckoutUi; email?: string | null; cancelPath?: string; coupon?: string; promo?: boolean },
 ): Stripe.Checkout.SessionCreateParams {
   // This metadata is the only link between the payment and what was bought: the webhook
   // reads it back to record the order.
@@ -185,9 +188,10 @@ export function sessionParams(
       },
     },
     ...(plan.isGift ? { custom_fields: giftFields } : {}),
-    // The founding price is the only discount (Offer Ladder & Pricing). No promo codes.
-    // Stripe refuses this field together with `discounts`.
-    ...(opts.coupon ? {} : { allow_promotion_codes: false }),
+    // The founding price is the only public discount (Offer Ladder & Pricing). The promo box is
+    // for the owner's own checks through /checkout/promo; it does nothing without a code made
+    // in Stripe. Stripe refuses this field together with `discounts`.
+    ...(opts.coupon ? {} : { allow_promotion_codes: opts.promo === true }),
     ...(opts.ui === "embedded"
       ? // Embedded Checkout: once paid, Stripe sends the whole page here.
         { ui_mode: "embedded_page" as const, return_url: successUrl }
@@ -288,6 +292,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
         ui,
         email: payLink ? payLink.email : validEmail(form.get("email")),
         coupon: await ensureIntroCoupon(s, plan),
+        promo: !payLink && plan.offer.slug === PROMO_OFFER && form.get("promo") === "1",
         ...(payLink ? { cancelPath: `/pay/${payLink.token}` } : {}),
       }),
     );

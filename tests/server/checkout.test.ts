@@ -88,6 +88,14 @@ describe("form mode (no JavaScript)", () => {
     expect(created[0].line_items[0].price_data.recurring).toEqual(mode === "subscription" ? { interval: "month" } : undefined);
   });
 
+  it("shows the promo box only for the coaching session, and only when asked", async () => {
+    await post({ offer: "coaching-session" });
+    await post({ offer: "coaching-session", promo: "1" });
+    await post({ offer: "jumpstart", promo: "1" });
+    await post({ offer: "weekly-coaching", promo: "1" });
+    expect(created.map((p) => p.allow_promotion_codes)).toEqual([false, true, false, false]);
+  });
+
   it("doesn't sell the group while it's a waitlist", async () => {
     await post({ offer: "cohort" });
     expect(created).toHaveLength(0);

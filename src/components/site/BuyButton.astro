@@ -24,8 +24,10 @@ interface Props {
   variant?: "primary" | "outline";
   class?: string;
   primary?: boolean;
+  /** Ask for Stripe's promo code box (/checkout/promo only; the server decides). */
+  promo?: boolean;
 }
-const { offer: o, variant = "primary", class: className = "", primary = false } = Astro.props;
+const { offer: o, variant = "primary", class: className = "", primary = false, promo = false } = Astro.props;
 const mode = buyMode(o);
 const ready = mode !== "book";
 const href = mode === "link" ? o.paymentLink! : o.start === "waitlist" ? `/book?topic=${o.slug}` : site.cta.href;
@@ -46,6 +48,7 @@ const formId = `buy-${o.slug}-${Math.random().toString(36).slice(2, 8)}`;
       <input type="hidden" name="offer" value={o.slug} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="email" value="" />
+      {promo && <input type="hidden" name="promo" value="1" />}
       <p data-paying-as hidden class="mb-[13px] text-sm leading-[1.45] text-pretty opacity-85">
         Paying as <strong data-paying-email class="font-semibold break-all" /><br />
         <button type="button" data-change-email class="-my-[8px] min-h-11 cursor-pointer underline decoration-current/40 underline-offset-4 hover:decoration-current">

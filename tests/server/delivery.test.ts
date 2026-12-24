@@ -181,6 +181,14 @@ describe("paid checkout", () => {
     expect(fake.orders[0].welcome_email_at).not.toBeNull();
   });
 
+  it("a 100%-off order is recorded at $0 with both emails", async () => {
+    const free = checkoutSession({ livemode: true, payment_status: "no_payment_required", amount_total: 0, payment_intent: null, metadata: { site: "redoakllc.tech", offer: "coaching-session", price_kind: "full" } });
+    expect((await call(signedRequest(event("checkout.session.completed", free)))).status).toBe(200);
+    expect(fake.orders[0]).toMatchObject({ status: "paid", amount_total: 0, offer: "coaching-session" });
+    expect(buyerMail()[0].body.text).toContain("https://cal.com/redoaktech/ai-coaching-session");
+    expect(ownerMail()[0].body.subject).toBe("New order: AI Coaching Session $0.00");
+  });
+
   it("a refunded order gets no welcome", async () => {
     const evt = event("checkout.session.completed", checkoutSession());
     setSecrets({ ...SECRETS, PAYMENTS_EMAIL_ENABLED: "false" });
