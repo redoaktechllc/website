@@ -134,3 +134,62 @@ describe("roadmap", () => {
     expect(s.roadmap[0].lessons[0]).toMatchObject({ done: 3, total: 3, status: "done" });
   });
 });
+
+describe("personalized plan (learning_plans from Red Oak Core)", () => {
+  const plan = (over: Partial<NonNullable<PortalFacts["plan"]>> = {}): NonNullable<PortalFacts["plan"]> => ({
+    path: ["prompt-engineering", "how-ai-works", "choosing-ai-tools"],
+    start: "prompt-engineering",
+    rationale: "  TODO(copy) because you write a lot  ",
+    followUp: [],
+    intakeVersion: 1,
+    ...over,
+  });
+
+  it.each<[string, Partial<NonNullable<PortalFacts["plan"]>> | null, string[], string | null]>([
+    ["no plan: curriculum order, Level 1 first", null,
+      ["how-ai-works", "choosing-ai-tools", "ai-safety-privacy", "prompt-engineering"], "how-ai-works"],
+    ["plan path first, then the rest", {},
+      ["prompt-engineering", "how-ai-works", "choosing-ai-tools", "ai-safety-privacy"], "prompt-engineering"],
+    ["start outside the path order still wins", { start: "choosing-ai-tools" },
+      ["prompt-engineering", "how-ai-works", "choosing-ai-tools", "ai-safety-privacy"], "choosing-ai-tools"],
+    ["no start: first open lesson on the path", { start: null, path: ["ai-safety-privacy"] },
+      ["ai-safety-privacy", "how-ai-works", "choosing-ai-tools", "prompt-engineering"], "ai-safety-privacy"],
+    ["unknown and repeated slugs are ignored", { start: null, path: ["level-9-thing", "prompt-engineering", "prompt-engineering"] },
+      ["prompt-engineering", "how-ai-works", "choosing-ai-tools", "ai-safety-privacy"], "prompt-engineering"],
+  ])("%s", (_name, p, order, current) => {
+    const s = portalState(member(p ? { plan: plan(p) } : {}));
+    expect(s.order).toEqual(order);
+    expect(s.roadmap[0].lessons.map((l) => l.slug)).toEqual(order); // all Level 1 here
+    expect(s.currentLesson).toBe(current);
+    expect(s.roadmap[0].lessons.filter((l) => l.current).map((l) => l.slug)).toEqual(current ? [current] : []);
+  });
+
+  it("skips a finished or locked start and continues along the path", () => {
+    const done = portalState(member({ plan: plan(), ticks: { "prompt-engineering": 2 } }));
+    expect(done.currentLesson).toBe("how-ai-works");
+    // A free account can't open member lessons: the plan's free lesson becomes current.
+    const free = portalState(facts({ plan: plan() }));
+    expect(free.currentLesson).toBe("how-ai-works");
+    expect(free.primary).toEqual({ kind: "continue", slug: "how-ai-works", title: "How AI works, and when to trust it" });
+  });
+
+  it("drives the Continue action from the plan", () => {
+    expect(portalState(member({ plan: plan() })).primary).toEqual({ kind: "continue", slug: "prompt-engineering", title: "Prompt engineering that works" });
+  });
+
+  it("shows the trimmed rationale, or none", () => {
+    expect(portalState(member({ plan: plan() })).rationale).toBe("TODO(copy) because you write a lot");
+    expect(portalState(member({ plan: plan({ rationale: "  " }) })).rationale).toBeNull();
+    expect(portalState(member()).rationale).toBeNull();
+  });
+
+  it("offers follow-up questions only until they are answered", () => {
+    const q = [{ key: "tasks", question: "TODO(copy)", kind: "text" as const }];
+    const intake = (version: number) => ({ submittedAt: "2027-01-01T00:00:00Z", waivedAt: null, version });
+    expect(portalState(member({ plan: plan({ followUp: q, intakeVersion: 1 }), intake: intake(1) })).followUp).toEqual(q);
+    // Answered: the intake moved to version 2, the plan still covers version 1.
+    expect(portalState(member({ plan: plan({ followUp: q, intakeVersion: 1 }), intake: intake(2) })).followUp).toEqual([]);
+    // Waived without a submitted intake: nothing to follow up on.
+    expect(portalState(member({ plan: plan({ followUp: q }), intake: { submittedAt: null, waivedAt: "2027-01-01T00:00:00Z" } })).followUp).toEqual([]);
+  });
+});
