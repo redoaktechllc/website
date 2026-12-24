@@ -6,8 +6,12 @@
 // pathLength and leaves gaps in the finished curve.
 interface Props {
   class?: string;
+  /** Stretch to the exact size of its box, as a page background, instead of keeping its shape. */
+  fill?: boolean;
+  /** Stand it upright, for a box taller than it is wide. */
+  upright?: boolean;
 }
-const { class: className = "" } = Astro.props;
+const { class: className = "", fill = false, upright = false } = Astro.props;
 
 const squares = [
   [0, 0, 89],
@@ -23,15 +27,17 @@ const spiral =
   "M0,89 A89,89 0 0 1 89,0 A55,55 0 0 1 144,55 A34,34 0 0 1 110,89 A21,21 0 0 1 89,68 A13,13 0 0 1 102,55 A8,8 0 0 1 110,63 A5,5 0 0 1 105,68 A3,3 0 0 1 102,65";
 ---
 
-<svg class:list={["golden", className]} viewBox="-0.5 -0.5 145 90" fill="none" aria-hidden="true" focusable="false">
-  <g stroke="currentColor" stroke-width="0.25">
+<svg class:list={["golden", className]} viewBox={fill ? (upright ? "-0.2 -0.2 89.4 144.4" : "-0.2 -0.2 144.4 89.4") : "-0.5 -0.5 145 90"} preserveAspectRatio={fill ? "none" : undefined} fill="none" aria-hidden="true" focusable="false">
+  <g transform={upright ? "matrix(0 1 1 0 0 0)" : undefined}>
+  <g stroke="currentColor" stroke-width={fill ? 0.1 : 0.25}>
     {
       squares.map(([x, y, s], i) => (
         <rect class="tile" x={x} y={y} width={s} height={s} style={`--i:${i}`} pathLength="1" />
       ))
     }
   </g>
-  <path class="spiral" d={spiral} pathLength="1" stroke="currentColor" stroke-width="0.7" stroke-linecap="round" />
+  <path class="spiral" d={spiral} pathLength="1" stroke="currentColor" stroke-width={fill ? 0.22 : 0.7} stroke-linecap="round" />
+  </g>
 </svg>
 
 <script>

@@ -24,6 +24,9 @@ const { title, pitch, points, action } = Astro.props;
       <PortalClosed />
     ) : (
       <div class="relative isolate flex min-h-svh flex-col overflow-hidden bg-char text-white">
+        {/* The whole background, exactly the size of the page, so no part of the spiral is cut off. */}
+        <GoldenSpiral fill class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-brand-300 opacity-45 portrait:hidden" />
+        <GoldenSpiral fill upright class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-brand-300 opacity-45 landscape:hidden" />
         <header class="mx-auto flex min-h-[72px] w-full max-w-[80rem] items-center justify-between gap-4 px-4 sm:px-8">
           <a href="/" class="inline-flex min-h-11 items-center gap-2.5 font-heading text-[1.05rem] font-extrabold tracking-[-0.02em]">
             <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="h-[22px] w-auto" />
@@ -37,9 +40,8 @@ const { title, pitch, points, action } = Astro.props;
         </header>
         <div class="mx-auto grid w-full max-w-[80rem] flex-1 items-start gap-16 px-4 pt-4 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center lg:pt-8">
           <aside class="hidden lg:block">
-            <GoldenSpiral class="mb-10 h-auto w-[min(30rem,50svh)] text-brand-300" />
-            <p class="max-w-[13ch] font-heading text-[clamp(3rem,5.4vw,4.6rem)] leading-none tracking-[-0.035em] font-black text-balance">{pitch}</p>
-            <ul class="mt-7 space-y-3 text-[1.05rem] text-white/85">
+            <p class="max-w-[13ch] font-heading text-[clamp(3rem,5.4vw,5rem)] leading-none tracking-[-0.035em] font-black text-balance">{pitch}</p>
+            <ul class="mt-9 space-y-4 text-[1.05rem] text-white/85">
               {points.map((p) => (
                 <li class="flex items-start gap-3">
                   <svg viewBox="0 0 20 20" class="mt-1 size-[18px] shrink-0 text-brand-300" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 10.5 8 15l8.5-10" /></svg>
