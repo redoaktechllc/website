@@ -6,7 +6,7 @@ import { portalState } from "@/lib/portal/state";
 
 // Granted to `authenticated` in 20261220120000_portal_foundation.sql. A select outside these fails.
 const GRANTED: Record<string, string[]> = {
-  profiles: ["id", "email", "display_name", "role", "session_one_held_at", "created_at"],
+  profiles: ["id", "email", "display_name", "role", "session_one_held_at", "email_verified_at", "created_at"],
   orders: ["id", "offer", "price_kind", "amount_total", "currency", "status", "livemode", "user_id", "gift_recipient_name", "gift_released_at", "gift_invited_at", "gift_certificate_sent_at", "created_at"],
   subscriptions: ["id", "user_id", "offer", "livemode", "status", "current_period_end", "cancel_at_period_end", "paid_through", "created_at"],
   intake_responses: ["user_id", "answers", "version", "submitted_at", "intake_waived_at", "updated_at"],
@@ -26,7 +26,7 @@ function fakeClient(opts: { session?: boolean; userError?: unknown; data?: Data;
     portal_config: [{ members_open: true, intake_required_keys: [] }],
     has_member_access: false,
     is_owner: false,
-    profiles: { id: UID, email: "ana@example.com", display_name: "Ana", role: "client", session_one_held_at: null, created_at: "2027-01-01" },
+    profiles: { id: UID, email: "ana@example.com", display_name: "Ana", role: "client", session_one_held_at: null, email_verified_at: "2027-01-01", created_at: "2027-01-01" },
     orders: [],
     subscriptions: [],
     intake_responses: null,

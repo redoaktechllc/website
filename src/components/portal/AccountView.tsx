@@ -3,6 +3,7 @@
 // TODO(copy): all wording.
 
 import { useState } from "react";
+import ConfirmEmail from "@/components/portal/ConfirmEmail";
 import { usePortal, logout } from "@/components/portal/usePortal";
 import { FocusHeading, InlineError, LoadFailure, Main, Skeleton, TopBar, cx, inputClass, primaryCta, secondaryCta, textLink } from "@/components/portal/ui";
 import { actionView, fmtDate, fmtMoney, hasSessions, lifetimeOffer, offerName, ORDER_STATUS, planLabel, type Links } from "@/lib/portal/view";
@@ -36,6 +37,7 @@ function Account({ state, account, links }: { state: PortalState; account: Accou
   return (
     <>
       <FocusHeading>Account</FocusHeading>
+      {!account.emailConfirmed && <ConfirmEmail email={account.email} />}
 
       {/* 1. Active service and next action */}
       <section aria-labelledby="service-title" className="mt-8">

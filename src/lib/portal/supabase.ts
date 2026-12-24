@@ -5,6 +5,7 @@
 // verifies the token itself with verifyOtp({ token_hash, type }) after scrubbing the URL.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { sessionId } from "@/lib/portal/login";
 import { PUBLIC_SUPABASE_ANON_KEY, PUBLIC_SUPABASE_URL } from "astro:env/client";
 
 let client: SupabaseClient | null | undefined;
@@ -26,8 +27,8 @@ export function portalClient(): SupabaseClient | null {
 }
 
 // Where to return after sign-in, for links opened in the same browser. Supabase's email
-// templates link to {{ .SiteURL }}/portal/auth/callback without our `next`, so the login form
-// remembers it here. A link opened in another browser lands on /portal.
+// templates link to {{ .SiteURL }}/portal/auth/callback without our `next`, so the account forms
+// remember it here. A link opened in another browser lands on /portal.
 const NEXT_KEY = "redoak-portal-next";
 
 export function rememberNext(next: string) {
@@ -50,4 +51,16 @@ export function takeNext(): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Check a password without replacing the session in this browser. Returns the id of the session
+ * it opened, which proves to confirm_my_email() that the person knows the password.
+ */
+export async function passwordSession(email: string, password: string): Promise<{ id: string | null; error: unknown }> {
+  const side = createClient(PUBLIC_SUPABASE_URL!, PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { storageKey: "redoak-portal-check", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { data, error } = await side.auth.signInWithPassword({ email, password });
+  return { id: sessionId(data.session?.access_token), error };
 }

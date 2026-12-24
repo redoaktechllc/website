@@ -9,6 +9,8 @@ import { topics } from "@/lib/education";
 export interface Client {
   id: string;
   email: string;
+  /** false: they haven't shown this email is theirs. */
+  emailConfirmed: boolean;
   name: string | null;
   sessionOneHeld: boolean;
   offers: string[];
@@ -45,7 +47,7 @@ const PAGE = 1000; // the API's row limit
 export async function loadClients(client: SupabaseClient): Promise<{ clients: Client[]; more: boolean } | { error: PortalError }> {
   try {
     const [profiles, orders, intakes, signoffs, activity] = await Promise.all([
-      client.from("profiles").select("id, email, display_name, session_one_held_at").eq("role", "client").order("created_at", { ascending: false }).limit(PAGE),
+      client.from("profiles").select("id, email, display_name, session_one_held_at, email_verified_at").eq("role", "client").order("created_at", { ascending: false }).limit(PAGE),
       client.from("orders").select("user_id, offer").eq("status", "paid").order("created_at", { ascending: false }).limit(PAGE),
       client.from("intake_responses").select("user_id, answers, submitted_at, intake_waived_at").order("updated_at", { ascending: false }).limit(PAGE),
       client.from("level_signoffs").select("user_id, level").order("signed_at", { ascending: false }).limit(PAGE),
@@ -59,6 +61,7 @@ export async function loadClients(client: SupabaseClient): Promise<{ clients: Cl
       return {
         id: p.id,
         email: p.email,
+        emailConfirmed: p.email_verified_at !== null,
         name: p.display_name,
         sessionOneHeld: !!p.session_one_held_at,
         offers: [...new Set(orders.data!.filter((o) => o.user_id === p.id).map((o) => o.offer as string))],

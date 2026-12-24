@@ -56,7 +56,7 @@ function Clients({ data }: { data: Ready }) {
             <button type="button" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}
               className="flex min-h-14 w-full cursor-pointer flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 text-left">
               <span className="min-w-0 break-words"><span className="font-medium text-ink">{c.name ?? c.email}</span>{c.name && <span className="block text-[0.9rem] text-ink-70">{c.email}</span>}</span>
-              <span className="text-[0.9rem] text-ink-70">{[c.offers.map(offerName).join(", ") || "Free account", INTAKE[c.intake], c.lastActive && `Active ${fmtDate(c.lastActive)}`].filter(Boolean).join(" · ")}</span>
+              <span className="text-[0.9rem] text-ink-70">{[c.offers.map(offerName).join(", ") || "Free account", INTAKE[c.intake], !c.emailConfirmed && "Email not confirmed", c.lastActive && `Active ${fmtDate(c.lastActive)}`].filter(Boolean).join(" · ")}</span>
             </button>
             {open === c.id && <Details client={c} data={data} onChanged={load} />}
           </li>

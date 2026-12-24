@@ -15,6 +15,17 @@ Apply `20261224180000_student_profiles.sql` and `20261224190000_student_lessons.
 5. Turn on paid access: `update app_config set members_open = true;`
 6. Set `PUBLIC_PORTAL_OPEN=true` in Production and redeploy. This also turns on "Sign in" in the header, "Your account" on the page after checkout, and the account line in the welcome email.
 
+## Accounts
+
+People sign up with an email and a password at `/portal/signup` and are signed in at once. Supabase's "Confirm email" setting is off, so Supabase marks every email as confirmed: never use `auth.users.email_confirmed_at` to decide anything.
+
+- Sign-up also emails a link. Opening it calls `confirm_my_email()`, which sets `profiles.email_verified_at`. Purchases attach to an account only after that. The portal shows a reminder until then.
+- Opened on another device, the link asks for the account's password. "Choose a new password" instead signs every other device out. This stops someone who signed up with a client's email first from seeing the client's purchases.
+- An account's email can't be changed (`on_auth_user_email_locked`). To change one, drop that trigger, change it, set `email_verified_at` to null and put the trigger back.
+- When the Terms or Privacy Policy date changes, change `TERMS_VERSION` in `src/lib/portal/login.ts`.
+
+Go-live order: apply `20261224210000_password_accounts.sql`, publish the site, then turn "Confirm email" off, set the minimum password length to 8 and update the email templates.
+
 ## Owner page
 
 `/portal/admin` lists clients, their intake and progress. The owner can sign off a level, mark session one as held, and waive an intake, and undo each. The database checks the owner on every action.

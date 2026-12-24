@@ -2,7 +2,7 @@
 // tests/portal/callback.test.ts; AuthCallback.tsx runs the effects.
 //
 // Links come from three places, all to /portal/auth/callback?token_hash=…&type=…[&next=…]:
-// the login form (Supabase's email templates), a paid checkout and a Clarity Call booking
+// the account forms (Supabase's email templates), a paid checkout and a Clarity Call booking
 // (src/lib/server/accounts.ts, `type` is then "invite" or "magiclink").
 
 import type { EmailOtpType } from "@supabase/supabase-js";
@@ -22,6 +22,8 @@ export type CallbackState =
   /** Signed in as someone else: confirm before switching. `target` is null when the link doesn't say. */
   | { phase: "switch"; current: string; target: string | null }
   | { phase: "network"; error: PortalError }
+  /** Opened on another device: the account's password (or a new one) finishes it. */
+  | { phase: "password"; email: string }
   | { phase: "done"; next: string };
 
 export interface Start {
@@ -40,8 +42,7 @@ export function startCallback({ params, sessionEmail, next }: Start): CallbackSt
     if (sessionEmail) return { phase: "done", next };
     return { phase: "expired", email: linkEmail };
   }
-  if (sessionEmail) {
-    if (linkEmail && linkEmail === sessionEmail.toLowerCase()) return { phase: "done", next };
+  if (sessionEmail && linkEmail !== sessionEmail.toLowerCase()) {
     return { phase: "switch", current: sessionEmail, target: linkEmail };
   }
   return { phase: "verify", tokenHash: params.tokenHash, type };

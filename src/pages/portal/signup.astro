@@ -1,0 +1,14 @@
+---
+// /portal/signup: name, email, password and consent. Opens the portal at once.
+import PortalAuth from "@/layouts/PortalAuth.astro";
+import { SignUpForm } from "@/components/portal/AuthForms";
+---
+
+<PortalAuth
+  title="Create your account"
+  pitch="Make AI work for you."
+  points={["Tell us your goal in a 3-minute survey", "Get lessons made for the work you do", "See what you paid for and what comes next"]}
+  action={{ href: "/portal/login", label: "Sign in" }}
+>
+  <SignUpForm client:load />
+</PortalAuth>

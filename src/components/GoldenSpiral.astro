@@ -1,11 +1,17 @@
 ---
 // Hairline Fibonacci tiling (squares 89·55·34·21·13·8·5·3) with its golden spiral.
 // Decorative: aria-hidden. Draws itself once when it scrolls into view; fully drawn without JS
-// and under reduced motion.
+// and under reduced motion. Strokes scale with the art on purpose: with
+// vector-effect="non-scaling-stroke" browsers measure dashes in screen pixels, which breaks
+// pathLength and leaves gaps in the finished curve.
 interface Props {
   class?: string;
+  /** Stretch to the exact size of its box, as a page background, instead of keeping its shape. */
+  fill?: boolean;
+  /** Stand it upright, for a box taller than it is wide. */
+  upright?: boolean;
 }
-const { class: className = "" } = Astro.props;
+const { class: className = "", fill = false, upright = false } = Astro.props;
 
 const squares = [
   [0, 0, 89],
@@ -21,15 +27,17 @@ const spiral =
   "M0,89 A89,89 0 0 1 89,0 A55,55 0 0 1 144,55 A34,34 0 0 1 110,89 A21,21 0 0 1 89,68 A13,13 0 0 1 102,55 A8,8 0 0 1 110,63 A5,5 0 0 1 105,68 A3,3 0 0 1 102,65";
 ---
 
-<svg class:list={["golden", className]} viewBox="-0.5 -0.5 145 90" fill="none" aria-hidden="true" focusable="false">
-  <g stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">
+<svg class:list={["golden", className]} viewBox={fill ? (upright ? "-0.2 -0.2 89.4 144.4" : "-0.2 -0.2 144.4 89.4") : "-0.5 -0.5 145 90"} preserveAspectRatio={fill ? "none" : undefined} fill="none" aria-hidden="true" focusable="false">
+  <g transform={upright ? "matrix(0 1 1 0 0 0)" : undefined}>
+  <g stroke="currentColor" stroke-width={fill ? 0.1 : 0.25}>
     {
       squares.map(([x, y, s], i) => (
-        <rect class="tile" x={x} y={y} width={s} height={s} style={`--i:${i}`} vector-effect="non-scaling-stroke" />
+        <rect class="tile" x={x} y={y} width={s} height={s} style={`--i:${i}`} pathLength="1" />
       ))
     }
   </g>
-  <path class="spiral" d={spiral} pathLength="1" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+  <path class="spiral" d={spiral} pathLength="1" stroke="currentColor" stroke-width={fill ? 0.22 : 0.7} stroke-linecap="round" />
+  </g>
 </svg>
 
 <script>
@@ -55,33 +63,33 @@ const spiral =
 
 <style>
   .golden .tile {
+    --shown: 0.6;
     opacity: 0.6;
   }
+  .golden .tile,
   .golden .spiral {
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
   }
-  .golden.armed:not(.play) .tile {
+  .golden.armed:not(.play) :is(.tile, .spiral) {
     opacity: 0;
-  }
-  .golden.armed:not(.play) .spiral {
     stroke-dashoffset: 1;
   }
   .golden.play .tile {
-    animation: tile 700ms var(--ease-out, ease-out) both;
+    animation: draw 900ms var(--ease-out, ease-out) both;
     animation-delay: calc(var(--i) * 110ms);
   }
   .golden.play .spiral {
-    animation: draw 2100ms cubic-bezier(0.45, 0, 0.2, 1) 250ms both;
-  }
-  @keyframes tile {
-    from {
-      opacity: 0;
-    }
+    animation: draw 2600ms cubic-bezier(0.45, 0, 0.2, 1) 500ms both;
   }
   @keyframes draw {
-    from {
+    /* Hidden at first: a round line end shows as a dot before the line starts. */
+    0% {
+      opacity: 0;
       stroke-dashoffset: 1;
+    }
+    1% {
+      opacity: var(--shown, 1);
     }
   }
 </style>

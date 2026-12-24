@@ -15,7 +15,7 @@ export function accountEmail({ name, link, created }: { name?: string | null; li
     `Hi ${first},`,
     intro, // TODO(copy)
     `Sign in (the link works once and expires in 1 hour): ${link}`,
-    "You don't need a password. Next time, sign in with your email at https://www.redoakllc.tech/portal/login.",
+    "You'll choose a password when you open it. Next time, sign in at https://www.redoakllc.tech/portal/login.",
     "Didn't book a call? You can ignore this email.",
     "Giancarlo at Red Oak",
   ].join("\n\n");
@@ -30,7 +30,7 @@ export function accountEmail({ name, link, created }: { name?: string | null; li
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#D81E2C;border-radius:6px">
 <a href="${esc(link)}" style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-weight:600;font-family:Archivo,Arial,Helvetica,sans-serif">Sign in to Red Oak</a>
 </td></tr></table>
-<p style="margin:16px 0 0;font-size:14px;color:#55525A">The link works once and expires in 1 hour. No password needed.</p>
+<p style="margin:16px 0 0;font-size:14px;color:#55525A">The link works once and expires in 1 hour. You'll choose a password when you open it.</p>
 <p style="margin:24px 0 0;font-size:14px;color:#55525A">Didn't book a call? You can ignore this email.</p>
 <p style="margin:24px 0 28px">Giancarlo at Red Oak</p>
 </td></tr></table>

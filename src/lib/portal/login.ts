@@ -1,13 +1,17 @@
-// Login form state (plan §7 "Login and callback states"). Pure, so tests/portal/login.test.ts
-// can walk every transition. LoginForm.tsx renders it.
-//
-// D24: anyone may create an account, so the form calls signInWithOtp with shouldCreateUser: true.
-// The confirmation is the same whether or not the account existed.
+// Sign-up, sign-in and password rules (owner 2026-12-24: a normal email + password account that
+// works straight away; the email is confirmed later). Pure parts are pinned by
+// tests/portal/login.test.ts. AuthForms.tsx and AuthCallback.tsx render them.
 
-import type { PortalError } from "@/lib/portal/errors";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { toPortalError, type PortalError } from "@/lib/portal/errors";
 
-export const RESEND_SECONDS = 60;
 export const EMAIL_MAX = 254;
+export const PASSWORD_MIN = 8;
+/** Supabase hashes with bcrypt, which ignores anything past 72 bytes. */
+export const PASSWORD_MAX = 72;
+export const RESEND_SECONDS = 60;
+/** The Terms and Privacy Policy date a new account agrees to. Change it when their `updated` date changes. */
+export const TERMS_VERSION = "2026-12-24";
 
 // Same rule as isEmail() in src/lib/server/accounts.ts (server-only file, so not imported here).
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,189}\.[^\s@]{2,}$/;
@@ -21,50 +25,65 @@ export function emailProblem(raw: string): string | null {
   return null;
 }
 
-export type LoginState =
-  | { phase: "editing"; email: string; problem: string | null; error: PortalError | null }
-  | { phase: "sending"; email: string; resend: boolean }
-  | { phase: "sent"; email: string; sentAt: number; error: PortalError | null };
+export const cleanEmail = (raw: string) => raw.trim().toLowerCase();
 
-export type LoginEvent =
-  | { type: "edit"; email: string }
-  | { type: "submit" }
-  | { type: "resend"; now: number }
-  | { type: "sent"; now: number }
-  | { type: "failed"; error: PortalError }
-  | { type: "different_email" };
+/** For a password being chosen. Signing in only checks that one was typed. */
+export function newPasswordProblem(pw: string): string | null {
+  if (!pw) return "Choose a password.";
+  if (pw.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
+  if (new TextEncoder().encode(pw).length > PASSWORD_MAX) return `Use ${PASSWORD_MAX} characters or fewer.`;
+  return null;
+}
 
-export const initialLogin = (email = ""): LoginState => ({ phase: "editing", email, problem: null, error: null });
+export type AuthFailure =
+  /** Shown under the password field. */
+  | { kind: "wrong" }
+  /** Signing up with an email that already has an account. */
+  | { kind: "exists" }
+  | { kind: "weak" }
+  | { kind: "same" }
+  | { kind: "error"; error: PortalError };
 
-export function loginReducer(s: LoginState, e: LoginEvent): LoginState {
-  switch (e.type) {
-    case "edit":
-      return s.phase === "editing" ? { ...s, email: e.email, problem: null } : s;
-    case "submit": {
-      if (s.phase !== "editing") return s;
-      const problem = emailProblem(s.email);
-      if (problem) return { ...s, problem, error: null };
-      return { phase: "sending", email: s.email.trim().toLowerCase(), resend: false };
-    }
-    case "resend":
-      if (s.phase !== "sent" || resendIn(s, e.now) > 0) return s;
-      return { phase: "sending", email: s.email, resend: true };
-    case "sent":
-      return s.phase === "sending" ? { phase: "sent", email: s.email, sentAt: e.now, error: null } : s;
-    case "failed":
-      if (s.phase !== "sending") return s;
-      // A failed resend stays on the confirmation (the first email may still arrive); a failed
-      // first send goes back to the form with the email kept.
-      return s.resend
-        ? { phase: "sent", email: s.email, sentAt: 0, error: e.error }
-        : { phase: "editing", email: s.email, problem: null, error: e.error };
-    case "different_email":
-      return s.phase === "sent" ? initialLogin("") : s;
+/** What a Supabase Auth error means to the person at the form. */
+export function authFailure(err: unknown, step: string): AuthFailure {
+  const code = (err as { code?: string } | null)?.code;
+  if (code === "invalid_credentials") return { kind: "wrong" };
+  if (code === "user_already_exists" || code === "email_exists") return { kind: "exists" };
+  if (code === "weak_password") return { kind: "weak" };
+  if (code === "same_password") return { kind: "same" };
+  return { kind: "error", error: toPortalError(err, step, "SESSION_LOOKUP_FAILED") };
+}
+
+/** Email the link that confirms the address (Supabase's magic_link template). */
+export async function sendConfirmLink(client: SupabaseClient, email: string): Promise<PortalError | null> {
+  try {
+    const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    return error ? toPortalError(error, "auth.signInWithOtp", "SIGNIN_FAILED") : null;
+  } catch (err) {
+    return toPortalError(err, "auth.signInWithOtp", "SIGNIN_FAILED");
   }
 }
 
-/** Whole seconds until Resend is allowed (0 = now). */
-export function resendIn(s: LoginState, now: number): number {
-  if (s.phase !== "sent") return 0;
-  return Math.max(0, Math.ceil((s.sentAt + RESEND_SECONDS * 1000 - now) / 1000));
+/** The session id inside an access token. Only a hint for the database, which checks it. */
+export function sessionId(accessToken: string | undefined): string | null {
+  try {
+    const part = accessToken!.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const id = (JSON.parse(atob(part)) as { session_id?: unknown }).session_id;
+    return typeof id === "string" ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export type Confirmed = "confirmed" | "choose_password" | "need_password";
+
+/** Tell the database an emailed link signed this browser in (20261224210000_password_accounts.sql). */
+export async function confirmMyEmail(client: SupabaseClient, args: { passwordSession?: string | null; reset?: boolean } = {}): Promise<{ result: Confirmed } | { error: PortalError }> {
+  try {
+    const { data, error } = await client.rpc("confirm_my_email", { password_session: args.passwordSession ?? null, reset: args.reset ?? false });
+    if (error) return { error: toPortalError(error, "confirm_my_email", "SAVE_FAILED") };
+    return { result: data as Confirmed };
+  } catch (err) {
+    return { error: toPortalError(err, "confirm_my_email", "SAVE_FAILED") };
+  }
 }

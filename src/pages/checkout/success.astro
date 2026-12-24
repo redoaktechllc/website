@@ -106,9 +106,12 @@ switch (state.kind) {
         <Container>
           <h2 id="account-h" class={h2}>Your account</h2>
           <p class="mt-[13px] max-w-[60ch] text-pretty text-ink-70">
-            Sign in to see what you paid for and what to do next. Use the email you just paid with. There's no password: we email you a sign-in link.
+            Create your account with the email you just paid with. Then open the link we email you, and you'll see what you paid for and what to do next.
           </p>
-          <a href="/portal/login" class={outline + " mt-[21px]"}>Open your account</a>
+          <div class="mt-[21px] flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="/portal/signup" class={outline}>Create your account</a>
+            <a href="/portal/login" class={textLink}>I already have one</a>
+          </div>
         </Container>
       </section>
     )

@@ -1,7 +1,7 @@
 // Reads what the signed-in user may see and turns it into PortalFacts for portalState().
 // The database decides access (RLS, column grants, has_member_access()); this file only asks.
 // Column lists are exactly the ones granted to `authenticated` in
-// supabase/migrations/20261220120000_portal_foundation.sql: asking for any other column fails.
+// supabase/migrations (first 20261220120000_portal_foundation.sql): asking for any other column fails.
 // The owner can read every row (RLS), so each read also filters to the caller's own id.
 // learning_plans (20261223160000_learning_plans.sql) is optional: if it can't be read, the
 // portal shows the default path instead of failing.
@@ -11,7 +11,7 @@ import type { FollowUpQuestion, LearningPlan, OrderStatus, PortalFacts, SubStatu
 import { portalError, toPortalError, type PortalError } from "@/lib/portal/errors";
 
 export const COLUMNS = {
-  profiles: "id, email, display_name, role, session_one_held_at, created_at",
+  profiles: "id, email, display_name, role, session_one_held_at, email_verified_at, created_at",
   orders:
     "id, offer, price_kind, amount_total, currency, status, livemode, created_at, gift_recipient_name, gift_released_at, gift_invited_at, gift_certificate_sent_at",
   subscriptions: "id, status, current_period_end, cancel_at_period_end, paid_through, created_at",
@@ -53,6 +53,8 @@ export interface SubscriptionRow {
 export interface AccountDetails {
   userId: string;
   email: string;
+  /** They opened a link we emailed. Until then purchases with this email stay hidden. */
+  emailConfirmed: boolean;
   displayName: string | null;
   isOwner: boolean;
   orders: OrderRow[];
@@ -124,7 +126,7 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
   }
 
   const config = first(r.config.data as { members_open: boolean; intake_required_keys: string[] }[] | null);
-  const profile = r.profile.data as { id: string; email: string; display_name: string | null; role: "client" | "owner"; session_one_held_at: string | null } | null;
+  const profile = r.profile.data as { id: string; email: string; display_name: string | null; role: "client" | "owner"; session_one_held_at: string | null; email_verified_at: string | null } | null;
   if (!profile) return { kind: "error", error: portalError("PROFILE_MISSING", "profile") };
 
   const orders = (r.orders.data as OrderRow[] | null) ?? [];
@@ -164,6 +166,7 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
     account: {
       userId,
       email: profile.email,
+      emailConfirmed: profile.email_verified_at !== null,
       displayName: profile.display_name,
       isOwner: r.owner.data === true,
       orders,

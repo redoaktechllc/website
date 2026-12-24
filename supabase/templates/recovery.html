@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Supabase Auth email template (supabase/config.jsonc auth.email.template). Branded like
+     src/lib/server/account-email.ts. TODO(copy): wording until the owner approves the copy deck. -->
+<html lang="en"><body style="margin:0;padding:0;background:#F7F6F4">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F6F4;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-top:4px solid #D81E2C;font-family:Inter,Arial,Helvetica,sans-serif;color:#17161A;font-size:16px;line-height:1.55">
+<tr><td style="padding:28px 32px 8px"><img src="https://www.redoakllc.tech/assets/logo-mark.png" width="40" height="40" alt="Red Oak" style="display:block;border:0"></td></tr>
+<tr><td style="padding:8px 32px 0">
+<p style="margin:0 0 16px">Hi,</p>
+<p style="margin:0 0 24px">Here's your link to set a new password for your Red Oak account.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#D81E2C;border-radius:6px">
+<a href="{{ .SiteURL }}/portal/auth/callback?token_hash={{ .TokenHash }}&type=recovery#email={{ .Email }}" style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-weight:600;font-family:Archivo,Arial,Helvetica,sans-serif">Set a new password</a>
+</td></tr></table>
+<p style="margin:16px 0 0;font-size:14px;color:#55525A">The link works once and expires in 1 hour.</p>
+<p style="margin:16px 0 0;font-size:14px;color:#55525A;word-break:break-all">Button not working? Paste this into your browser: {{ .SiteURL }}/portal/auth/callback?token_hash={{ .TokenHash }}&type=recovery#email={{ .Email }}</p>
+<p style="margin:24px 0 0;font-size:14px;color:#55525A">Didn't ask for this? You can ignore this email. Your password stays the same.</p>
+<p style="margin:24px 0 28px">Giancarlo at Red Oak</p>
+</td></tr></table>
+<p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#55525A">Red Oak Tech LLC · redoakllc.tech</p>
+</td></tr></table></body></html>
