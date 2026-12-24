@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { portalError, toPortalError, type PortalError } from "@/lib/portal/errors";
 import type { FollowUpQuestion } from "@/lib/portal/state";
+import { topics } from "@/lib/education";
 
 export const ANSWER_MAX = 500; // private.valid_answers()
 
@@ -15,15 +16,20 @@ export interface IntakeQuestion extends FollowUpQuestion {
 }
 export type Answers = Record<string, string | string[]>;
 
+/** What someone can ask to learn: the topics on /education. Also counted on the teacher page. */
+export const TOPIC_CHOICES = topics.map((t) => t.title);
+
 export const QUESTIONS: IntakeQuestion[] = [
   { key: "goal", kind: "text", required: true, question: "What do you want to be able to do with AI?", hint: "One or two sentences is plenty." },
+  { key: "project", kind: "text", required: false, question: "What's the first real task you'd like help with?", hint: "Something on your list right now: a report, a website, your inbox, a business idea." },
+  { key: "topics", kind: "multi", required: true, question: "Which of these do you want to learn?", hint: "Pick as many as you like. This decides which lessons get made first.", choices: TOPIC_CHOICES },
   { key: "role", kind: "text", required: true, question: "What do you do for work?" },
   { key: "ai_use", kind: "single", required: true, question: "How often do you use AI today?", choices: ["Never", "I've tried it", "Most weeks", "Most days"] },
   { key: "tools", kind: "multi", required: false, question: "Which AI tools have you used?", choices: ["ChatGPT", "Claude", "Gemini", "Copilot", "Another one"] },
-  { key: "confidence", kind: "single", required: true, question: "How confident do you feel using it?", choices: ["Not at all", "A little", "Fairly", "Very"] },
+  { key: "obstacles", kind: "multi", required: false, question: "What gets in your way with AI?", choices: ["I don't know where to start", "The answers aren't useful", "I don't trust the answers", "I'm worried about privacy", "Setting things up", "Finding the time", "Keeping up with what's new"] },
   { key: "coding", kind: "single", required: false, question: "Have you written code before?", choices: ["Never", "A little", "Yes, regularly"] },
   { key: "time", kind: "single", required: true, question: "How much time can you give this each week?", choices: ["Under an hour", "1 to 2 hours", "3 to 5 hours", "More than 5 hours"] },
-  { key: "notes", kind: "text", required: false, question: "Anything else that would help us teach you?", hint: "Leave out passwords and private details about other people." },
+  { key: "notes", kind: "text", required: false, question: "Anything else Giancarlo should know?" },
 ];
 
 export const answered = (a: Answers, key: string) => {
@@ -79,6 +85,11 @@ export async function saveDraft(client: SupabaseClient, userId: string, answers:
 
 export async function submitIntake(client: SupabaseClient, answers: Answers): Promise<PortalError | null> {
   return call(client, "submit_intake", answers);
+}
+
+/** Change a survey that was already sent. Core then writes a new profile. */
+export async function updateIntake(client: SupabaseClient, answers: Answers): Promise<PortalError | null> {
+  return call(client, "update_intake", answers);
 }
 
 export async function answerFollowUp(client: SupabaseClient, answers: Answers): Promise<PortalError | null> {

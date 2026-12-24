@@ -6,17 +6,17 @@ import Question from "@/components/portal/Question";
 import { usePortal, logout, type Loaded } from "@/components/portal/usePortal";
 import { FocusHeading, InlineError, LoadFailure, Main, Skeleton, TopBar, cx, primaryCta, textLink } from "@/components/portal/ui";
 import type { PortalError } from "@/lib/portal/errors";
-import { answered, cleanAnswers, loadDraft, QUESTIONS, resumeAt, saveDraft, submitIntake, type Answers } from "@/lib/portal/intake";
+import { answered, cleanAnswers, loadDraft, QUESTIONS, resumeAt, saveDraft, submitIntake, updateIntake, type Answers } from "@/lib/portal/intake";
 import { portalClient } from "@/lib/portal/supabase";
 
 type Ready = Extract<Loaded, { kind: "ok" }>;
 
 export default function Welcome() {
   const { data, retry } = usePortal();
-  const open = data.kind === "ok" && data.state.intakeRequired;
+  const open = data.kind === "ok" && (data.state.surveyOpen || data.state.surveySent);
   useEffect(() => {
-    if (data.kind === "ok" && !data.state.intakeRequired) window.location.replace("/portal");
-  }, [data]);
+    if (data.kind === "ok" && !open) window.location.replace("/portal");
+  }, [data, open]);
   return (
     <>
       <TopBar active="journey" signedIn={data.kind !== "loading"} isOwner={data.kind === "ok" && data.account.isOwner} onLogout={logout} />
@@ -29,6 +29,7 @@ export default function Welcome() {
 
 function Intake({ data }: { data: Ready }) {
   const userId = data.account.userId;
+  const sent = data.state.surveySent; // changing answers already sent: nothing is saved until the end
   const [answers, setAnswers] = useState<Answers | null>(null);
   const [step, setStep] = useState(-1); // -1 introduction, then questions, then the review
   const [editing, setEditing] = useState(false);
@@ -43,7 +44,10 @@ function Intake({ data }: { data: Ready }) {
     setError(null);
     const r = await loadDraft(portalClient()!, userId);
     if ("error" in r) setError(r.error);
-    else setAnswers(r.answers);
+    else {
+      setAnswers(r.answers);
+      if (sent) setStep(QUESTIONS.length);
+    }
   }
   useEffect(() => {
     void read();
@@ -54,6 +58,7 @@ function Intake({ data }: { data: Ready }) {
 
   /** Saves run one after another, so an older draft never lands on top of a newer one. */
   function save(next: Answers) {
+    if (sent) return;
     saving.current = saving.current.then(async () => {
       if (await saveDraft(portalClient()!, userId, cleanAnswers(next))) {
         setStatus("Couldn't save, retrying");
@@ -65,12 +70,14 @@ function Intake({ data }: { data: Ready }) {
   }
 
   if (finished) {
-    const start = [...data.state.roadmap, ...data.state.courses].flatMap((l) => l.lessons).find((l) => l.slug === data.state.order[0]);
+    const member = data.state.intakeRequired && data.state.order.length > 0;
     return (
       <>
-        <FocusHeading>{start ? `Your path starts at ${start.title}` : "You're all set"}</FocusHeading>
-        <p className="mt-3 text-pretty text-ink-70">Your lessons are open. We'll use your answers to put them in an order that suits you, and it will show on your roadmap.</p>
-        <a href="/portal" className={cx(primaryCta, "mt-8 w-full sm:w-auto")}>See your roadmap</a>
+        <FocusHeading>{sent ? "Your answers are updated" : "Thanks, that helps"}</FocusHeading>
+        <p className="mt-3 text-pretty text-ink-70">
+          Giancarlo will read your answers before you talk, so your time goes to what you want to learn.{member && " Your lessons are open now."}
+        </p>
+        <a href="/portal" className={cx(primaryCta, "mt-8 w-full sm:w-auto")}>Back to your account</a>
       </>
     );
   }
@@ -80,11 +87,12 @@ function Intake({ data }: { data: Ready }) {
     return (
       <>
         <FocusHeading>{at ? "Welcome back" : "Tell us where you're starting"}</FocusHeading>
-        <p className="mt-3 text-pretty text-ink-70">{QUESTIONS.length} short questions, about 2 minutes. Your answers decide which lessons come first.</p>
-        <div className="mt-8 border-t border-line pt-5">
-          <p className="font-medium text-ink">In Level 1</p>
-          <ul className="mt-2 list-disc pl-5 text-ink-70">{data.state.roadmap[0].lessons.map((l) => <li key={l.slug}>{l.title}</li>)}</ul>
-        </div>
+        <p className="mt-3 text-pretty text-ink-70">
+          {QUESTIONS.length} short questions, about 3 minutes. Giancarlo uses your answers to plan your sessions and decide which lessons to make next.
+        </p>
+        <p className="mt-3 text-[0.92rem] text-pretty text-ink-70">
+          Only Giancarlo reads them. AI on Red Oak's own computers summarizes them for your sessions. See our <a href="/legal/privacy" className={textLink}>Privacy Policy</a>.
+        </p>
         <button type="button" onClick={() => setStep(at)} className={cx(primaryCta, "mt-8 w-full sm:w-auto")}>{at ? "Continue" : "Start"}</button>
       </>
     );
@@ -94,8 +102,8 @@ function Intake({ data }: { data: Ready }) {
     const gap = QUESTIONS.findIndex((q) => q.required && !answered(answers, q.key));
     return (
       <>
-        <FocusHeading className="text-h2">Check your answers</FocusHeading>
-        <p className="mt-2 text-ink-70">You can't change them after you send them.</p>
+        <FocusHeading className="text-h2">{sent ? "Your answers" : "Check your answers"}</FocusHeading>
+        <p className="mt-2 text-ink-70">{sent ? "Change anything that's different now, then save." : "You can change them later from your account."}</p>
         <dl className="mt-6 divide-y divide-line border-y border-line">
           {QUESTIONS.map((q, i) => (
             <div key={q.key} className="py-4">
@@ -113,12 +121,12 @@ function Intake({ data }: { data: Ready }) {
           onClick={async () => {
             setBusy(true);
             await saving.current; // a late autosave must not race the final answers
-            const failed = await submitIntake(portalClient()!, cleanAnswers(answers));
+            const failed = await (sent ? updateIntake : submitIntake)(portalClient()!, cleanAnswers(answers));
             setBusy(false);
             setError(failed);
             if (!failed) setFinished(true);
           }}>
-          {busy ? "Sending…" : error ? "Try again" : "Send my answers"}
+          {busy ? "Sending…" : error ? "Try again" : sent ? "Save my answers" : "Send my answers"}
         </button>
         {error && <InlineError error={error} />}
       </>

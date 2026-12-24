@@ -1,9 +1,7 @@
 // /portal/level/<n>/<slug>: one lesson and its checklist (plan §7 "Lesson").
-// The text is Markdown from the database. react-markdown builds elements and never inserts raw HTML.
 // TODO(copy): all wording outside the lesson.
 import { useCallback, useEffect, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import Prose from "@/components/portal/Prose";
 import { usePortal, logout, type Loaded } from "@/components/portal/usePortal";
 import { FocusHeading, LoadFailure, Main, Skeleton, TopBar, cx, primaryCta, textLink } from "@/components/portal/ui";
 import type { PortalError } from "@/lib/portal/errors";
@@ -71,17 +69,7 @@ function Lesson({ data, slug }: { data: Ready; slug: string }) {
           </figcaption>
         </figure>
       )}
-      <div className="article-prose lesson-prose mt-8">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={["img"]}
-          components={{
-            h1: ({ children }) => <h2>{children}</h2>,
-            a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
-            pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
-            table: ({ children }) => <div className="table-scroll" tabIndex={0} role="region" aria-label="Table"><table>{children}</table></div>,
-          }}>
-          {lesson.body}
-        </ReactMarkdown>
-      </div>
+      <div className="mt-8"><Prose>{lesson.body}</Prose></div>
       <Checklist lesson={lesson} userId={data.account.userId} next={next} />
       <nav aria-label="Lessons" className="mt-10 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-4">
         {previous ? <a href={lessonHref(previous.level, previous.slug)} className={cx(textLink, "inline-flex min-h-11 items-center")}>Previous: {previous.title}</a> : <span />}

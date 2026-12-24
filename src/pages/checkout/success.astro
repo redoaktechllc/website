@@ -12,9 +12,10 @@ import PageHero from "@/components/site/PageHero.astro";
 import Steps from "@/components/site/Steps.astro";
 import CalEmbed from "@/components/site/CalEmbed.astro";
 import { site } from "@/lib/site";
-import { h2, section, textLink } from "@/lib/ui";
+import { h2, outline, section, textLink } from "@/lib/ui";
 import { stripe } from "@/lib/server/stripe";
 import { successState } from "@/lib/server/success-state";
+import { portalClosed } from "@/lib/portal/gate";
 
 export const prerender = false;
 
@@ -25,6 +26,10 @@ const state = await successState(Astro.url.searchParams.get("session_id"), (id) 
 
 const support = { label: `Email ${site.email}`, href: `mailto:${site.email}` };
 const call = { label: `Or call ${site.phoneDisplay}`, href: site.phoneHref };
+
+// Every confirmed purchase has an account waiting under the buyer's email (portal foundation
+// migration), so the buyer always leaves here knowing where it is.
+const account = !portalClosed() && state.kind.startsWith("paid");
 
 let title: string;
 let ledeText: string;
@@ -91,6 +96,19 @@ switch (state.kind) {
               </p>
             )
           }
+        </Container>
+      </section>
+    )
+  }
+  {
+    account && (
+      <section class="border-t border-line py-[34px] lg:py-[55px]" aria-labelledby="account-h">
+        <Container>
+          <h2 id="account-h" class={h2}>Your account</h2>
+          <p class="mt-[13px] max-w-[60ch] text-pretty text-ink-70">
+            Sign in to see what you paid for and what to do next. Use the email you just paid with. There's no password: we email you a sign-in link.
+          </p>
+          <a href="/portal/login" class={outline + " mt-[21px]"}>Open your account</a>
         </Container>
       </section>
     )

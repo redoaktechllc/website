@@ -8,15 +8,15 @@ import { portalState, type PortalFacts } from "@/lib/portal/state";
 const required = Object.fromEntries(QUESTIONS.filter((q) => q.required).map((q) => [q.key, q.choices?.[0] ?? "x"]));
 
 describe("intake", () => {
-  it("has at most eight questions in the shape the database accepts", () => {
-    expect(QUESTIONS.length).toBeLessThanOrEqual(8);
+  it("has at most ten questions in the shape the database accepts", () => {
+    expect(QUESTIONS.length).toBeLessThanOrEqual(10);
     for (const q of QUESTIONS) expect(q.key).toMatch(/^[a-z][a-z0-9_]{0,39}$/);
   });
 
   it("resumes at the first gap, without asking a skipped question again", () => {
     expect(resumeAt({})).toBe(0);
     expect(resumeAt({ goal: "x" })).toBe(1);
-    expect(resumeAt({ goal: "x", role: " " })).toBe(1);
+    expect(resumeAt({ goal: "x", project: "y", topics: [], role: " " })).toBe(2);
     expect(resumeAt(required)).toBe(QUESTIONS.length - 1); // the optional last question
     expect(resumeAt({ ...required, notes: "x" })).toBe(QUESTIONS.length);
   });

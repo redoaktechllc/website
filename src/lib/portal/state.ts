@@ -83,6 +83,10 @@ export interface PortalState {
   learning: "member" | "free";
   /** Paid plan whose learning waits for the intake. */
   intakeRequired: boolean;
+  /** The survey hasn't been sent. Every account may send it, paid or not. */
+  surveyOpen: boolean;
+  /** The survey was sent, so its answers can still be changed. */
+  surveySent: boolean;
   banner: Banner | null;
   primary: Action;
   currentLesson: string | null;
@@ -228,6 +232,8 @@ export function portalState(f: PortalFacts): PortalState {
     plan,
     learning,
     intakeRequired,
+    surveyOpen: plan !== "owner" && !intakeDone,
+    surveySent: plan !== "owner" && !!f.intake?.submittedAt,
     banner,
     primary,
     currentLesson: next?.slug ?? null,
