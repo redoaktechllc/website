@@ -141,7 +141,7 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs].map((m) =>
       <ul class="mt-[34px] grid gap-[21px] md:mt-[55px] md:grid-cols-3 md:items-stretch md:gap-[13px] lg:gap-[21px]">
         <OfferCard offer={session} {...pricingValue[session.slug]} />
         <OfferCard offer={weekly} featured lift badge="Best value" {...pricingValue[weekly.slug]} />
-        <OfferCard offer={cohort} href={`/book?topic=${cohort.slug}`} {...pricingValue[cohort.slug]} />
+        <OfferCard offer={cohort} {...pricingValue[cohort.slug]} />
       </ul>
       </Reveal>
 

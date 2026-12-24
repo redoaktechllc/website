@@ -1,0 +1,74 @@
+---
+// Cal.com inline calendar, one per page: /book (the free call) and /checkout/success (what the
+// buyer just paid for). Any page using it needs app.cal.com in its Content-Security-Policy.
+import { textLink } from "@/lib/ui";
+
+interface Props {
+  /** Full event URL, e.g. https://cal.com/redoaktech/clarity-call */
+  url: string;
+  /** Cal.com namespace: any short name. */
+  ns: string;
+}
+const { url, ns } = Astro.props;
+// Cal.com wants "user/event", not the full URL.
+const calPath = new URL(url).pathname.replace(/^\/+|\/+$/g, "");
+---
+
+<div id="cal-inline" data-cal-path={calPath} data-cal-ns={ns} class="min-h-[560px] w-full">
+  <p id="cal-loading" class="p-[21px] text-ink-70">
+    Loading the calendar… If it doesn't appear,{" "}
+    <a href={url} target="_blank" rel="noopener" class={textLink}>open it in a new tab</a>.
+  </p>
+</div>
+
+<script is:inline>
+  // Cal.com's official inline embed loader (app.cal.com/embed/embed.js), loaded only on pages with a calendar.
+  (function (C, A, L) {
+    let p = function (a, ar) { a.q.push(ar); };
+    let d = C.document;
+    C.Cal = C.Cal || function () {
+      let cal = C.Cal; let ar = arguments;
+      if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
+      if (ar[0] === L) {
+        const api = function () { p(api, arguments); };
+        const namespace = ar[1]; api.q = api.q || [];
+        if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); }
+        else p(cal, ar);
+        return;
+      }
+      p(cal, ar);
+    };
+  })(window, "https://app.cal.com/embed/embed.js", "init");
+
+  (function () {
+    var el = document.getElementById("cal-inline");
+    if (!el) return;
+    var ns = el.dataset.calNs;
+    Cal("init", ns, { origin: "https://app.cal.com" });
+    Cal.ns[ns]("inline", {
+      elementOrSelector: "#cal-inline",
+      calLink: el.dataset.calPath,
+      config: { layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "light" },
+    });
+    Cal.ns[ns]("ui", {
+      theme: "light",
+      cssVarsPerTheme: { light: { "cal-brand": "#D81E2C" } },
+      hideEventTypeDetails: false,
+      layout: "month_view",
+    });
+    Cal.ns[ns]("on", {
+      action: "linkReady",
+      callback: function () {
+        var l = document.getElementById("cal-loading");
+        if (l) l.remove();
+      },
+    });
+    // Hook for analytics (task 2.7): fires when someone books.
+    Cal.ns[ns]("on", {
+      action: "bookingSuccessfulV2",
+      callback: function () {
+        if (typeof window.va === "function") window.va("event", { name: "book_confirmed", data: { path: location.pathname } });
+      },
+    });
+  })();
+</script>

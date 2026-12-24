@@ -3,6 +3,7 @@
 // TODO(copy): not yet approved by the copy deck (task 1.1).
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
+import CalEmbed from "@/components/site/CalEmbed.astro";
 import ContactForm from "@/components/islands/ContactForm";
 import { site } from "@/lib/site";
 import { h1, h3, lede, textLink } from "@/lib/ui";
@@ -13,8 +14,7 @@ const expect = [
   { title: "Hear the right next step", text: "An honest recommendation, even if it's free resources." },
 ];
 
-// Cal.com wants "user/event", not the full URL.
-const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.replace(/^\/+|\/+$/g, "") : "";
+const calPath = !!site.clarityCallLink;
 ---
 
 <Base
@@ -63,19 +63,7 @@ const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.re
           {
             calPath ? (
               <div data-primary-cta>
-                <div
-                  id="cal-inline"
-                  data-cal-path={calPath}
-                  class="min-h-[560px] w-full"
-                >
-                  <p id="cal-loading" class="p-[21px] text-ink-70">
-                    Loading the calendar… If it doesn't appear,{" "}
-                    <a href={site.clarityCallLink} target="_blank" rel="noopener" class={textLink}>
-                      open it in a new tab
-                    </a>
-                    .
-                  </p>
-                </div>
+                <CalEmbed url={site.clarityCallLink} ns="clarity" />
               </div>
             ) : (
               <ContactForm client:load />
@@ -102,60 +90,4 @@ const calPath = site.clarityCallLink ? new URL(site.clarityCallLink).pathname.re
       </div>
     </Container>
   </section>
-
-  {
-    calPath && (
-      <script is:inline>
-        // Cal.com's official inline embed loader (app.cal.com/embed/embed.js), loaded on /book only.
-        (function (C, A, L) {
-          let p = function (a, ar) { a.q.push(ar); };
-          let d = C.document;
-          C.Cal = C.Cal || function () {
-            let cal = C.Cal; let ar = arguments;
-            if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; }
-            if (ar[0] === L) {
-              const api = function () { p(api, arguments); };
-              const namespace = ar[1]; api.q = api.q || [];
-              if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); }
-              else p(cal, ar);
-              return;
-            }
-            p(cal, ar);
-          };
-        })(window, "https://app.cal.com/embed/embed.js", "init");
-
-        (function () {
-          var el = document.getElementById("cal-inline");
-          if (!el) return;
-          var ns = "clarity";
-          Cal("init", ns, { origin: "https://app.cal.com" });
-          Cal.ns[ns]("inline", {
-            elementOrSelector: "#cal-inline",
-            calLink: el.dataset.calPath,
-            config: { layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "light" },
-          });
-          Cal.ns[ns]("ui", {
-            theme: "light",
-            cssVarsPerTheme: { light: { "cal-brand": "#D81E2C" } },
-            hideEventTypeDetails: false,
-            layout: "month_view",
-          });
-          Cal.ns[ns]("on", {
-            action: "linkReady",
-            callback: function () {
-              var l = document.getElementById("cal-loading");
-              if (l) l.remove();
-            },
-          });
-          // Hook for analytics (task 2.7): fires when someone books.
-          Cal.ns[ns]("on", {
-            action: "bookingSuccessfulV2",
-            callback: function () {
-              if (typeof window.va === "function") window.va("event", { name: "book_confirmed", data: { path: location.pathname } });
-            },
-          });
-        })();
-      </script>
-    )
-  }
 </Base>

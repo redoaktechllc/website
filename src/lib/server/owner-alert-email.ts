@@ -47,6 +47,12 @@ function nextAction(order: AlertOrder): string[] {
     ];
   }
   if (order.offer === "audit") return ["Confirm the Audit time with the buyer (90 minutes). No portal access comes with the Audit."];
+  if (order.offer === "cohort") {
+    return [
+      "Count the seats: the group needs 6 to run and holds 12. The site doesn't stop at 12, so ask Claude to close sales when it fills.",
+      "Email the buyer the start date once it's set. If the group doesn't reach 6, refund everyone in full.",
+    ];
+  }
   if (offer?.paidBooking) return [`The buyer was sent the booking link (${offer.paidBooking}). Check that session one gets booked.`];
   return ["There's no booking link for this offer yet: email the buyer within 1 business day to schedule."];
 }

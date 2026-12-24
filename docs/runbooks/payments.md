@@ -6,12 +6,16 @@ How Red Oak gets paid, what runs by itself, and what to do when something doesn'
 
 | They want | How they pay |
 |---|---|
-| Coaching session, Jumpstart, Build It, Gift, Audit | The buy button on the site |
-| Anything agreed on a call: weekly coaching, AI Partner, Sprints, team training, websites, care plans, custom builds, the 2 × $1,050 plan | A private pay link you make during or after the call |
+| Coaching session, weekly coaching, AI Journey Live, Jumpstart, Build It, Gift, Audit | The buy button on the site |
+| Anything agreed on a call: AI Partner, Sprints, team training, websites, care plans, custom builds, the 2 × $1,050 plan | A private pay link you make during or after the call |
 
 Both end in the same place: Stripe checkout → signed webhook → order recorded → welcome email to the client and an alert to you.
 
-**Call to paid:** client books at `/book` → you talk → you make a link and text or email it → they see the price and terms, tick the box and pay → they get a welcome email, you get an alert → you schedule within 1 business day. (The coaching session gives them the booking calendar right after paying.)
+**Call to paid:** client books at `/book` → you talk → you make a link and text or email it → they see the price and terms, tick the box and pay → they get a welcome email, you get an alert → you schedule within 1 business day.
+
+**Straight to paid:** the three pricing cards (coaching session, weekly coaching, AI Journey Live) go to checkout first, then `/checkout/success` shows the calendar. Coaching buyers book session one; group buyers book their included 20-minute welcome call.
+
+**AI Journey Live seats** aren't limited in code. Each sale alerts you: at 12, set the offer's `start` back to `"waitlist"` in `src/lib/offers.ts` and deploy. Under 6 at the cutoff, refund everyone.
 
 ## Commands
 

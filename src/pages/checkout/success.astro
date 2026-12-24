@@ -10,8 +10,9 @@ import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import Steps from "@/components/site/Steps.astro";
+import CalEmbed from "@/components/site/CalEmbed.astro";
 import { site } from "@/lib/site";
-import { h2, section } from "@/lib/ui";
+import { h2, section, textLink } from "@/lib/ui";
 import { stripe } from "@/lib/server/stripe";
 import { successState } from "@/lib/server/success-state";
 
@@ -27,17 +28,19 @@ const call = { label: `Or call ${site.phoneDisplay}`, href: site.phoneHref };
 
 let title: string;
 let ledeText: string;
-let cta: { label: string; href: string; external?: boolean } | undefined;
+let cta: { label: string; href: string } | undefined;
 let secondary: { label: string; href: string } | undefined;
-let showSteps = false;
+let booking: string | undefined;
+let bookingFor = "first session";
 
 switch (state.kind) {
   case "paid":
-    title = "You're in. Let's book your first session.";
-    ledeText = `Your payment for ${state.offer.name} went through and a receipt is on its way to your email. Pick a time for session one now.`;
-    cta = { label: "Book your first session", href: state.booking, external: true };
+    booking = state.booking;
+    bookingFor = state.offer.paidBookingFor ?? bookingFor;
+    title = `You're in. Let's book your ${bookingFor}.`;
+    ledeText = `Your payment for ${state.offer.name} went through and a receipt is on its way to your email. Pick a time for your ${bookingFor} below.${state.offer.slug === "cohort" ? " We'll email you the group's start date once it's set." : ""}`;
+    cta = { label: "Pick a time", href: "#book" };
     secondary = call;
-    showSteps = true;
     break;
   case "paid_no_event":
     title = "You're in.";
@@ -74,7 +77,26 @@ switch (state.kind) {
   <meta slot="head" name="referrer" content="no-referrer" />
   <PageHero title={title} lede={ledeText} cta={cta} secondary={secondary} />
   {
-    showSteps && (
+    booking && (
+      <section id="book" class="scroll-mt-[89px] border-t border-line py-[34px] lg:py-[55px]" aria-labelledby="book-h">
+        <Container>
+          <h2 id="book-h" class={h2}>Pick a time</h2>
+          <div class="mt-[21px]" data-primary-cta>
+            <CalEmbed url={booking} ns="paid" />
+          </div>
+          {
+            booking !== site.clarityCallLink && (
+              <p class="mt-[21px] text-pretty text-ink-70">
+                Rather talk first? Your free 20-minute call is included. <a href={site.cta.href} class={textLink}>Book the call</a>.
+              </p>
+            )
+          }
+        </Container>
+      </section>
+    )
+  }
+  {
+    booking && (
       <section class={section + " border-t border-line"} aria-labelledby="next">
         <Container>
           <h2 id="next" class={h2}>
@@ -83,9 +105,9 @@ switch (state.kind) {
           <Steps
             class="mt-[34px] md:mt-[55px]"
             steps={[
-              { title: "Book session one", text: "Pick a time that suits you. Online, anywhere in the US." },
+              { title: `Book your ${bookingFor}`, text: "Pick a time that suits you. Online, anywhere in the US." },
               { title: "Check your inbox", text: "A welcome email from Giancarlo with what to expect and what to bring." },
-              { title: "Start", text: "Session one starts your service. Need to move it? Give us 24 hours' notice." },
+              { title: "Start", text: "Need to move a session? Give us 24 hours' notice." },
             ]}
           />
         </Container>

@@ -1,8 +1,9 @@
 ---
 // A pricing tier card. The featured card is dark with a moving border beam (styles in global.css).
 import Price from "@/components/site/Price.astro";
+import BuyButton from "@/components/site/BuyButton.astro";
 import { type Offer } from "@/lib/offers";
-import { h3, cta, outline } from "@/lib/ui";
+import { h3 } from "@/lib/ui";
 
 interface Props {
   offer: Offer;
@@ -11,14 +12,12 @@ interface Props {
   badge?: string;
   /** Lift the featured card out of the row (home pricing). */
   lift?: boolean;
-  /** Where the button goes, when not the offer page (e.g. a waitlist before the page exists). */
-  href?: string;
   /** One line under the price that says what the money buys (home pricing). */
   value?: string;
   /** A short reassurance under the button (refund, cancel). */
   assurance?: string;
 }
-const { offer: o, featured = false, badge = "Start here", lift = false, href, value, assurance } = Astro.props;
+const { offer: o, featured = false, badge = "Start here", lift = false, value, assurance } = Astro.props;
 const isDark = featured;
 ---
 
@@ -75,7 +74,21 @@ const isDark = featured;
   </ul>
 
   <div class="mt-auto pt-[21px] lg:pt-[34px]">
-    <a href={href ?? o.href} class={(isDark ? cta : outline) + " w-full"}>{o.action}</a>
+    <BuyButton offer={o} variant={isDark ? "primary" : "outline"} />
     {assurance && <p class:list={["mt-[8px] text-center text-xs", isDark ? "text-white/65" : "text-ink-70"]}>{assurance}</p>}
+    {
+      !o.href.includes("#") && (
+        <a
+          href={o.href}
+          aria-label={`See how ${o.name} works`}
+          class:list={[
+            "mt-[5px] flex min-h-11 items-center justify-center text-sm font-medium underline underline-offset-4",
+            isDark ? "text-white decoration-white/35 hover:decoration-white" : "text-ink decoration-ink/30 hover:decoration-ink",
+          ]}
+        >
+          See how it works
+        </a>
+      )
+    }
   </div>
 </li>

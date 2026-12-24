@@ -29,6 +29,8 @@ export interface Payable {
   parts: Exclude<Part, "final">[];
   /** Where a paid buyer books; "" or missing = Giancarlo emails to schedule. */
   paidBooking?: string;
+  /** What the buyer books there, when it isn't session one. */
+  paidBookingFor?: string;
 }
 
 /** Build It With AI's payment plan: 2 × $1,050. */
@@ -59,6 +61,7 @@ export const payables: Payable[] = [
             quoted: o.from,
             parts: partsFor(o.slug, !!o.per),
             paidBooking: o.paidBooking,
+            paidBookingFor: o.paidBookingFor,
           },
         ],
   ),

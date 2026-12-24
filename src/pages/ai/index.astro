@@ -27,7 +27,7 @@ const audit = offer("audit");
 const routes = [
   { who: "You're new to AI and want to feel confident using it", o: weekly },
   { who: "You have one specific task or question", o: session },
-  { who: "You'd rather learn with a small group", o: cohort, href: `/book?topic=${cohort.slug}` },
+  { who: "You'd rather learn with a small group", o: cohort },
   { who: "You want to learn on your own, with a monthly Q&A", o: offer("circle") },
   { who: "You want to build a site, app, tool or side hustle", o: offer("build-it") },
   { who: "You're buying for a parent, partner or friend", o: offer("gift") },
@@ -77,10 +77,10 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
       </div>
       <ul class="mt-[34px] border-t border-line md:mt-[55px]">
         {
-          routes.map(({ who, o, href }) => (
+          routes.map(({ who, o }) => (
             <li>
               <a
-                href={href ?? o.href}
+                href={o.href}
                 class="group grid gap-x-[34px] gap-y-[5px] border-b border-line py-[21px] transition-colors duration-200 hover:bg-sand/50 md:grid-cols-[1.618fr_1fr_8rem] md:items-baseline md:px-[13px]"
               >
                 <span class="text-[1.0625rem] text-pretty text-ink-70">{who}</span>
@@ -108,7 +108,7 @@ const lowest = (o: ReturnType<typeof offer>) => (founding && o.founding ? o.foun
         <ul class="mt-[34px] grid gap-[21px] md:mt-[55px] md:grid-cols-3 md:items-stretch md:gap-[13px] lg:gap-[21px]">
           <OfferCard offer={session} />
           <OfferCard offer={weekly} featured lift badge="Best value" />
-          <OfferCard offer={cohort} href={`/book?topic=${cohort.slug}`} />
+          <OfferCard offer={cohort} />
         </ul>
       </Reveal>
 

@@ -76,6 +76,19 @@ describe("form mode (no JavaScript)", () => {
     expect(created).toHaveLength(0);
   });
 
+  it.each([
+    ["coaching-session", "payment", 7500],
+    ["weekly-coaching", "subscription", 26000],
+    ["cohort", "payment", 29700],
+  ])("pricing card %s is paid first: %s, %i cents", async (slug, mode, cents) => {
+    const res = await post({ offer: slug, kind: "full" });
+    expect(res.status).toBe(303);
+    expect(created).toHaveLength(1);
+    expect(created[0].mode).toBe(mode);
+    expect(created[0].line_items[0].price_data.unit_amount).toBe(cents);
+    expect(created[0].line_items[0].price_data.recurring).toEqual(mode === "subscription" ? { interval: "month" } : undefined);
+  });
+
   it("sends call-first offers back to /ai", async () => {
     const res = await post({ offer: "sprint-pro" });
     expect(res.headers.get("location")).toBe("/ai");
