@@ -18,9 +18,9 @@ describe("startCallback", () => {
     expect(startCallback({ params: params({ type: "sms", email: "A@B.co" }), sessionEmail: null, next: "/portal" })).toEqual({ phase: "expired", email: "a@b.co" });
   });
 
-  it("continues a signed-in reload or a link for the same account", () => {
+  it("continues a signed-in reload, and opens a link for the account already signed in", () => {
     expect(startCallback({ params: params({ tokenHash: null }), sessionEmail: "a@b.co", next: "/portal/account" })).toEqual({ phase: "done", next: "/portal/account" });
-    expect(startCallback({ params: params({ email: "A@b.co" }), sessionEmail: "a@b.co", next: "/portal" })).toEqual({ phase: "done", next: "/portal" });
+    expect(startCallback({ params: params({ email: "A@b.co" }), sessionEmail: "a@b.co", next: "/portal" })).toMatchObject({ phase: "verify" });
   });
 
   it("asks before switching accounts", () => {

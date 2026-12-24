@@ -23,7 +23,7 @@ const SIGNOFF = "Giancarlo, Red Oak";
 
 /** Where the account is. Empty until the portal opens. TODO(copy): owner to approve. */
 const accountLines = () =>
-  portalClosed() ? [] : [`Your account: sign in at ${site.canonicalUrl}/portal/login with this email address to see what you paid for and what's next. No password needed.`];
+  portalClosed() ? [] : [`Your account: create it at ${site.canonicalUrl}/portal/signup with this email address to see what you paid for and what's next. Already have one? Sign in at ${site.canonicalUrl}/portal/login.`];
 
 /** TODO(copy): per-offer subject and "what to expect" lines, drafted from offers.ts facts. */
 const PAID_NOTE: Partial<Record<OrderRow["price_kind"], string>> = {

@@ -1,0 +1,58 @@
+---
+// Frame for the account pages (sign up, sign in, forgot, choose a password, emailed links).
+// Desktop: the hero on the left, the form in a card on the right, as on Explore Vieques.
+// Phone: the form is the page, so the hero is hidden.
+// TODO(copy): hero wording.
+import Portal from "@/layouts/Portal.astro";
+import PortalClosed from "@/components/portal/PortalClosed.astro";
+import GoldenSpiral from "@/components/GoldenSpiral.astro";
+import { portalClosed } from "@/lib/portal/gate";
+
+interface Props {
+  title: string;
+  pitch: string;
+  points: string[];
+  /** The other page, top right. */
+  action?: { href: string; label: string };
+}
+const { title, pitch, points, action } = Astro.props;
+---
+
+<Portal title={title} noscript="Your account needs JavaScript. Email giancarlo@redoakllc.tech if you're stuck.">
+  {
+    portalClosed() ? (
+      <PortalClosed />
+    ) : (
+      <div class="relative isolate flex min-h-svh flex-col overflow-hidden bg-char text-white">
+        <GoldenSpiral class="pointer-events-none absolute top-1/2 -left-[6%] -z-10 hidden w-[92%] -translate-y-1/2 text-brand-300 opacity-30 lg:block" />
+        <header class="mx-auto flex min-h-[72px] w-full max-w-[80rem] items-center justify-between gap-4 px-4 sm:px-8">
+          <a href="/" class="inline-flex min-h-11 items-center gap-2.5 font-heading text-[1.05rem] font-extrabold tracking-[-0.02em]">
+            <img src="/assets/logo-mark.png" alt="" width="430" height="244" class="h-[22px] w-auto" />
+            <span>Red Oak</span>
+          </a>
+          {action && (
+            <a href={action.href} data-auth-switch class="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-4 text-[0.95rem] font-medium transition-colors duration-200 hover:border-white/60">
+              {action.label}
+            </a>
+          )}
+        </header>
+        <div class="mx-auto grid w-full max-w-[80rem] flex-1 items-start gap-16 px-4 pt-4 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center lg:pt-8">
+          <aside class="hidden lg:block">
+            <p class="max-w-[13ch] font-heading text-display font-black text-balance">{pitch}</p>
+            <ul class="mt-9 space-y-4 text-[1.05rem] text-white/85">
+              {points.map((p) => (
+                <li class="flex items-start gap-3">
+                  <svg viewBox="0 0 20 20" class="mt-1 size-[18px] shrink-0 text-brand-300" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 10.5 8 15l8.5-10" /></svg>
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <main id="main" class="mx-auto w-full max-w-[28rem] rounded-2xl bg-paper p-5 text-ink sm:p-9">
+            <slot />
+          </main>
+        </div>
+      </div>
+    )
+  }
+</Portal>

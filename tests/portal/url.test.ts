@@ -54,3 +54,15 @@ describe("loginUrl", () => {
     expect(loginUrl("https://evil.com")).toBe("/portal/login");
   });
 });
+
+describe("account pages", () => {
+  it("never returns someone to an account page after sign-in", () => {
+    for (const p of ["/portal/signup", "/portal/forgot", "/portal/login?next=/portal", "/portal/auth/password"]) expect(safeNext(p)).toBe("/portal");
+  });
+  it("takes the email from after the # and scrubs it", () => {
+    const at = (hash: string) => splitSensitive(`https://x.test/portal/auth/callback?token_hash=t&type=email${hash}`);
+    expect(at("#email=a+b@example.com")).toMatchObject({ clean: "/portal/auth/callback", params: { email: "a+b@example.com" } });
+    expect(at("#email=a%2bb%40example.com").params.email).toBe("a+b@example.com");
+    expect(at("#email=%").params.email).toBeNull();
+  });
+});

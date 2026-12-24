@@ -7,13 +7,13 @@
 <tr><td style="padding:28px 32px 8px"><img src="https://www.redoakllc.tech/assets/logo-mark.png" width="40" height="40" alt="Red Oak" style="display:block;border:0"></td></tr>
 <tr><td style="padding:8px 32px 0">
 <p style="margin:0 0 16px">Hi,</p>
-<p style="margin:0 0 24px">Here's your link to sign in to your Red Oak account.</p>
+<p style="margin:0 0 24px">Confirm this is your email. Anything you've paid for with it then shows up in your Red Oak account.</p>
 <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#D81E2C;border-radius:6px">
-<a href="{{ .SiteURL }}/portal/auth/callback?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-weight:600;font-family:Archivo,Arial,Helvetica,sans-serif">Sign in to Red Oak</a>
+<a href="{{ .SiteURL }}/portal/auth/callback?token_hash={{ .TokenHash }}&type=email#email={{ .Email }}" style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-weight:600;font-family:Archivo,Arial,Helvetica,sans-serif">Confirm my email</a>
 </td></tr></table>
-<p style="margin:16px 0 0;font-size:14px;color:#55525A">The link works once and expires in 1 hour. No password needed.</p>
-<p style="margin:16px 0 0;font-size:14px;color:#55525A;word-break:break-all">Button not working? Paste this into your browser: {{ .SiteURL }}/portal/auth/callback?token_hash={{ .TokenHash }}&type=email</p>
-<p style="margin:24px 0 0;font-size:14px;color:#55525A">Didn't ask to sign in? You can ignore this email.</p>
+<p style="margin:16px 0 0;font-size:14px;color:#55525A">The link works once and expires in 1 hour.</p>
+<p style="margin:16px 0 0;font-size:14px;color:#55525A;word-break:break-all">Button not working? Paste this into your browser: {{ .SiteURL }}/portal/auth/callback?token_hash={{ .TokenHash }}&type=email#email={{ .Email }}</p>
+<p style="margin:24px 0 0;font-size:14px;color:#55525A">Didn't create a Red Oak account? You can ignore this email.</p>
 <p style="margin:24px 0 28px">Giancarlo at Red Oak</p>
 </td></tr></table>
 <p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#55525A">Red Oak Tech LLC · redoakllc.tech</p>

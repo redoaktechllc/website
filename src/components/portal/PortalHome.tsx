@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
+import ConfirmEmail from "@/components/portal/ConfirmEmail";
 import FollowUp from "@/components/portal/FollowUp";
 import { usePortal, logout } from "@/components/portal/usePortal";
 import { FocusHeading, LoadFailure, Main, Skeleton, TopBar, cx, primaryCta, secondaryCta, textLink } from "@/components/portal/ui";
@@ -78,6 +79,8 @@ function Home({ state, account, links, reload }: { state: PortalState; account: 
         )}
       </div>
       {!action.href && <p className="mt-2 text-[0.88rem] text-ink-70">Billing isn't connected yet. Email {site.email} to update your card.</p>}
+
+      {!account.emailConfirmed && <ConfirmEmail email={account.email} />}
 
       {banner && (
         <div role="status" className="mt-10 border-l-2 border-brand bg-card px-4 py-4 sm:px-5">

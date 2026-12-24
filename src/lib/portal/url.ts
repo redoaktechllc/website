@@ -3,6 +3,9 @@
 
 export const PORTAL_HOME = "/portal";
 export const LOGIN_PATH = "/portal/login";
+export const SIGNUP_PATH = "/portal/signup";
+export const FORGOT_PATH = "/portal/forgot";
+export const PASSWORD_PATH = "/portal/auth/password";
 export const CALLBACK_PATH = "/portal/auth/callback";
 
 /** Query parameters that must never stay in the address bar, analytics or logs. */
@@ -31,7 +34,7 @@ export function safeNext(raw: unknown): string {
   const p = u.pathname;
   if (p !== PORTAL_HOME && !p.startsWith(PORTAL_HOME + "/")) return PORTAL_HOME;
   // Never send someone back into the sign-in pages themselves.
-  if (p.startsWith(CALLBACK_PATH) || p.startsWith(LOGIN_PATH)) return PORTAL_HOME;
+  if (p.startsWith("/portal/auth/") || [LOGIN_PATH, SIGNUP_PATH, FORGOT_PATH].some((x) => p.startsWith(x))) return PORTAL_HOME;
   // Drop sensitive params from the target too.
   for (const k of SENSITIVE_PARAMS) u.searchParams.delete(k);
   return u.pathname + u.search + u.hash;
@@ -44,6 +47,14 @@ export interface CallbackParams {
   next: string | null;
 }
 
+function decode(v: string): string | null {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Split a URL into the callback parameters and a clean URL without them. Also drops a hash
  * fragment that carries tokens or errors (Supabase's implicit flow puts them there).
@@ -54,9 +65,11 @@ export function splitSensitive(href: string): { clean: string; params: CallbackP
     const v = u.searchParams.get(k);
     return v && v.length > 0 ? v : null;
   };
-  const params: CallbackParams = { tokenHash: get("token_hash"), type: get("type"), email: get("email"), next: get("next") };
+  // Supabase's emails put the address after the #, which browsers never send to a server.
+  const hashEmail = /^#email=(.+)$/.exec(u.hash)?.[1];
+  const params: CallbackParams = { tokenHash: get("token_hash"), type: get("type"), email: get("email") ?? (hashEmail ? decode(hashEmail) : null), next: get("next") };
   for (const k of SENSITIVE_PARAMS) u.searchParams.delete(k);
-  if (/access_token|refresh_token|token_hash|error/.test(u.hash)) u.hash = "";
+  if (/access_token|refresh_token|token_hash|error|^#email=/.test(u.hash)) u.hash = "";
   return { clean: u.pathname + u.search + u.hash, params };
 }
 
@@ -69,7 +82,10 @@ export function scrubUrl(win: Pick<Window, "location" | "history"> = window): Ca
 }
 
 /** The login page for a signed-out visitor, remembering where they were going. */
-export function loginUrl(next: string): string {
+export const loginUrl = (next: string) => withNext(LOGIN_PATH, next);
+
+/** An account page that remembers where the person was going. */
+export function withNext(path: string, next: string): string {
   const target = safeNext(next);
-  return target === PORTAL_HOME ? LOGIN_PATH : `${LOGIN_PATH}?next=${encodeURIComponent(target)}`;
+  return target === PORTAL_HOME ? path : `${path}?next=${encodeURIComponent(target)}`;
 }

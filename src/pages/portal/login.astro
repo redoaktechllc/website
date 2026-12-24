@@ -1,25 +1,14 @@
 ---
-// /portal/login: request an email sign-in link (plan §7 "Authentication", D24).
-import Portal from "@/layouts/Portal.astro";
-import PortalClosed from "@/components/portal/PortalClosed.astro";
-import LoginForm from "@/components/portal/LoginForm";
-import { TopBar, Main } from "@/components/portal/ui";
-import { portalClosed } from "@/lib/portal/gate";
-
-const closed = portalClosed();
+// /portal/login: email and password.
+import PortalAuth from "@/layouts/PortalAuth.astro";
+import { SignInForm } from "@/components/portal/AuthForms";
 ---
 
-<Portal title="Sign in" noscript="Signing in needs JavaScript. Email giancarlo@redoakllc.tech if you're stuck.">
-  {
-    closed ? (
-      <PortalClosed />
-    ) : (
-      <>
-        <TopBar />
-        <Main narrow>
-          <LoginForm client:load />
-        </Main>
-      </>
-    )
-  }
-</Portal>
+<PortalAuth
+  title="Sign in"
+  pitch="Pick up where you left off."
+  points={["Your lessons and what to do next", "Your survey answers, ready to update", "Everything you paid for, in one place"]}
+  action={{ href: "/portal/signup", label: "Create account" }}
+>
+  <SignInForm client:load />
+</PortalAuth>

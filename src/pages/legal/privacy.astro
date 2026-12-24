@@ -27,8 +27,8 @@ import { site } from "@/lib/site";
   <h3>When you create or use an account</h3>
   <ul>
     <li>
-      <strong>Account details:</strong> your email address and, if you add one, a display name. You sign in with a
-      link we email you, so we don't have a password for you.
+      <strong>Account details:</strong> your email address, your name if you give one, and the date you agreed to our
+      terms. You sign in with a password. It's stored only in scrambled (hashed) form, so we can't read it.
     </li>
     <li>
       <strong>Learning records:</strong> your intake survey answers (such as your goals, role, how you use AI today,
@@ -39,7 +39,7 @@ import { site } from "@/lib/site";
   </ul>
   <p>
     We may create an account for you automatically when you pay at checkout or book a free AI Clarity Call, using the
-    email you gave. We then email you a sign-in link. You don't have to use the account, and you can ask us to close it.
+    email you gave. We then email you a link to open it. You don't have to use the account, and you can ask us to close it.
   </p>
 
   <h3>When you buy</h3>
@@ -92,7 +92,7 @@ import { site } from "@/lib/site";
         <tr><td>Run your account, sign you in and show your progress</td><td>Account and learning records</td><td>To provide the service you asked for (contract)</td></tr>
         <tr><td>Take payment, deliver what you bought, handle refunds and gifts</td><td>Purchase and booking details</td><td>Contract</td></tr>
         <tr><td>Suggest a personal learning path and prepare your coaching</td><td>Intake answers and progress</td><td>Contract</td></tr>
-        <tr><td>Send sign-in links, welcome emails and service messages</td><td>Email address</td><td>Contract</td></tr>
+        <tr><td>Send account links, welcome emails and service messages</td><td>Email address</td><td>Contract</td></tr>
         <tr><td>Send the newsletter</td><td>Email address</td><td>Your consent (you confirm by email and can unsubscribe any time)</td></tr>
         <tr><td>Answer your questions</td><td>What you send us</td><td>Our legitimate interest in replying, or contract</td></tr>
         <tr><td>Keep the site secure, prevent fraud and improve the site</td><td>Logs, analytics, Stripe fraud signals</td><td>Legitimate interest</td></tr>
@@ -133,7 +133,7 @@ import { site } from "@/lib/site";
         <tr><td>Stripe</td><td>Payments, subscriptions, receipts, the billing portal and fraud prevention</td></tr>
         <tr><td>Supabase</td><td>Database and sign-in for accounts, purchases, intake and progress</td></tr>
         <tr><td>Vercel</td><td>Website hosting, server logs and cookieless analytics</td></tr>
-        <tr><td>Resend</td><td>Service emails: sign-in links, welcome emails, payment messages and owner alerts</td></tr>
+        <tr><td>Resend</td><td>Service emails: account links, welcome emails, payment messages and owner alerts</td></tr>
         <tr><td>Kit</td><td>The newsletter (double opt-in)</td></tr>
         <tr><td>Cal.com</td><td>Booking calls and sessions</td></tr>
         <tr><td>Web3Forms</td><td>Delivering contact-form messages to our inbox</td></tr>
@@ -167,7 +167,7 @@ import { site } from "@/lib/site";
     </li>
     <li>You can change your display name in your account. To change your email, ask us.</li>
     <li>
-      Unsubscribe from the newsletter with the link in any issue. Service emails (such as sign-in links and messages
+      Unsubscribe from the newsletter with the link in any issue. Service emails (such as account links and messages
       about a purchase) continue while you have an account or an active purchase.
     </li>
     <li>You can cancel a subscription any time by emailing us, or in Stripe's billing portal when your account shows a
@@ -200,7 +200,7 @@ import { site } from "@/lib/site";
 
   <h2>Security</h2>
   <p>
-    We use sign-in links instead of passwords, encrypted connections (HTTPS), access rules that let each account see
+    We use hashed passwords, encrypted connections (HTTPS), access rules that let each account see
     only its own records, and limited access for our own team. Card details stay with Stripe. No system is perfectly
     secure. If a breach affects your information, we'll tell you as the law requires.
   </p>

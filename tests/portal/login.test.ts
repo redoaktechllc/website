@@ -1,10 +1,7 @@
-// Login form reducer (plan §7 "Login and callback states").
+// Sign-up and sign-in rules (src/lib/portal/login.ts).
 import { describe, expect, it } from "vitest";
-import { emailProblem, initialLogin, loginReducer, resendIn, type LoginEvent, type LoginState } from "@/lib/portal/login";
-import type { PortalError } from "@/lib/portal/errors";
-
-const err: PortalError = { code: "NETWORK", ref: "abc234", step: "auth.signInWithOtp", retryable: true };
-const run = (events: LoginEvent[], s: LoginState = initialLogin()) => events.reduce(loginReducer, s);
+import { readFileSync } from "node:fs";
+import { authFailure, emailProblem, newPasswordProblem, sessionId, TERMS_VERSION } from "@/lib/portal/login";
 
 describe("email validation", () => {
   it.each(["a@b.co", " Ana.Lopez+x@mail.example.com "])("accepts %j", (e) => expect(emailProblem(e)).toBeNull());
@@ -16,38 +13,31 @@ describe("email validation", () => {
   });
 });
 
-describe("loginReducer", () => {
-  it("validates before sending and normalizes the email", () => {
-    expect(run([{ type: "edit", email: "nope" }, { type: "submit" }])).toMatchObject({ phase: "editing", problem: expect.any(String) });
-    expect(run([{ type: "edit", email: " Ana@B.co " }, { type: "submit" }])).toEqual({ phase: "sending", email: "ana@b.co", resend: false });
-  });
+it("asks for 8 characters, and no more than bcrypt reads", () => {
+  expect(newPasswordProblem("")).toMatch(/Choose/);
+  expect(newPasswordProblem("1234567")).toMatch(/8/);
+  expect(newPasswordProblem("12345678")).toBeNull();
+  expect(newPasswordProblem("é".repeat(37))).toMatch(/72/);
+});
 
-  it("ignores a second submit while sending", () => {
-    const s = run([{ type: "edit", email: "a@b.co" }, { type: "submit" }]);
-    expect(loginReducer(s, { type: "submit" })).toBe(s);
-  });
+it("tells the form what a sign-in error means", () => {
+  expect(authFailure({ code: "invalid_credentials", status: 400 }, "s")).toEqual({ kind: "wrong" });
+  expect(authFailure({ code: "user_already_exists", status: 422 }, "s")).toEqual({ kind: "exists" });
+  expect(authFailure({ code: "weak_password", status: 422 }, "s")).toEqual({ kind: "weak" });
+  expect(authFailure({ code: "over_request_rate_limit", status: 429 }, "s")).toMatchObject({ kind: "error", error: { code: "RATE_LIMITED" } });
+});
 
-  it("shows the neutral confirmation and counts down to Resend", () => {
-    const s = run([{ type: "edit", email: "a@b.co" }, { type: "submit" }, { type: "sent", now: 1_000 }]);
-    expect(s).toMatchObject({ phase: "sent", email: "a@b.co" });
-    expect(resendIn(s, 1_000)).toBe(60);
-    expect(resendIn(s, 31_500)).toBe(30);
-    expect(resendIn(s, 61_000)).toBe(0);
-    expect(loginReducer(s, { type: "resend", now: 30_000 })).toBe(s);
-    expect(loginReducer(s, { type: "resend", now: 61_000 })).toEqual({ phase: "sending", email: "a@b.co", resend: true });
-  });
+it("reads the session id from an access token", () => {
+  const token = (claims: object) => `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.s`;
+  expect(sessionId(token({ session_id: "abc", email: "ñ@example.com" }))).toBe("abc");
+  expect(sessionId(token({}))).toBeNull();
+  expect(sessionId("nonsense")).toBeNull();
+  expect(sessionId(undefined)).toBeNull();
+});
 
-  it("keeps the email after a failed first send, and the confirmation after a failed resend", () => {
-    expect(run([{ type: "edit", email: "a@b.co" }, { type: "submit" }, { type: "failed", error: err }])).toEqual({
-      phase: "editing", email: "a@b.co", problem: null, error: err,
-    });
-    const resent = run([{ type: "edit", email: "a@b.co" }, { type: "submit" }, { type: "sent", now: 0 }, { type: "resend", now: 61_000 }, { type: "failed", error: err }]);
-    expect(resent).toMatchObject({ phase: "sent", error: err });
-    expect(resendIn(resent, 61_000)).toBe(0);
-  });
-
-  it("starts over with a different email", () => {
-    const s = run([{ type: "edit", email: "a@b.co" }, { type: "submit" }, { type: "sent", now: 0 }, { type: "different_email" }]);
-    expect(s).toEqual(initialLogin());
-  });
+it("records the date on the Terms page people agree to", () => {
+  for (const page of ["terms", "privacy"]) {
+    const updated = /updated="([^"]+)"/.exec(readFileSync(`src/pages/legal/${page}.astro`, "utf8"))![1];
+    expect(new Date(`${updated} UTC`).toISOString().slice(0, 10)).toBe(TERMS_VERSION);
+  }
 });

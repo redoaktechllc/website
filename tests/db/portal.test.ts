@@ -62,7 +62,7 @@ describe("purchase binding by confirmed email", () => {
     await db.order({ offer: "jumpstart", email: "buyer@example.com" });
     const b = await db.user("buyer@example.com", { confirmed: false });
     expect(await db.as(b, `select offer from public.orders`)).toHaveLength(0);
-    await db.as("postgres", `update auth.users set email_confirmed_at = now() where id = $1`, [b.uid]);
+    expect(await db.confirm(b)).toBe("confirmed");
     expect(await db.as(b, `select offer from public.orders`)).toHaveLength(1);
   });
 
@@ -78,7 +78,7 @@ describe("purchase binding by confirmed email", () => {
     const b = await db.user("buyer@example.com", { confirmed: false });
     await db.order({ offer: "jumpstart", email: "buyer@example.com" });
     expect(await db.as("postgres", `select user_id from public.orders`)).toEqual([{ user_id: null }]);
-    await db.as("postgres", `update auth.users set email_confirmed_at = now() where id = $1`, [b.uid]);
+    expect(await db.confirm(b)).toBe("confirmed");
     expect(await db.as(b, `select offer from public.orders`)).toHaveLength(1);
   });
 
