@@ -16,7 +16,7 @@ export const COLUMNS = {
     "id, offer, price_kind, amount_total, currency, status, livemode, created_at, gift_recipient_name, gift_released_at, gift_invited_at, gift_certificate_sent_at",
   subscriptions: "id, status, current_period_end, cancel_at_period_end, paid_through, created_at",
   intake_responses: "submitted_at, intake_waived_at, version",
-  lessons: "slug, level, title, sort_order, access, homework_count",
+  lessons: "slug, level, title, sort_order, access, homework_count, course",
   progress: "lesson_slug",
   level_signoffs: "level, signed_at",
   learning_plans: "path, start, rationale, follow_up, intake_version",
@@ -130,7 +130,7 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
   const orders = (r.orders.data as OrderRow[] | null) ?? [];
   const subscription = first(r.subscriptions.data as SubscriptionRow[] | null);
   const intake = r.intake.data as { submitted_at: string | null; intake_waived_at: string | null; version?: number } | null;
-  const lessons = (r.lessons.data as { slug: string; level: string; title: string; sort_order: number; access: "free" | "member"; homework_count: number }[] | null) ?? [];
+  const lessons = (r.lessons.data as { slug: string; level: string; title: string; sort_order: number; access: "free" | "member"; homework_count: number; course?: string | null }[] | null) ?? [];
   const progress = (r.progress.data as { lesson_slug: string }[] | null) ?? [];
   const signoffs = (r.signoffs.data as { level: string; signed_at: string }[] | null) ?? [];
 
@@ -152,7 +152,7 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
         }
       : null,
     intake: intake ? { submittedAt: intake.submitted_at, waivedAt: intake.intake_waived_at, version: intake.version ?? 1 } : null,
-    lessons: lessons.map((l) => ({ slug: l.slug, level: l.level, title: l.title, sortOrder: l.sort_order, access: l.access, homeworkCount: l.homework_count })),
+    lessons: lessons.map((l) => ({ slug: l.slug, level: l.level, title: l.title, sortOrder: l.sort_order, access: l.access, homeworkCount: l.homework_count, course: l.course ?? null })),
     ticks,
     signedOff: signoffs.map((s) => s.level),
     plan: parsePlan(r.plan.data),

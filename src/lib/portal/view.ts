@@ -41,7 +41,6 @@ export function actionView(a: Action, links: Links, lessonLevel?: string): Actio
     case "update_card":
       return { label: "Update card", href: links.billingUrl || null, external: true };
     case "start_intake":
-      // TODO(#7): /portal/welcome (intake) is built in the next issue.
       return { label: "Start intake", href: "/portal/welcome", external: false };
     case "book_session_one":
       return { label: "Book session one", href: site.calLink, external: true };
@@ -50,7 +49,6 @@ export function actionView(a: Action, links: Links, lessonLevel?: string): Actio
     case "book_level_review":
       return { label: `Book a session to go over Level ${a.level}`, href: site.calLink, external: true };
     case "continue":
-      // TODO(#8): lesson pages under /portal/level/<n>/<slug> are built with the lesson view.
       return { label: `Continue: ${a.title}`, href: lessonHref(lessonLevel ?? "1", a.slug), external: false };
     case "book_clarity_call":
       return { label: site.cta.label, href: site.cta.href, external: false };

@@ -1,0 +1,13 @@
+---
+// /portal/admin: the owner's clients (plan §7 "Owner administration"). Static shell; data loads in the island after sign-in.
+import Portal from "@/layouts/Portal.astro";
+import PortalClosed from "@/components/portal/PortalClosed.astro";
+import AdminView from "@/components/portal/AdminView";
+import { portalClosed } from "@/lib/portal/gate";
+
+const closed = portalClosed();
+---
+
+<Portal title="Clients" noscript="The Red Oak portal needs JavaScript.">
+  {closed ? <PortalClosed /> : <AdminView client:only="react" />}
+</Portal>

@@ -1,0 +1,19 @@
+---
+// /portal/level/<n>/<slug>: one lesson (plan §7 "Lesson"). Rendered on request, because lessons
+// are published in the database without a new build. The page itself holds no lesson content.
+import Portal from "@/layouts/Portal.astro";
+import PortalClosed from "@/components/portal/PortalClosed.astro";
+import LessonPage from "@/components/portal/LessonPage";
+import { portalClosed } from "@/lib/portal/gate";
+
+export const prerender = false;
+
+const { level = "", slug = "" } = Astro.params;
+if (!/^[1-4]$/.test(level) || !/^[a-z0-9-]{1,80}$/.test(slug)) return new Response(null, { status: 404 });
+Astro.response.headers.set("Cache-Control", "no-store");
+const closed = portalClosed();
+---
+
+<Portal title="Lesson" noscript="The Red Oak portal needs JavaScript.">
+  {closed ? <PortalClosed /> : <LessonPage client:only="react" slug={slug} />}
+</Portal>

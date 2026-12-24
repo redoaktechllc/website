@@ -10,7 +10,7 @@ const GRANTED: Record<string, string[]> = {
   orders: ["id", "offer", "price_kind", "amount_total", "currency", "status", "livemode", "user_id", "gift_recipient_name", "gift_released_at", "gift_invited_at", "gift_certificate_sent_at", "created_at"],
   subscriptions: ["id", "user_id", "offer", "livemode", "status", "current_period_end", "cancel_at_period_end", "paid_through", "created_at"],
   intake_responses: ["user_id", "answers", "version", "submitted_at", "intake_waived_at", "updated_at"],
-  lessons: ["slug", "level", "title", "sort_order", "access", "published", "homework_count"],
+  lessons: ["slug", "level", "title", "sort_order", "access", "published", "homework_count", "course"],
   progress: ["user_id", "lesson_slug", "item", "completed_at"],
   level_signoffs: ["user_id", "level", "signed_by", "signed_at"],
   // 20261223160000_learning_plans.sql
