@@ -53,9 +53,13 @@ export const missingEmailConfig = (): SecretName[] => (paymentsEmailEnabled() ? 
  * deployment without them keeps the Payment Link / book-a-call fallback instead of selling
  * something it can't deliver (plan §6 "Delivery steps").
  */
-export const checkoutEnabled = () =>
-  missing(["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]).length === 0 &&
-  missingEmailConfig().length === 0;
+export const checkoutEnabled = () => missingCheckoutConfig().length === 0;
+
+/** The names (never values) of the settings that keep online checkout off, for the logs. */
+export const missingCheckoutConfig = (): SecretName[] => [
+  ...missing(["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]),
+  ...missingEmailConfig(),
+];
 
 /** The owner's alert inbox (OWNER_ALERT_EMAIL). */
 export const getOwnerAlertEmail = () => getSecret("OWNER_ALERT_EMAIL")?.trim() || undefined;

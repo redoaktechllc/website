@@ -23,7 +23,7 @@ import { refundPolicy } from "@/lib/offers";
 import { FOUNDING_RETAINER_MONTHS, termsFor } from "@/lib/payable";
 import { site } from "@/lib/site";
 import { stripe } from "@/lib/server/stripe";
-import { checkoutEnabled, vercelEnv } from "@/lib/server/env";
+import { checkoutEnabled, missingCheckoutConfig, vercelEnv } from "@/lib/server/env";
 import { errorRef, logEvent, problem } from "@/lib/server/problem";
 import { findRequest, planFromRequest, rememberSession, requestState, type PaymentRequest } from "@/lib/server/requests";
 
@@ -268,7 +268,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
   if (!checkoutEnabled()) {
     const ref = errorRef();
-    logEvent("error", { code: "CHECKOUT_NOT_CONFIGURED", step: "checkout", offer: plan.offer.slug, ref, fix: "Set the Stripe, Supabase and payment email env vars" });
+    logEvent("error", { code: "CHECKOUT_NOT_CONFIGURED", step: "checkout", offer: plan.offer.slug, ref, fix: `Set ${missingCheckoutConfig().join(", ")}, then redeploy` });
     return embedded
       ? problem(503, "checkout_unavailable", "Online checkout isn't available right now. Nothing was charged.", ref)
       : redirect("/checkout/cancelled?error=1", 303);

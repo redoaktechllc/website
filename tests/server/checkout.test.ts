@@ -107,6 +107,10 @@ describe("form mode (no JavaScript)", () => {
     const res = await post({ offer: "jumpstart" });
     expect(res.headers.get("location")).toBe("/checkout/cancelled?error=1");
     expect(created).toHaveLength(0);
+    // The log names the missing setting and never carries a value.
+    const line = JSON.stringify(vi.mocked(console.error).mock.calls);
+    expect(line).toContain("Set OWNER_ALERT_EMAIL, then redeploy");
+    expect(line).not.toContain("sk_test_x");
   });
 
   it("stays on with emails switched off on purpose (PAYMENTS_EMAIL_ENABLED=false)", async () => {
