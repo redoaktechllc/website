@@ -73,7 +73,7 @@ test('configuration uses approval prompts for installs and external actions, not
   for (const rule of ['Read(/dist/**)', 'Read(/node_modules/**)', 'Read(/package-lock.json)',
     'Read(/shots/baseline-*/**)']) assert(!deny.includes(rule), `unnecessary read ban: ${rule}`);
   assert(!allow.includes('Bash'), 'do not auto-approve arbitrary shell commands');
-  assert(additionalDirectories.includes('/Users/giancarlo/Desktop/Red Oak Consulting'));
+  assert(additionalDirectories.includes('/Users/giancarlo/Desktop/Red Oak Claude'));
   assert.equal(settings.hooks.PreToolUse[0].matcher, 'Bash');
   assert.equal(hook.onFailure, undefined, 'omit unsupported hook options');
 });

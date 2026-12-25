@@ -16,4 +16,4 @@ npm run preview   # serve dist/ locally
 Work on a branch → Vercel preview → owner review → merge to `main` → Vercel builds production. Nobody deploys production by hand.
 
 ## Where things come from
-Business facts, offers, prices and voice live in the company vault (`~/Desktop/Red Oak Consulting`), not in this repo. Rules for AI agents: [`CLAUDE.md`](CLAUDE.md) (Claude Code) and [`AGENTS.md`](AGENTS.md) (Codex and others). Where to edit what: [`EDITING.md`](EDITING.md).
+Business facts, offers, prices and voice live in the company vault (`~/Desktop/Red Oak Claude`), not in this repo. Rules for AI agents: [`CLAUDE.md`](CLAUDE.md) (Claude Code) and [`AGENTS.md`](AGENTS.md) (Codex and others). Where to edit what: [`EDITING.md`](EDITING.md).

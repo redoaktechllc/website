@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const settings = JSON.parse(readFileSync(new URL('../../settings.json', import.meta.url)));
-const vault = '/Users/giancarlo/Desktop/Red Oak Consulting';
+const vault = '/Users/giancarlo/Desktop/Red Oak Claude';
 
 test('project settings preserve BRAIN and wire blocking command hooks', () => {
   assert.deepEqual(settings.permissions.additionalDirectories, [vault]);
