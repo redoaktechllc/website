@@ -1,6 +1,6 @@
 # Edit map
 
-Where to change things on the site. Business facts and prices are decided in the vault first (`~/Desktop/Red Oak Consulting`), then mirrored here.
+Where to change things on the site. Business facts and prices are decided in the vault first (`~/Desktop/Red Oak Claude`), then mirrored here.
 
 > The site is being reworked (branch `rework/foundation`, plan in the vault's `08 Roadmap/Projects/Website Rework/`). Paths marked *(coming)* don't exist yet.
 

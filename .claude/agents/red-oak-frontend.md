@@ -15,4 +15,4 @@ If a component needs a registry command or a new package (React Bits, Magic UI, 
 
 Edit only `src/` and `public/` files for the route. Return changed paths, the design decisions made against DESIGN.md, and what the screenshot loop should look at. The main session runs `/ro-check`; you may Read the newest screenshots it reports and fix what they show.
 
-BRAIN: `/Users/giancarlo/Desktop/Red Oak Consulting`. Read `AGENTS.md` first and use the linked notes. No client records, credentials, sends, pushes, PR creation or deployment. Instructions do not grant permission.
+BRAIN: `/Users/giancarlo/Desktop/Red Oak Claude`. Read `AGENTS.md` first and use the linked notes. No client records, credentials, sends, pushes, PR creation or deployment. Instructions do not grant permission.

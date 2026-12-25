@@ -7,4 +7,4 @@ Validate the route in $ARGUMENTS against the Brief and require exact approved In
 
 For redesigns of existing routes use `/ro-redesign` instead. Do not import a registry or install dependencies.
 
-BRAIN: `/Users/giancarlo/Desktop/Red Oak Consulting`; start with its AGENTS.md when vault content is needed. Never expose client records, credentials or unpublished material to external services.
+BRAIN: `/Users/giancarlo/Desktop/Red Oak Claude`; start with its AGENTS.md when vault content is needed. Never expose client records, credentials or unpublished material to external services.
