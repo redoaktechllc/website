@@ -56,7 +56,6 @@ export interface AccountDetails {
   /** They opened a link we emailed. Until then purchases with this email stay hidden. */
   emailConfirmed: boolean;
   displayName: string | null;
-  isOwner: boolean;
   orders: OrderRow[];
   subscription: SubscriptionRow | null;
   signoffs: { level: string; signed_at: string }[];
@@ -93,7 +92,6 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
   const reads = {
     config: client.rpc("portal_config"),
     access: client.rpc("has_member_access"),
-    owner: client.rpc("is_owner"),
     profile: client.from("profiles").select(COLUMNS.profiles).eq("id", userId).maybeSingle(),
     orders: client.from("orders").select(COLUMNS.orders).eq("user_id", userId).order("created_at", { ascending: false }),
     subscriptions: client.from("subscriptions").select(COLUMNS.subscriptions).eq("user_id", userId).order("created_at", { ascending: false }).limit(1),
@@ -168,7 +166,6 @@ export async function loadFacts(client: SupabaseClient | null, now = new Date())
       email: profile.email,
       emailConfirmed: profile.email_verified_at !== null,
       displayName: profile.display_name,
-      isOwner: r.owner.data === true,
       orders,
       subscription,
       signoffs,

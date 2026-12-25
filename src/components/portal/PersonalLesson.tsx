@@ -14,7 +14,7 @@ export default function PersonalLesson() {
   const { data, retry } = usePortal();
   return (
     <>
-      <TopBar active="journey" signedIn={data.kind !== "loading"} isOwner={data.kind === "ok" && data.account.isOwner} onLogout={logout} />
+      <TopBar active="journey" signedIn={data.kind !== "loading"} onLogout={logout} />
       <Main>
         {data.kind === "loading" && <Skeleton />}
         {data.kind === "error" && <LoadFailure error={data.error} onRetry={retry} />}

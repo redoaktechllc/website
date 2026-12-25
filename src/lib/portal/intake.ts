@@ -16,7 +16,7 @@ export interface IntakeQuestion extends FollowUpQuestion {
 }
 export type Answers = Record<string, string | string[]>;
 
-/** What someone can ask to learn: the topics on /education. Also counted on the teacher page. */
+/** What someone can ask to learn: the topics on /education. Also counted in Studio. */
 export const TOPIC_CHOICES = topics.map((t) => t.title);
 
 export const QUESTIONS: IntakeQuestion[] = [

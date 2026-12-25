@@ -84,7 +84,7 @@ Further design choices made while building:
 | `CampaignPlanner` | `keywordPlanner`, **simulated** (keyword match to a template) | Red Oak Core / AI planner drafting a `ProjectTemplate` from the learner's description |
 | `TutorClient` | `simulatedTutor`, **simulated** (walks the lesson's `TutorGuide`) | AI tutor grounded in the same guide; must keep the "no check answers" rule |
 | `VerificationProvider` | `simulatedVerifier`: format checks really run; AI and GitHub reviews **simulated** | GitHub API, a test runner, AI assessment against requirements |
-| Instructor review | "Prototype control" buttons, **simulated** | `/portal/admin` sign-off (`POST /api/admin`, plan §7) |
+| Instructor review | "Prototype control" buttons, **simulated** | Sign-off in Studio (Red Oak Core) |
 | `CoachingSchedule` | `notConnectedSchedule` (links to `/book`) | Cal.com bookings for the signed-in client |
 
 Every simulated result in the UI carries a dashed "Simulated" or "Not connected" tag.
@@ -101,7 +101,7 @@ Every simulated result in the UI carries a dashed "Simulated" or "Not connected"
 2. Swap `localRepository` for a Supabase repository behind the same interface; gate on `has_member_access()` and intake (plan §5).
 3. Replace the onboarding questions with the approved intake (§16) and feed `submit_intake(answers)`.
 4. Load lesson bodies from the `lessons` table so protected content stays out of prerendered HTML.
-5. Connect the instructor review to `/portal/admin` sign-off.
+5. Connect the instructor review to the sign-off in Studio.
 
 ## 8. Open questions for the owner
 

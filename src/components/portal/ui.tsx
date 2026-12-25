@@ -13,14 +13,14 @@ export const textLink = "font-medium text-ink underline decoration-line underlin
 export const inputClass =
   "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-base text-ink outline-none transition-colors placeholder:text-ink-70/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:opacity-60";
 
-type View = "journey" | "account" | "admin" | null;
+type View = "journey" | "account" | null;
 
-/** Logo, then Journey, Account, (Admin), Log out as text links. Fits one row at 390px. */
-export function TopBar({ active = null, signedIn = false, isOwner = false, onLogout }: { active?: View; signedIn?: boolean; isOwner?: boolean; onLogout?: () => void }) {
+/** Logo, then Journey, Account, Log out as text links. Fits one row at 390px.
+ *  The teacher's page is not on this site: it is Studio's Students tab in Red Oak Core. */
+export function TopBar({ active = null, signedIn = false, onLogout }: { active?: View; signedIn?: boolean; onLogout?: () => void }) {
   const links: { id: Exclude<View, null>; label: string; href: string }[] = [
     { id: "journey", label: "Journey", href: "/portal" },
     { id: "account", label: "Account", href: "/portal/account" },
-    ...(isOwner ? [{ id: "admin" as const, label: "Students", href: "/portal/admin" }] : []),
   ];
   const item = "inline-flex min-h-11 items-center border-b-2 text-[0.92rem] font-medium transition-colors duration-200";
   return (

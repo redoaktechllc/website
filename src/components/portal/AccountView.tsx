@@ -17,7 +17,7 @@ export default function AccountView({ billingUrl = "" }: { billingUrl?: string }
   const { data, retry } = usePortal();
   return (
     <>
-      <TopBar active="account" signedIn={data.kind !== "loading"} isOwner={data.kind === "ok" && data.account.isOwner} onLogout={logout} />
+      <TopBar active="account" signedIn={data.kind !== "loading"} onLogout={logout} />
       <Main>
         {data.kind === "loading" && <Skeleton />}
         {data.kind === "error" && <LoadFailure error={data.error} onRetry={retry} />}

@@ -57,7 +57,7 @@ export function ReviewList({ sub }: { sub: Submission }) {
   );
 }
 
-/** Stand-in for the instructor's approval until /portal/admin exists. Clearly a prototype control. */
+/** Stand-in for the instructor's approval, which happens in Studio. Clearly a prototype control. */
 function PrototypeReview({ target }: { target: string }) {
   return (
     <div className="mt-4 rounded-lg border border-dashed border-ink/35 p-4">
