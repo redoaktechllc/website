@@ -1,7 +1,7 @@
-// The survey is open to every account, and the teacher page counts what students asked for.
+// The survey is open to every account, and the teacher's page stays off this site.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { topics } from "@/lib/education";
-import { topicDemand } from "@/lib/portal/admin";
 import { portalState, type PortalFacts } from "@/lib/portal/state";
 
 const facts = (over: Partial<PortalFacts> = {}): PortalFacts => ({
@@ -25,10 +25,11 @@ describe("surveyOpen", () => {
   });
 });
 
-describe("topicDemand", () => {
-  it("counts students per topic, most wanted first, and says which have a lesson", () => {
-    const [a, b] = topics;
-    const d = topicDemand([{ answers: { topics: [a.title, b.title] } }, { answers: { topics: [b.title, "Removed topic"] } }, { answers: {} }], [a.slug]);
-    expect(d).toEqual([{ title: b.title, students: 2, lesson: false }, { title: a.title, students: 1, lesson: true }]);
+describe("the public site", () => {
+  it("has no teacher page and no code for the teacher's actions", () => {
+    const files = readdirSync("src", { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
+    expect(files.length).toBeGreaterThan(100);
+    expect(files.filter((f) => /pages\/(.*\/)?(admin|teacher|students)(\.|\/)/.test(f) && !f.startsWith("src/pages/api/"))).toEqual([]);
+    expect(files.filter((f) => /\.(astro|tsx?|jsx?)$/.test(f) && !f.startsWith("src/lib/server/") && /["'`](owner_\w+|student_(profiles|lessons|notes))["'`]/.test(readFileSync(f, "utf8")))).toEqual([]);
   });
 });

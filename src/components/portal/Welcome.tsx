@@ -19,7 +19,7 @@ export default function Welcome() {
   }, [data, open]);
   return (
     <>
-      <TopBar active="journey" signedIn={data.kind !== "loading"} isOwner={data.kind === "ok" && data.account.isOwner} onLogout={logout} />
+      <TopBar active="journey" signedIn={data.kind !== "loading"} onLogout={logout} />
       <Main narrow>
         {data.kind === "error" ? <LoadFailure error={data.error} onRetry={retry} /> : open ? <Intake data={data as Ready} /> : <Skeleton />}
       </Main>

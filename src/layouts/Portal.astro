@@ -3,6 +3,7 @@
 // footer; noindex and no-referrer on every page; a support mailto in the footer. The top bar lives
 // in the React island so it can mark the active view. First used by the Learning Engine prototype;
 // the real /portal pages (#6) reuse it and add the CSP and no-store headers in vercel.json.
+// The body fills the screen, so on a short page the footer still sits at the bottom.
 import "@/styles/global.css";
 import { site } from "@/lib/site";
 
@@ -25,9 +26,9 @@ const { title, noscript = "The Learning Engine needs JavaScript." } = Astro.prop
     <link rel="icon" href="/assets/favicon-64.png" sizes="any" type="image/png" />
     <meta name="theme-color" content="#161419" />
   </head>
-  <body>
+  <body class="flex min-h-svh flex-col">
     <slot />
-    <footer class="border-t border-line-dark bg-char-900 py-6 text-[0.9rem] text-white/75">
+    <footer class="mt-auto border-t border-line-dark bg-char-900 py-6 text-[0.9rem] text-white/75">
       <div class="mx-auto flex w-full max-w-[80rem] flex-wrap items-center justify-between gap-3 px-4 sm:px-8">
         <span>{site.legalName}</span>
         <span>

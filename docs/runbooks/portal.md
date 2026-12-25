@@ -4,7 +4,7 @@ The portal is closed in production until `PUBLIC_PORTAL_OPEN=true` is set and th
 
 ## Before merging the learning pages
 
-Apply `20261224180000_student_profiles.sql` and `20261224190000_student_lessons.sql` before merging the teacher page work. Earlier: `20261223160000_learning_plans.sql`, then `20261224120000_portal_learning.sql`. The portal reads `lessons.course`, so without the second one it can't load an account.
+Apply `20261224180000_student_profiles.sql` and `20261224190000_student_lessons.sql` before merging the student profile work. Earlier: `20261223160000_learning_plans.sql`, then `20261224120000_portal_learning.sql`. The portal reads `lessons.course`, so without the second one it can't load an account.
 
 ## Before opening
 
@@ -26,9 +26,11 @@ People sign up with an email and a password at `/portal/signup` and are signed i
 
 Go-live order: apply `20261224210000_password_accounts.sql`, publish the site, then turn "Confirm email" off, set the minimum password length to 8 and update the email templates.
 
-## Owner page
+## Teacher page
 
-`/portal/admin` lists clients, their intake and progress. The owner can sign off a level, mark session one as held, and waive an intake, and undo each. The database checks the owner on every action.
+The teacher's page is not on this site and must not be added to it. It is the **Students** tab in Studio (Red Oak Core), which answers only on the owner's Mac at `http://127.0.0.1:8000/studio/`. The owner signs in there with their portal email and password. `tests/portal/students.test.ts` fails if a teacher page or its actions come back here.
+
+It lists students, their survey and progress. The owner can sign off a level, mark session one as held, and waive a survey, and undo each. The database checks the owner on every action, so the owner's password still protects the data: use a long, unique one.
 
 Each student has a private profile there, written by Red Oak Core from their survey (`student_profiles`). Only the owner can read it. Without Core, the page still shows the answers and which topics students want.
 

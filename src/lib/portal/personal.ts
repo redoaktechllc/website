@@ -1,6 +1,6 @@
-// Lessons made for one student (student_lessons), from both sides.
-// Students read them through my_lessons(), which leaves out the right answers; the database marks
-// the check. The owner reads the table and writes through owner_* functions.
+// Lessons made for one student, from the student's side. They come through my_lessons(), which
+// leaves out the right answers; the database marks the check. The teacher writes and sends them
+// from Studio in Red Oak Core.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { portalError, toPortalError, type PortalError } from "@/lib/portal/errors";
 
@@ -41,46 +41,3 @@ export async function answerLesson(client: SupabaseClient, lesson: string, work:
 }
 
 export const lessonStatus = (l: Pick<MyLesson, "worked_at" | "completed_at">) => (l.completed_at ? "Done" : l.worked_at ? "Started" : "New");
-
-// ─── The owner's side ───────────────────────────────────────────────────────────────────
-
-export interface Check { question: string; choices: string[]; answer: number; why: string }
-export interface StudentLesson {
-  id: string;
-  idea: string;
-  status: "requested" | "draft" | "failed" | "sent";
-  title: string;
-  body: string;
-  exercise: string;
-  checks: Check[];
-  work: string;
-  first_picks: number[] | null;
-  worked_at: string | null;
-  completed_at: string | null;
-}
-export interface Note { id: string; note: string; created_at: string }
-
-/** Questions they got wrong on their first try, for the next call. */
-export function missed(l: Pick<StudentLesson, "checks" | "first_picks">): { question: string; picked: string; right: string }[] {
-  return l.first_picks
-    ? l.checks.flatMap((c, i) => (l.first_picks![i] === c.answer ? [] : [{ question: c.question, picked: c.choices[l.first_picks![i]] ?? "", right: c.choices[c.answer] }]))
-    : [];
-}
-
-export interface Draft { title: string; body: string; exercise: string; checks: Check[] }
-
-/** What still stops a lesson from being saved, in plain words, or null. */
-export function draftProblem(d: Draft): string | null {
-  if (!d.title.trim() || !d.body.trim() || !d.exercise.trim()) return "Add a title, the lesson and an exercise.";
-  for (const [i, c] of d.checks.entries()) {
-    const choices = c.choices.map((x) => x.trim());
-    if (!c.question.trim() || !c.why.trim() || choices.some((x) => !x)) return `Fill in every box of question ${i + 1}, or remove it.`;
-    if (new Set(choices).size !== choices.length) return `Question ${i + 1} has two choices that are the same.`;
-  }
-  return null;
-}
-
-export const cleanDraft = (d: Draft): Draft => ({
-  title: d.title.trim(), body: d.body.trim(), exercise: d.exercise.trim(),
-  checks: d.checks.map((c) => ({ question: c.question.trim(), choices: c.choices.map((x) => x.trim()), answer: c.answer, why: c.why.trim() })),
-});

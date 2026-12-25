@@ -8,7 +8,7 @@
 // | CampaignPlanner      | keywordPlanner      SIMULATED   | Red Oak Core / AI planner drafts a project  |
 // | TutorClient          | simulatedTutor      SIMULATED   | AI tutor grounded in the lesson's TutorGuide|
 // | VerificationProvider | simulatedVerifier   SIMULATED   | GitHub checks, test runner, AI assessment,  |
-// |                      |                                 |   instructor review in /portal/admin        |
+// |                      |                                 |   instructor review in Studio (Core)        |
 // | CoachingSchedule     | notConnectedSchedule            | Cal.com bookings for the signed-in client   |
 //
 // Nothing here calls a network service. See docs/designs/learning-engine.md → "Integrations".
@@ -222,7 +222,7 @@ export const simulatedVerifier: VerificationProvider = {
   },
 };
 
-/** The instructor step, triggered from the prototype controls until /portal/admin exists. */
+/** The instructor step, triggered from the prototype controls; the real one is in Studio. */
 export function simulatedInstructorReview(approve: boolean): Review {
   return {
     source: "instructor",
