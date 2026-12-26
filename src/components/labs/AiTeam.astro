@@ -1,0 +1,34 @@
+---
+// "The AI team": each AI drawn between two rails. The left rail is the context it's given, the
+// right rail is the person who approves. The line style shows how it's really connected today.
+import { workforce } from "@/lib/showcase/index";
+import { LINK_LABEL } from "@/lib/showcase/labels";
+const stroke = { connected: "border-solid border-ink", "by-hand": "border-dashed border-ink/60", proposed: "border-transparent" } as const;
+---
+
+<div class="grid grid-cols-[1fr_1fr] font-heading text-[0.95rem] font-bold">
+  <p>Approved context</p>
+  <p class="text-right">A person's approval</p>
+</div>
+<ul class="mt-[8px] border-x-[5px] border-ink">
+  {
+    workforce.map((w) => (
+      <li class="relative px-[21px] sm:px-[55px] lg:px-[89px]">
+        <span aria-hidden="true" class:list={["absolute top-[38px] left-0 w-[13px] border-t-2 sm:w-[42px] lg:w-[68px]", stroke[w.link]]} />
+        <span aria-hidden="true" class:list={["absolute top-[38px] right-0 w-[13px] border-t-2 sm:w-[42px] lg:w-[68px]", stroke[w.link]]} />
+        <div class="grid gap-x-[34px] gap-y-[5px] border-b border-ink/20 py-[21px] md:grid-cols-[1fr_1.618fr_auto]">
+          <div>
+            <h3 class:list={["font-heading text-[1.75rem] leading-[1.2] font-black tracking-[-0.02em]", w.link === "proposed" && "text-ink-70"]}>{w.name}</h3>
+            <p class="text-sm text-ink-70">{w.maker}</p>
+          </div>
+          <div>
+            <p class="font-heading text-[1.0625rem] leading-snug font-bold md:pt-[8px]">{w.role}</p>
+            <p class="mt-[3px] max-w-[56ch] text-pretty text-ink-70">{w.how}</p>
+          </div>
+          <p class="text-sm font-medium md:w-[7rem] md:pt-[11px] md:text-right">{LINK_LABEL[w.link]}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+<p class="mt-[13px] text-sm text-ink-70">Solid lines run through Core or Ledger. Dashed lines mean a person carries the work across. No line means it isn't in use yet.</p>

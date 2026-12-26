@@ -1,0 +1,128 @@
+[
+  {
+    "id": "core", "name": "Red Oak Core", "short": "Core", "areas": ["infrastructure", "intelligence"], "status": "working",
+    "purpose": "The center of everything. It takes in ideas and requests, decides what should handle them, and keeps a record of what happened.",
+    "does": ["Stores every idea in its original words before any AI touches it", "Queues work and recovers it after a restart", "Sends simple text work to our own AI model", "Records each change in a log that can't be edited", "Holds finished drafts until the founder approves them"],
+    "enables": "One place to start work and one place to see it, instead of context scattered across a dozen chats.",
+    "today": ["Idea to approved note, end to end", "Starts by itself and backs itself up daily", "Gives our AI tools read-only access to approved notes"],
+    "next": ["Reacting to outside events on its own", "A toolkit other projects can reuse"],
+    "at": { "x": 480, "y": 350 }
+  },
+  {
+    "id": "ledger", "name": "Red Oak Ledger", "short": "Ledger", "areas": ["infrastructure"], "status": "working",
+    "purpose": "The paper trail for work done by AI. Every job is written down, approved by a person, done by one AI and checked by another.",
+    "does": ["Writes each job as a plain document with a goal, limits and a definition of done", "Freezes the document once it's approved, so it can't change mid-job", "Runs the worker and the reviewer in turns, up to a set limit", "Opens a draft change for a person to merge"],
+    "enables": "AI can do real engineering work without anyone wondering who asked for it, who checked it or why it changed.",
+    "today": ["Handoffs between Claude Code and Codex", "Team jobs that plan before they build", "Text jobs for our local model"],
+    "next": [],
+    "at": { "x": 480, "y": 145 }
+  },
+  {
+    "id": "studio", "name": "Red Oak Studio", "short": "Studio", "areas": ["infrastructure"], "status": "building",
+    "purpose": "The founder's control room: what needs a decision, what is running and what just finished.",
+    "does": ["Shows the original beside the AI's draft for review", "Draws live workflows from Core's own event log", "Asks for a fingerprint before a decision counts"],
+    "enables": "Decisions take a minute because everything needed to make them is on one screen.",
+    "today": ["Review, jobs, research, publishing, lessons and usage screens", "Approval by fingerprint", "System health and backups"],
+    "next": ["Growth screens", "Voice on the desktop"],
+    "at": { "x": 305, "y": 235 }
+  },
+  {
+    "id": "command", "name": "Red Oak Command", "short": "Command", "areas": ["intelligence"], "status": "working",
+    "purpose": "One ongoing conversation that can answer from our notes or turn a sentence into a job.",
+    "does": ["Handles clear requests with plain rules, no AI needed", "Answers questions from approved notes and names the notes it used", "Drafts a job and waits for a yes before proposing it"],
+    "enables": "Starting work feels like sending a message.",
+    "today": ["Saved conversations", "Note search", "Handing work to Claude Code, Codex or our local model"],
+    "next": ["A stronger model for open-ended questions"],
+    "at": { "x": 655, "y": 235 }
+  },
+  {
+    "id": "knowledge", "name": "Knowledge base", "short": "Knowledge", "areas": ["intelligence"], "status": "working",
+    "purpose": "The approved record of what we've decided, learned and built, kept as plain text notes we own.",
+    "does": ["Keeps approved notes as Markdown files in Obsidian", "Never overwrites an existing note", "Lets AI tools look things up without being able to change them"],
+    "enables": "A new project starts with everything we already know.",
+    "today": ["Notes written only after approval", "Read-only lookup for Claude Code, Codex and ChatGPT"],
+    "next": ["Bringing later edits back into Core"],
+    "at": { "x": 262, "y": 372 }
+  },
+  {
+    "id": "routines", "name": "Routines", "areas": ["infrastructure"], "status": "building",
+    "purpose": "Work that comes around on a schedule, so nobody has to remember it.",
+    "does": ["Proposes jobs, starts research and drafts a weekly news roundup", "Skips a turn while the last result is still unread", "Catches up once if the computer was asleep"],
+    "enables": "Regular work gets prepared on time and still waits for a person to approve it.",
+    "today": ["Daily, weekly and monthly schedules", "Weekly AI news draft switched on"],
+    "next": ["The first scheduled news draft"],
+    "at": { "x": 695, "y": 465 }
+  },
+  {
+    "id": "research", "name": "Red Oak Research", "short": "Research", "areas": ["intelligence", "education"], "status": "building",
+    "purpose": "Answers a question with sources, or turns a subject into a lesson plan or a design.",
+    "does": ["Reads free libraries first, then searches the web for what's missing", "Keeps a source only if the software actually opened it", "Has a second AI compare each finding with its page"],
+    "enables": "Advice, lessons and articles rest on sources we can show.",
+    "today": ["Sourced briefs", "Curricula with lessons in teaching order", "Design outlines that can become jobs"],
+    "next": ["The first drafted lesson carried through to a finished one"],
+    "at": { "x": 480, "y": 560 }
+  },
+  {
+    "id": "publisher", "name": "Red Oak Publisher", "short": "Publisher", "areas": ["business", "education"], "status": "building",
+    "purpose": "Turns finished work into articles, architecture snapshots, emails and posts, with a person approving every word.",
+    "does": ["Drafts from finished work, approved research or an idea", "Flags private details and claims it can't prove", "Draws Stack Snapshots from a list of parts and compares them with the last one", "Publishes only the exact text that was approved"],
+    "enables": "What we learn by building becomes something other people can read and use.",
+    "today": ["Drafting, editing and version history", "Stack Snapshot diagrams", "Weekly news drafts, email and LinkedIn versions"],
+    "next": ["The first published article", "A direct LinkedIn connection"],
+    "at": { "x": 690, "y": 605 }
+  },
+  {
+    "id": "academy", "name": "Red Oak Academy", "short": "Academy", "areas": ["education"], "status": "building",
+    "purpose": "Teaches people to build with AI, in an order chosen for their goal and what they already know.",
+    "does": ["Turns a short survey into a suggested lesson order", "Always puts the basics a lesson depends on first", "Drafts personal lessons for the teacher to edit and send", "Tracks progress in the client portal"],
+    "enables": "Clients keep learning between sessions, on a path made for their own project.",
+    "today": ["Client portal with accounts and a survey", "Lesson-order planner", "A learning prototype with a skill map"],
+    "next": ["The first real lessons in the portal", "Opening the paid lessons"],
+    "at": { "x": 305, "y": 590 }
+  },
+  {
+    "id": "relay", "name": "Red Oak Relay", "short": "Relay", "areas": ["infrastructure"], "status": "building",
+    "purpose": "Core in your pocket. Ask what needs attention, talk through an idea or start research from a phone.",
+    "does": ["Opens with Face ID, and each phone gets its own permissions", "Turns speech into text on our own computer", "Reads a request back and starts only after a yes", "Has no way to approve or publish anything"],
+    "enables": "Ideas get captured where they happen, and decisions still happen at the desk.",
+    "today": ["Running on the founder's iPhone over a private network", "Spoken conversations", "Starting research and drafts by voice"],
+    "next": ["An independent security review", "Notifications"],
+    "at": { "x": 870, "y": 340 }
+  },
+  {
+    "id": "growth", "name": "Red Oak Growth", "short": "Growth", "areas": ["business"], "status": "planned",
+    "purpose": "Will help the business reach the right people: follow-ups, campaigns and what's working.",
+    "does": ["Prepare messages for a person to approve", "Keep track of who asked for what", "Show which work brings people in"],
+    "enables": "More time on clients, less on chasing details.",
+    "today": [],
+    "next": ["Email signup", "Lead tracking", "Google Workspace through Gemini"],
+    "at": { "x": 870, "y": 555 }
+  },
+  {
+    "id": "workforce", "name": "AI workforce", "short": "AI workforce", "areas": ["intelligence"], "status": "working",
+    "purpose": "Several AI tools, each with a job it's good at and limits on what it may do.",
+    "does": ["Claude Code and Codex build and review each other's work", "Gemma handles simple text on our own hardware", "Each works in its own copy of a project"],
+    "enables": "The work gets a second opinion before a person spends time on it.",
+    "today": ["Claude Code, Codex and Gemma run through Ledger"],
+    "next": ["Gemini", "Perplexity"],
+    "at": { "x": 100, "y": 190 }
+  },
+  {
+    "id": "compute", "name": "Local AI computing", "short": "Local AI", "areas": ["infrastructure"], "status": "working",
+    "purpose": "Our own machine for running AI, so routine and private text never has to leave it.",
+    "does": ["Runs an open model on a graphics processor", "Answers only over a private connection", "Queues work while it's offline"],
+    "enables": "Everyday AI work with no per-use bill, on hardware we control.",
+    "today": ["A dedicated Linux machine running Gemma through Ollama"],
+    "next": [],
+    "at": { "x": 100, "y": 510 }
+  },
+  {
+    "id": "website", "name": "Website and client portal", "short": "Website", "areas": ["business", "education"], "status": "working",
+    "purpose": "The public side: this site, booking, payments and the portal where clients learn.",
+    "does": ["Serves fast pages that work without scripts", "Takes payments through Stripe", "Keeps each client's data separate from everyone else's"],
+    "enables": "People can find us, buy and learn without touching our private systems.",
+    "today": ["Public site, booking and checkout", "Client accounts"],
+    "next": ["Paid lessons"],
+    "at": { "x": 490, "y": 705 }
+  }
+]

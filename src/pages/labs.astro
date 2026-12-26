@@ -6,18 +6,25 @@ import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/site/PageHero.astro";
 import FinalCta from "@/components/site/FinalCta.astro";
+import InsideRedOak from "@/components/labs/InsideRedOak.astro";
+import { StatusMark } from "@/components/labs/Status.tsx";
 import { proof, site } from "@/lib/site";
 import { h2, h3, section, cta, textLink } from "@/lib/ui";
 
 // The project index in the hero. Add a row per project; empty rows draw as hatched "next" slots.
-const projects = [{ name: proof.vieques.name, kind: "AI travel guide, Vieques, Puerto Rico", status: "Live", href: "#vieques" }];
+const projects = [
+  { name: proof.vieques.name, kind: "AI travel guide, Vieques, Puerto Rico", status: "Live", href: "#vieques" },
+  { name: "Inside Red Oak", kind: "The systems we run our own company on", status: "In progress", href: "#inside" },
+];
+const live = projects.filter((p) => p.status === "Live").length;
 const openSlots = projects.length < 3 ? 1 : 0;
 ---
 
 <Base
   title="Red Oak Labs: Software We've Built"
-  description="Software built and run by Red Oak's Giancarlo Zaccardelli and Will Ryan, starting with Explore Vieques, an AI island guide with an interactive map."
+  description="Software we built and still run: Explore Vieques, made with Will Ryan, and an inside look at the AI systems and infrastructure behind Red Oak."
   path="/labs"
+  ogImage="/assets/labs/og.png"
 >
   <PageHero
     title="Software we've built, and still run."
@@ -27,7 +34,7 @@ const openSlots = projects.length < 3 ? 1 : 0;
     <figure slot="aside" class="labs-index relative w-full max-w-[30rem] lg:ml-auto">
       <figcaption class="flex items-baseline justify-between border border-b-0 border-ink/25 bg-paper/90 px-[13px] py-[8px] text-sm">
         <span class="font-heading font-bold">Project index</span>
-        <span class="text-ink-70 tabular-nums">{projects.length} live</span>
+        <span class="text-ink-70 tabular-nums">{live} live</span>
       </figcaption>
       <ol class="border border-ink/25 bg-white/85">
         {
@@ -39,7 +46,7 @@ const openSlots = projects.length < 3 ? 1 : 0;
                   <span class="mt-[3px] block text-sm text-ink-70">{p.kind}</span>
                 </span>
                 <span class="inline-flex items-center gap-[8px] text-sm font-medium">
-                  <span aria-hidden="true" class="size-[8px] rounded-full bg-[#2E9E62]"></span>
+                  {p.status === "Live" ? <span aria-hidden="true" class="size-[8px] rounded-full bg-[#2E9E62]" /> : <StatusMark status="building" className="size-[10px]" />}
                   {p.status}
                 </span>
               </a>
@@ -107,6 +114,8 @@ const openSlots = projects.length < 3 ? 1 : 0;
       </div>
     </Container>
   </section>
+
+  <InsideRedOak />
 
   <section class={section + " bg-sand/60"} aria-labelledby="next">
     <Container>

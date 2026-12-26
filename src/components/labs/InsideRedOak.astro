@@ -1,0 +1,212 @@
+---
+// "Inside Red Oak": the exhibition on /labs. Order and floor plan: exhibits.ts. Content:
+// src/data/showcase/*.json (public records only; see docs/runbooks/labs-showcase.md).
+// TODO(copy): draft wording, waiting for the owner's approval.
+import Container from "@/components/Container.astro";
+import ExhibitHead from "./ExhibitHead.astro";
+import EcosystemMap from "./EcosystemMap.tsx";
+import InfraBlueprint from "./InfraBlueprint.tsx";
+import WorkflowPlayer from "./WorkflowPlayer.tsx";
+import TechIndex from "./TechIndex.tsx";
+import Engines from "./Engines.astro";
+import AiTeam from "./AiTeam.astro";
+import Snapshots from "./Snapshots.astro";
+import CoreSample from "./CoreSample.astro";
+import { StatusMark } from "./Status.tsx";
+import { exhibits } from "./exhibits";
+import { engines, relations, technologies, layers, stations, flows, workflows } from "@/lib/showcase/index";
+import { RINGS, shortName } from "@/lib/showcase/map";
+import { STATUS_LABEL } from "@/lib/showcase/labels";
+import { display, lede, section, textLink } from "@/lib/ui";
+
+const builtWith = Object.fromEntries(engines.map((e) => [e.id, technologies.filter((t) => t.engines.includes(e.id) && t.status !== "planned").map((t) => t.name)]));
+const engineNames = Object.fromEntries(engines.map((e) => [e.id, shortName(e)]));
+const meanings = [
+  ["working", "In use today"],
+  ["building", "Partly there"],
+  ["planned", "Agreed, not started"],
+] as const;
+const reasons = [
+  ["Private work stays home.", "Rough notes and survey answers are read by an AI on our own hardware."],
+  ["Big jobs go to bigger models.", "Engineering and research use hosted AI, one approved job at a time."],
+  ["The public side stands alone.", "The website is hosted separately and has no way to call our private systems."],
+];
+const summary = "inline-flex min-h-11 cursor-pointer items-center font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink";
+---
+
+<section class="relative overflow-hidden border-t border-line pt-[55px] pb-[55px] md:pt-[89px] lg:pt-[144px]" aria-labelledby="inside">
+  <svg aria-hidden="true" viewBox="0 0 960 760" class="pointer-events-none absolute top-1/2 -right-[42%] w-[130%] max-w-[1250px] -translate-y-1/2 sm:-right-[22%] lg:-right-[14%] lg:w-[80%]" fill="none" stroke="#17161A">
+    {RINGS.map((r, i) => <ellipse cx="480" cy="380" rx={r.rx * 0.82} ry={r.ry} transform={`rotate(${r.tilt * 2} 480 380)`} stroke-opacity={i % 2 ? 0.06 : 0.11} stroke-width={i % 2 ? 1 : 2} />)}
+  </svg>
+  <Container class="relative">
+    <p class="font-heading text-[1.3125rem] font-extrabold">Inside Red Oak</p>
+    <h2 id="inside" class={display + " scroll-anchor mt-[13px]"}>More than a website.</h2>
+    <p class={lede + " mt-[21px] max-w-[42rem] text-ink-70"}>
+      We're building an interconnected ecosystem of software, artificial intelligence and private infrastructure. These
+      are the systems we use to develop products, manage knowledge, coordinate AI workflows and teach others how to build
+      with technology.
+    </p>
+    <nav aria-label="Exhibits" class="mt-[55px]">
+      <ol class="grid border-t-2 border-ink sm:grid-cols-2 sm:gap-x-[34px] lg:grid-cols-4">
+        {exhibits.map((e, i) => (
+          <li class:list={["border-b border-ink/20", i > 0 && i < 4 && "lg:border-t-0"]}>
+            <a href={`#${e.id}`} class="group grid h-full grid-cols-[1.5rem_1fr] py-[13px]">
+              <span class="font-heading font-extrabold text-ink-70 tabular-nums">{i + 1}</span>
+              <span>
+                <span class="block font-heading font-extrabold underline-offset-4 group-hover:underline">{e.name}</span>
+                <span class="mt-[2px] block text-sm text-pretty text-ink-70">{e.says}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <dl class="mt-[21px] flex flex-wrap gap-x-[34px] gap-y-[5px] text-sm">
+      {meanings.map(([s, m]) => (
+        <div class="flex items-center gap-[7px]"><dt class="inline-flex items-center gap-[7px] font-medium"><StatusMark status={s} />{STATUS_LABEL[s]}</dt><dd class="text-ink-70">{m}</dd></div>
+      ))}
+    </dl>
+  </Container>
+</section>
+
+<section class="pb-[55px] md:pb-[89px] lg:pb-[144px]" aria-labelledby="map">
+  <Container wide>
+    <ExhibitHead id="map" title="Everything grows out from Core.">
+      <p>Pick a system to see what it does and what it depends on. A line is only here if the connection is real or planned.</p>
+    </ExhibitHead>
+    <div class="mt-[34px]">
+      <EcosystemMap client:visible={{ rootMargin: "300px" }} engines={engines} relations={relations} builtWith={builtWith} />
+    </div>
+    <details class="mt-[13px]">
+      <summary class={summary}>Read the map as text</summary>
+      <ul class="mt-[8px] grid gap-x-[55px] text-[0.95rem] md:grid-cols-2">
+        {relations.map((r) => (
+          <li class="border-t border-ink/15 py-[8px]">
+            <span class="font-medium">{engineNames[r.from]} {r.both ? "and" : "to"} {engineNames[r.to]}</span>
+            <span class="text-ink-70"> ({STATUS_LABEL[r.status].toLowerCase()}). {r.says}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </Container>
+</section>
+
+<section class={section + " band-dark bg-char text-white on-dark"} aria-labelledby="infrastructure">
+  <Container>
+    <ExhibitHead id="infrastructure" title="A few machines, each with one job." tone="dark">
+      <p>Some of this runs on our own hardware and some is hosted. Pick a number to follow its connections.</p>
+    </ExhibitHead>
+    <div class="mt-[34px] md:mt-[55px]">
+      <InfraBlueprint client:visible={{ rootMargin: "200px" }} stations={stations} flows={flows} />
+    </div>
+    <div class="mt-[55px] grid gap-x-[55px] gap-y-[21px] border-t-2 border-white/70 pt-[21px] lg:grid-cols-[1fr_1.618fr]">
+      <h3 class="font-heading text-[1.3125rem] font-extrabold">Why not one big computer?</h3>
+      <dl class="space-y-[13px]">
+        {reasons.map(([k, v]) => <div><dt class="inline font-bold">{k}</dt> <dd class="inline text-white/75">{v}</dd></div>)}
+      </dl>
+    </div>
+  </Container>
+</section>
+
+<section class={section} aria-labelledby="engines">
+  <Container>
+    <ExhibitHead id="engines" title="Each engine does one thing well.">
+      <p>We build an engine when a problem keeps coming back. Open the details for the engineering.</p>
+    </ExhibitHead>
+    <div class="mt-[55px] lg:mt-[89px]"><Engines /></div>
+  </Container>
+</section>
+
+<section class={section + " border-t border-line"} aria-labelledby="ai-team">
+  <Container>
+    <ExhibitHead id="ai-team" title="Different AIs, checked by each other and by us.">
+      <p>Each one gets the context it needs and a limited job. Nothing important ships on an AI's word alone.</p>
+    </ExhibitHead>
+    <div class="mt-[34px] md:mt-[55px]"><AiTeam /></div>
+  </Container>
+</section>
+
+<section class={section + " border-t border-line"} aria-labelledby="workflows">
+  <Container>
+    <ExhibitHead id="workflows" title="Follow the workflow.">
+      <p>Pick an example and press Play. This is a demonstration with made-up requests, and nothing here touches our live systems.</p>
+    </ExhibitHead>
+    <div class="mt-[34px] md:mt-[55px]">
+      <WorkflowPlayer client:visible workflows={workflows} />
+    </div>
+    <details class="mt-[21px]">
+      <summary class={summary}>Read all four examples as text</summary>
+      <div class="mt-[13px] grid gap-[34px] md:grid-cols-2">
+        {workflows.map((w) => (
+          <div>
+            <h3 class="font-heading font-extrabold">{w.name}</h3>
+            <ol class="mt-[5px] list-decimal space-y-[5px] pl-[1.25rem] text-[0.95rem] text-ink-70">
+              {w.steps.map((s) => <li><span class="font-medium text-ink">{s.name}.</span> {s.says}</li>)}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </details>
+  </Container>
+</section>
+
+<section class={section + " border-t border-line"} aria-labelledby="snapshots">
+  <Container>
+    <ExhibitHead id="snapshots" title="Stack Snapshots: drawings with a date on them.">
+      <p>Systems change. A snapshot records how one was built at a point in time, so you can see what we changed and why.</p>
+    </ExhibitHead>
+    <div class="mt-[34px] md:mt-[55px]"><Snapshots /></div>
+  </Container>
+</section>
+
+<section class={section + " border-t border-line"} aria-labelledby="technology">
+  <Container>
+    <ExhibitHead id="technology" title="Every tool has to earn its place.">
+      <p>Pick a name to see why we chose it and what it fixes.</p>
+    </ExhibitHead>
+    <div class="mt-[34px] md:mt-[55px]">
+      <TechIndex client:visible layers={layers} technologies={technologies} engineNames={engineNames} />
+    </div>
+    <details class="mt-[13px]">
+      <summary class={summary}>Read the whole index as text</summary>
+      <dl class="mt-[13px] grid gap-x-[55px] text-[0.95rem] md:grid-cols-2">
+        {technologies.map((t) => (
+          <div class="border-t border-ink/15 py-[8px]"><dt class="font-medium">{t.name}{t.status !== "working" && ` (${STATUS_LABEL[t.status].toLowerCase()})`}</dt><dd class="text-ink-70">{t.why} {t.solves}</dd></div>
+        ))}
+      </dl>
+    </details>
+  </Container>
+</section>
+
+<section class={section + " border-t border-line"} aria-labelledby="timeline">
+  <Container>
+    <ExhibitHead id="timeline" title="A core sample of how it grew.">
+      <p>Foresters drill a thin rod from a trunk to read its rings. Here's ours: each system came from a problem with the one before.</p>
+    </ExhibitHead>
+    <div class="mt-[34px] md:mt-[55px]"><CoreSample /></div>
+  </Container>
+</section>
+
+<section class={section + " border-t border-line"} aria-labelledby="for-you">
+  <Container>
+    <div class="grid gap-x-[55px] gap-y-[21px] lg:grid-cols-[1fr_1.618fr]">
+      <h2 id="for-you" class="font-heading text-[length:clamp(1.625rem,1.2rem+1.8vw,2.625rem)] leading-[1.08] font-extrabold tracking-[-0.02em] text-balance">We teach what we build.</h2>
+      <div>
+        <p class={lede + " max-w-[60ch] text-ink-70"}>You don't need anything this big. The same habits work at any size: write down what you know, give AI one clear job, and have a person check the result.</p>
+        <ul class="mt-[21px] border-t border-ink/20">
+          {[
+            ["/ai", "Red Oak AI", "Learn to use AI on your own work, one-on-one or in a group."],
+            ["/education", "Education", "The topics we teach, from first prompts to shipping an app."],
+            ["/build", "Red Oak Build", "Custom web apps, AI tools and websites, built for you."],
+            ["/newsletter", "Newsletter", "AI news and how-tos in plain English."],
+          ].map(([href, label, says]) => (
+            <li class="grid gap-x-[21px] border-b border-ink/20 py-[8px] sm:grid-cols-[11rem_1fr] sm:items-center">
+              <a href={href} class={textLink + " inline-flex min-h-11 items-center font-heading font-bold"}>{label}</a>
+              <span class="pb-[8px] text-pretty text-ink-70 sm:pb-0">{says}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </Container>
+</section>

@@ -1,0 +1,8 @@
+[
+  { "id": "claude", "name": "Claude", "maker": "Anthropic", "role": "Software architecture and engineering", "how": "Claude Code designs, builds and reviews jobs that Ledger hands it. It also researches the web and writes first drafts of articles.", "link": "connected" },
+  { "id": "codex", "name": "Codex", "maker": "OpenAI", "role": "Implementation, testing and engineering review", "how": "Works the other side of the same Ledger job: when Claude builds, Codex reviews, and the other way around. It also checks research against its sources.", "link": "connected" },
+  { "id": "gemma", "name": "Gemma", "maker": "Google, run on our own machine", "role": "Local reading, summarizing and sorting", "how": "Turns raw ideas into structured drafts and suggests lesson orders. It has no access to files or the web, and its work is always treated as a draft.", "link": "connected" },
+  { "id": "chatgpt", "name": "ChatGPT", "maker": "OpenAI", "role": "Planning, strategy and thinking out loud", "how": "Used in conversation by the founder. It can look up our approved notes. What comes out of it is carried into Core by hand.", "link": "by-hand" },
+  { "id": "perplexity", "name": "Perplexity", "maker": "Perplexity", "role": "Finding sources", "how": "Sometimes searched by hand, with the links pasted into Research. An automatic connection is only proposed.", "link": "by-hand" },
+  { "id": "gemini", "name": "Gemini", "maker": "Google", "role": "Business, marketing and Google Workspace", "how": "Proposed as part of Growth. It isn't connected to our systems today.", "link": "proposed" }
+]

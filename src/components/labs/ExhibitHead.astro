@@ -1,0 +1,28 @@
+---
+// Heading for one exhibit in "Inside Red Oak". The number matches the floor plan at the top.
+import { exhibits, type ExhibitId } from "./exhibits";
+import { h2 } from "@/lib/ui";
+
+interface Props {
+  id: ExhibitId;
+  title: string;
+  tone?: "light" | "dark";
+}
+const { id, title, tone = "light" } = Astro.props;
+const number = exhibits.findIndex((e) => e.id === id) + 1;
+const dark = tone === "dark";
+---
+
+<header class="grid gap-x-[55px] gap-y-[13px] lg:grid-cols-[1.618fr_1fr]">
+  <div class="flex items-start gap-[13px] md:gap-[21px]">
+    <span
+      aria-hidden="true"
+      class:list={[
+        "mt-[2px] flex size-[34px] shrink-0 items-center justify-center rounded-full font-heading font-extrabold tabular-nums md:mt-[5px]",
+        dark ? "bg-paper text-ink" : "bg-ink text-white",
+      ]}>{number}</span
+    >
+    <h2 id={id} class={h2 + " scroll-anchor"}>{title}</h2>
+  </div>
+  <div class:list={["max-w-[42ch] text-pretty lg:pt-[8px]", dark ? "text-white/75" : "text-ink-70"]}><slot /></div>
+</header>

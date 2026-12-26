@@ -1,0 +1,237 @@
+---
+// "The engines": five systems with a layout of their own, then the supporting ones.
+// Facts come from src/data/showcase. The screenshots are the real apps running on made-up data.
+import { Image } from "astro:assets";
+import Status from "./Status.tsx";
+import EngineFacts from "./EngineFacts.astro";
+import { engine } from "@/lib/showcase/index";
+import { lede } from "@/lib/ui";
+import review from "@/assets/labs/studio-review.png";
+import reviewCrop from "@/assets/labs/studio-review-crop.png";
+import workflow from "@/assets/labs/studio-workflow.png";
+import workflowCrop from "@/assets/labs/studio-workflow-crop.png";
+import pulse from "@/assets/labs/relay-pulse.png";
+import command from "@/assets/labs/relay-command.png";
+
+const [core, ledger, publisher, academy, relay, studio] = ["core", "ledger", "publisher", "academy", "relay", "studio"].map(engine);
+const supporting = ["command", "research", "routines", "knowledge", "growth"].map(engine);
+
+const name = "font-heading text-[length:clamp(1.75rem,1.3rem+1.9vw,2.75rem)] font-black leading-none tracking-[-0.025em]";
+const body = "text-pretty text-ink-70";
+const caption = "mt-[8px] text-sm text-ink-70";
+
+// Example job for the Ledger drawing. Made up for this page.
+const job = [
+  ["Goal", "Type part of a title and see only the notes that match."],
+  ["Limits", "Change the notes list only. Add no new tools."],
+  ["Done when", "The tests pass and a search with no match says so."],
+];
+const turns = [
+  { who: "A person", did: "approves the job", human: true },
+  { who: "One AI", did: "builds it and runs the tests", human: false },
+  { who: "Another AI", did: "reviews it, or sends it back", human: false },
+  { who: "A person", did: "merges it, or says no", human: true },
+];
+const answers = [
+  ["What do you want to make?", "A booking page for my dog grooming business"],
+  ["What have you tried?", "I use ChatGPT to write emails"],
+];
+const path = [
+  { lesson: "Writing good instructions", note: "Already knows this. Skipped.", skip: true },
+  { lesson: "Planning a project with AI", note: "Needed first" },
+  { lesson: "Building a first page", note: "Uses the plan" },
+  { lesson: "Taking a booking", note: "Adds to the page" },
+  { lesson: "Putting it online", note: "A real address to share" },
+];
+---
+
+<div class="space-y-[89px] lg:space-y-[144px]">
+  <!-- Core -->
+  <article aria-labelledby="engine-core">
+    <div class="grid gap-x-[55px] gap-y-[13px] lg:grid-cols-[1fr_1.618fr]">
+      <div>
+        <h3 id="engine-core" class={name}>{core.name}</h3>
+        <Status status={core.status} className="mt-[13px] text-ink-70" />
+      </div>
+      <div class="max-w-[60ch]">
+        <p class={lede}>{core.purpose}</p>
+        <p class={body + " mt-[13px]"}>{core.enables}</p>
+      </div>
+    </div>
+    <figure class="mt-[34px]">
+      <div class="border border-ink/20">
+        <Image src={review} alt="Red Oak Studio reviewing an idea. The original words about forgetting which garden beds were watered are on the left. The AI's structured draft, with a summary, findings, tasks and an open question, is on the right. Buttons offer to approve or reject it." widths={[1000, 1400, 2000]} sizes="(min-width: 1120px) 1008px, 92vw" class="hidden w-full sm:block" />
+        <Image src={reviewCrop} alt="Red Oak Studio showing an original idea beside the AI's structured draft, with buttons to approve or reject it." widths={[750, 1100, 1500]} sizes="92vw" class="w-full sm:hidden" />
+      </div>
+      <figcaption class={caption}>A rough idea and the draft our local AI made from it, waiting for a decision. Real software, made-up data.</figcaption>
+    </figure>
+    <div class="mt-[21px]"><EngineFacts engine={core} /></div>
+  </article>
+
+  <!-- Ledger -->
+  <article aria-labelledby="engine-ledger" class="grid gap-x-[55px] gap-y-[34px] lg:grid-cols-[1.618fr_1fr] lg:items-start">
+    <figure class="order-2 lg:order-1">
+      <div class="grid border border-ink bg-white sm:grid-cols-[1.4fr_1fr]">
+        <div class="p-[21px] lg:p-[34px]">
+          <p class="flex items-baseline justify-between gap-[13px] border-b border-ink pb-[8px] text-sm"><span class="font-heading font-bold">Job</span><span class="text-ink-70">Example</span></p>
+          <p class="mt-[21px] font-heading text-[1.5rem] leading-[1.1] font-extrabold">Add a search box to the notes list</p>
+          <dl class="mt-[21px] space-y-[13px] text-[0.95rem]">
+            {job.map(([k, v]) => <div><dt class="font-heading font-bold">{k}</dt><dd class="text-pretty text-ink-70">{v}</dd></div>)}
+          </dl>
+          <p class="mt-[21px] inline-block -rotate-3 border-2 border-brand px-[13px] py-[5px] font-heading text-[1.125rem] font-extrabold text-brand-ink">Approved. No more edits.</p>
+        </div>
+        <ol class="border-t border-ink sm:border-t-0 sm:border-l">
+          {turns.map((t, i) => (
+            <li class:list={["flex flex-col justify-center px-[21px] py-[17px] sm:min-h-[25%]", i > 0 && "border-t border-ink/20", t.human && "bg-sand/70"]}>
+              <span class="font-heading font-bold">{t.who}</span>
+              <span class="text-[0.95rem] text-ink-70">{t.did}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <figcaption class={caption}>What every job looks like. A person is first and last in line.</figcaption>
+    </figure>
+    <div class="order-1 lg:order-2">
+      <h3 id="engine-ledger" class={name}>{ledger.name}</h3>
+      <Status status={ledger.status} className="mt-[13px] text-ink-70" />
+      <p class={lede + " mt-[21px]"}>{ledger.purpose}</p>
+      <p class={body + " mt-[13px]"}>{ledger.enables}</p>
+      <div class="mt-[21px]"><EngineFacts engine={ledger} /></div>
+    </div>
+  </article>
+
+  <!-- Publisher -->
+  <article aria-labelledby="engine-publisher">
+    <div class="border-t-2 border-ink pt-[21px]">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-[34px] gap-y-[8px]">
+        <h3 id="engine-publisher" class={name}>{publisher.name}</h3>
+        <Status status={publisher.status} className="text-ink-70" />
+      </div>
+      <div class="mt-[34px] grid gap-x-[55px] gap-y-[34px] lg:grid-cols-[1fr_1.618fr]">
+        <div>
+          <p class={lede}>{publisher.purpose}</p>
+          <p class={body + " mt-[13px]"}>{publisher.enables}</p>
+        </div>
+        <figure>
+          <div class="grid gap-x-[21px] gap-y-[13px] bg-white p-[21px] md:grid-cols-[1.9fr_1fr] lg:p-[34px]">
+            <p class="font-heading text-[length:clamp(1.25rem,1rem+1vw,1.625rem)] leading-[1.45] font-semibold tracking-[-0.01em]">
+              This week we finished the review screen. Core now handles ideas <mark class="proof">twice as fast</mark><sup class="font-sans text-sm font-bold text-brand-ink">1</sup>, and everything runs on <mark class="proof">the machine in the back office</mark><sup class="font-sans text-sm font-bold text-brand-ink">2</sup>. You can see the original beside the draft before you decide.
+            </p>
+            <ol class="space-y-[13px] border-t border-ink/20 pt-[13px] text-[0.95rem] md:border-t-0 md:border-l md:pt-0 md:pl-[21px]">
+              <li><span class="font-bold text-brand-ink">1</span> No source for this number. Add one or cut it.</li>
+              <li><span class="font-bold text-brand-ink">2</span> Private detail. Remove it before publishing.</li>
+              <li class="text-ink-70">The Publish button stays off until both are fixed.</li>
+            </ol>
+          </div>
+          <figcaption class={caption}>The kind of problem Publisher flags in a draft. This paragraph is made up.</figcaption>
+        </figure>
+      </div>
+      <div class="mt-[34px]"><EngineFacts engine={publisher} /></div>
+    </div>
+  </article>
+
+  <!-- Academy -->
+  <article aria-labelledby="engine-academy" class="grid gap-x-[55px] gap-y-[34px] lg:grid-cols-[1fr_1.618fr]">
+    <div>
+      <h3 id="engine-academy" class={name}>{academy.name}</h3>
+      <Status status={academy.status} className="mt-[13px] text-ink-70" />
+      <p class={lede + " mt-[21px]"}>{academy.purpose}</p>
+      <p class={body + " mt-[13px]"}>{academy.enables}</p>
+      <div class="mt-[21px]"><EngineFacts engine={academy} /></div>
+    </div>
+    <figure>
+      <div class="grid sm:grid-cols-[1fr_1.4fr]">
+        <dl class="space-y-[17px] border border-ink/25 bg-white p-[21px] sm:self-start">
+          {answers.map(([q, a]) => <div><dt class="text-sm text-ink-70">{q}</dt><dd class="mt-[2px] font-heading font-bold text-pretty">{a}</dd></div>)}
+        </dl>
+        <ol class="relative mt-[21px] sm:mt-[55px]">
+          {path.map((p, i) => (
+            <li class="relative grid grid-cols-[34px_1fr] gap-x-[13px] pb-[21px] last:pb-0 sm:ml-[calc(var(--i)*13px+21px)]" style={`--i:${i}`}>
+              {i < path.length - 1 && <span aria-hidden="true" class:list={["absolute top-[34px] bottom-0 left-[16px] border-l-2", p.skip ? "border-dashed border-ink/30" : "border-ink"]}></span>}
+              <span aria-hidden="true" class:list={["flex size-[34px] items-center justify-center rounded-full border-2 font-heading text-sm font-extrabold", p.skip ? "border-dashed border-ink/40 text-ink-70" : i === path.length - 1 ? "border-brand bg-brand text-white" : "border-ink bg-white"]}>{p.skip ? "" : i}</span>
+              <span class="pt-[3px]">
+                <span class:list={["block font-heading font-bold", p.skip && "text-ink-70 line-through decoration-1"]}>{p.lesson}</span>
+                <span class="block text-sm text-ink-70">{p.note}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <figcaption class={caption + " mt-[21px]"}>An example: two survey answers and the path they lead to. The planner works; the lessons are being written.</figcaption>
+    </figure>
+  </article>
+
+  <!-- Relay -->
+  <article aria-labelledby="engine-relay" class="grid gap-x-[55px] gap-y-[34px] md:grid-cols-[1fr_1fr] md:items-center">
+    <figure class="order-2 md:order-1">
+      <div class="flex items-start justify-center gap-[13px] sm:gap-[21px]">
+        {[
+          { src: pulse, alt: "Relay's Pulse screen on a phone. Three things need attention, and Core, Gemma and the job runner are all running. A banner says the data is simulated." },
+          { src: command, alt: "Relay's Command screen on a phone, with recent conversations, a message box and a large red Hold to talk button. A banner says the data is simulated." },
+        ].map((p, i) => (
+          <div class:list={["w-1/2 max-w-[15rem] rounded-[26px] bg-char p-[7px]", i === 1 && "mt-[55px]"]}>
+            <Image src={p.src} alt={p.alt} widths={[390, 585, 780]} sizes="(min-width: 640px) 226px, 42vw" class="w-full rounded-[19px]" />
+          </div>
+        ))}
+      </div>
+      <figcaption class={caption + " mt-[21px] text-center"}>Relay in practice mode. Real app, simulated data.</figcaption>
+    </figure>
+    <div class="order-1 md:order-2">
+      <h3 id="engine-relay" class={name}>{relay.name}</h3>
+      <Status status={relay.status} className="mt-[13px] text-ink-70" />
+      <p class={lede + " mt-[21px]"}>{relay.purpose}</p>
+      <p class={body + " mt-[13px]"}>{relay.enables}</p>
+      <div class="mt-[21px]"><EngineFacts engine={relay} /></div>
+    </div>
+  </article>
+
+  <!-- Studio -->
+  <article aria-labelledby="engine-studio">
+    <figure>
+      <div class="border border-ink/20">
+        <Image src={workflow} alt="Studio's workflow screen: a diagram of ideas moving from queued to extracting, founder review, approved and written, with a count at each step." widths={[750, 1400, 2000]} sizes="(min-width: 1120px) 1008px, 92vw" class="hidden w-full sm:block" />
+        <Image src={workflowCrop} alt="Part of Studio's workflow diagram: founder review, then approved, then written, with a count at each step." widths={[750, 1300]} sizes="92vw" class="w-full sm:hidden" />
+      </div>
+      <figcaption class={caption}>Studio draws this diagram from Core's own log as work happens. Real software, made-up data.</figcaption>
+    </figure>
+    <div class="mt-[34px] grid gap-x-[55px] gap-y-[21px] lg:grid-cols-[1fr_1.618fr]">
+      <div>
+        <h3 id="engine-studio" class={name}>{studio.name}</h3>
+        <Status status={studio.status} className="mt-[13px] text-ink-70" />
+      </div>
+      <div>
+        <p class={lede + " max-w-[60ch]"}>{studio.purpose}</p>
+        <div class="mt-[21px]"><EngineFacts engine={studio} /></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Supporting systems -->
+  <div>
+    <h3 class="font-heading text-[1.3125rem] font-extrabold">Working alongside them</h3>
+    <ul class="mt-[13px] border-t-2 border-ink">
+      {supporting.map((e) => (
+        <li class="grid gap-x-[55px] gap-y-[8px] border-b border-ink/20 py-[21px] lg:grid-cols-[1fr_1.618fr]">
+          <div class="flex items-baseline justify-between gap-[13px] lg:block">
+            <h4 class="font-heading text-[1.3125rem] leading-tight font-extrabold">{e.name}</h4>
+            <Status status={e.status} className="text-ink-70 lg:mt-[5px]" />
+          </div>
+          <div>
+            <p class="max-w-[60ch] text-pretty">{e.purpose}</p>
+            <div class="mt-[13px] [&>details]:border-b-0"><EngineFacts engine={e} /></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .proof {
+    background: none;
+    color: inherit;
+    text-decoration: underline wavy var(--color-brand);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+  }
+</style>

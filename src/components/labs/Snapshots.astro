@@ -1,0 +1,88 @@
+---
+// "Stack Snapshots": published snapshots from the newsletter content, newest first. Until the first
+// one is published, a specimen drawn from this page's own data shows what a snapshot contains.
+import { getPublishedPosts, postPath, formatDate, isoDay } from "@/lib/newsletter/posts";
+import { snapshotsFrom } from "@/lib/showcase/snapshots";
+import { engine, snapshotFacts, technologies } from "@/lib/showcase/index";
+import { shortName } from "@/lib/showcase/map";
+import { StatusMark } from "./Status.tsx";
+import { textLink } from "@/lib/ui";
+
+const snapshots = snapshotsFrom(await getPublishedPosts(), snapshotFacts);
+const techName = (id: string) => technologies.find((t) => t.id === id)!.name;
+
+const specimen = [
+  { layer: "What a person touches", parts: ["studio", "command", "relay"] },
+  { layer: "What decides", parts: ["core", "ledger"] },
+  { layer: "What does the work", parts: ["workforce", "compute"] },
+  { layer: "What gets kept", parts: ["knowledge"] },
+].map((l) => ({ ...l, parts: l.parts.map(engine) }));
+const fields = [
+  ["Number and date", "So you can tell which drawing is newer."],
+  ["What changed", "New and changed parts are marked against the last snapshot."],
+  ["What works", "And what doesn't yet, in the same drawing."],
+  ["The full story", "An article about why it was built this way."],
+];
+---
+
+{
+  snapshots.length > 0 ? (
+    <ol class="-mx-5 flex snap-x snap-mandatory gap-[21px] overflow-x-auto px-5 pb-[13px] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0" tabindex="0" aria-label="Published snapshots, newest first">
+      {snapshots.map(({ post, picture, facts }) => (
+        <li class="grid w-[85%] shrink-0 snap-start content-start border border-ink bg-white sm:w-[26rem]">
+          {picture && <img src={picture} alt="" loading="lazy" decoding="async" class="aspect-[4/3] w-full border-b border-ink bg-paper object-cover object-top" />}
+          <div class="p-[21px]">
+            <p class="flex justify-between gap-[13px] text-sm text-ink-70">
+              <span>{facts ? `Snapshot ${facts.number}` : "Stack Snapshot"}</span>
+              <time datetime={isoDay(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
+            </p>
+            <h3 class="mt-[8px] font-heading text-[1.3125rem] leading-[1.2] font-extrabold text-balance">
+              <a href={postPath(post)} class="underline-offset-4 hover:underline">{post.data.title}</a>
+            </h3>
+            <p class="mt-[8px] text-pretty text-ink-70">{post.data.description}</p>
+            {facts?.changed && <p class="mt-[13px] text-[0.95rem]"><span class="font-bold">What changed:</span> {facts.changed}</p>}
+            {facts && facts.can.length > 0 && <p class="mt-[8px] text-[0.95rem]"><span class="font-bold">Works:</span> {facts.can.join(", ")}</p>}
+            {facts && facts.cannot.length > 0 && <p class="mt-[8px] text-[0.95rem]"><span class="font-bold">Not yet:</span> {facts.cannot.join(", ")}</p>}
+            {facts && facts.technologies.length > 0 && <p class="mt-[13px] text-sm text-ink-70">{facts.technologies.map(techName).join(", ")}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <figure>
+      <div class="grid border-2 border-ink bg-white lg:grid-cols-[1.618fr_1fr]">
+        <div class="p-[13px] sm:p-[21px] lg:p-[34px]">
+          <ol class="grid gap-[13px]">
+            {specimen.map((l) => (
+              <li class="border border-ink/25 bg-paper p-[13px]">
+                <p class="text-sm text-ink-70">{l.layer}</p>
+                <ul class="mt-[8px] flex flex-wrap gap-[8px]">
+                  {l.parts.map((p) => (
+                    <li class="inline-flex min-w-[8rem] flex-1 items-center gap-[8px] border border-ink bg-white px-[13px] py-[8px] font-heading font-bold">
+                      <StatusMark status={p.status} />
+                      {shortName(p)}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <dl class="border-t-2 border-ink lg:border-t-0 lg:border-l-2">
+          <div class="border-b border-ink px-[21px] py-[17px]">
+            <dt class="font-heading text-[1.3125rem] font-extrabold">Specimen</dt>
+            <dd class="mt-[3px] text-pretty text-ink-70">The first snapshot is being prepared. It will take this place when it's published.</dd>
+          </div>
+          {fields.map(([k, v], i) => (
+            <div class:list={["px-[21px] py-[13px]", i > 0 && "border-t border-ink/20"]}>
+              <dt class="font-heading font-bold">{k}</dt>
+              <dd class="text-[0.95rem] text-pretty text-ink-70">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <figcaption class="mt-[8px] text-sm text-ink-70">What a Stack Snapshot looks like, drawn from the same records as the map above.</figcaption>
+    </figure>
+  )
+}
+<a href="/newsletter" class={textLink + " mt-[21px] inline-flex min-h-11 items-center gap-[8px]"}>Go to the newsletter<span aria-hidden="true">&rarr;</span></a>
