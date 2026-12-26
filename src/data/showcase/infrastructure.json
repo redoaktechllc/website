@@ -1,0 +1,135 @@
+{
+  "stations": [
+    {
+      "id": "workstation",
+      "name": "Development workstation",
+      "place": "ours",
+      "status": "working",
+      "says": "A Mac where the code gets written and where Core runs. It holds the work queue and asks before anything is saved or sent."
+    },
+    {
+      "id": "node",
+      "name": "Private AI machine",
+      "place": "ours",
+      "status": "working",
+      "says": "A Linux laptop with a broken screen, given a second life. Its only job now is running AI models."
+    },
+    {
+      "id": "gpu",
+      "name": "Graphics processor",
+      "place": "ours",
+      "status": "working",
+      "says": "The chip inside that machine that makes local AI fast enough to use. Reading and summarizing happen here, on hardware we own."
+    },
+    {
+      "id": "storage",
+      "name": "Shared storage",
+      "place": "ours",
+      "status": "working",
+      "says": "An external drive that both computers can open over the private network, for large files that don't belong in version control."
+    },
+    {
+      "id": "notes",
+      "name": "Knowledge base",
+      "place": "ours",
+      "status": "working",
+      "says": "Approved notes in plain text files. If every tool here disappeared tomorrow, we could still open them."
+    },
+    {
+      "id": "phone",
+      "name": "Relay on a phone",
+      "place": "ours",
+      "status": "building",
+      "says": "The founder's phone joins the same private network. It can ask, capture and start drafts. It can't approve or publish."
+    },
+    {
+      "id": "network",
+      "name": "Private network",
+      "place": "ours",
+      "status": "working",
+      "says": "The dashed line. It joins our own devices over encrypted connections, and the public internet can't see inside it."
+    },
+    {
+      "id": "models",
+      "name": "AI model providers",
+      "place": "cloud",
+      "status": "working",
+      "says": "Larger models from Anthropic and OpenAI for engineering, research and review. They're given what the job needs."
+    },
+    {
+      "id": "git",
+      "name": "Version control",
+      "place": "cloud",
+      "status": "working",
+      "says": "Every change to the code, and every Ledger job, has a history on GitHub. Tests run there before a change can go live."
+    },
+    {
+      "id": "site",
+      "name": "Website and client portal",
+      "place": "cloud",
+      "status": "working",
+      "says": "Hosted separately on Vercel and Supabase, so it stays up when the office computers are off."
+    }
+  ],
+  "flows": [
+    {
+      "from": "workstation",
+      "to": "node",
+      "says": "Text goes over an encrypted private connection and a draft comes back.",
+      "status": "working",
+      "both": true
+    },
+    {
+      "from": "node",
+      "to": "gpu",
+      "says": "The model runs on the graphics processor.",
+      "status": "working"
+    },
+    {
+      "from": "node",
+      "to": "storage",
+      "says": "The drive is shared with the Mac.",
+      "status": "working"
+    },
+    {
+      "from": "workstation",
+      "to": "notes",
+      "says": "Approved drafts become notes.",
+      "status": "working",
+      "both": true
+    },
+    {
+      "from": "phone",
+      "to": "workstation",
+      "says": "Relay asks Core through its own gateway.",
+      "status": "building",
+      "both": true
+    },
+    {
+      "from": "workstation",
+      "to": "models",
+      "says": "Approved jobs and research questions go out. Work comes back for review.",
+      "status": "working",
+      "both": true
+    },
+    {
+      "from": "workstation",
+      "to": "git",
+      "says": "Changes are pushed for testing and review.",
+      "status": "working",
+      "both": true
+    },
+    {
+      "from": "git",
+      "to": "site",
+      "says": "A merged change rebuilds the website.",
+      "status": "working"
+    },
+    {
+      "from": "workstation",
+      "to": "site",
+      "says": "Core reaches out to the portal. The website never reaches in.",
+      "status": "building"
+    }
+  ]
+}

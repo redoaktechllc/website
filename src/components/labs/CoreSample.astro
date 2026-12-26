@@ -1,0 +1,50 @@
+---
+// "The core sample": the timeline as a forester would read it. A thin rod drilled from a trunk shows
+// one ring per season; here each stretch of rings is one stage of the work. The last stretch hasn't
+// grown yet, so it's only outlined.
+import { milestones } from "@/lib/showcase/index";
+
+// Seeded random so every build draws the same rings.
+let seed = 71;
+const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const rows = milestones.map((m) => {
+  const rings: { y: number; w: number }[] = [];
+  for (let y = 4 + rand() * 5; y < 97; y += 3.5 + rand() * 8) rings.push({ y: Math.round(y * 10) / 10, w: rand() < 0.3 ? 2.25 : 1 });
+  return { ...m, rings };
+});
+---
+
+<ol>
+  {
+    rows.map((m, i) => (
+      <li class="grid grid-cols-[34px_1fr] gap-x-[21px] sm:grid-cols-[55px_1fr] sm:gap-x-[34px]">
+        <div
+          aria-hidden="true"
+          class:list={[
+            "relative overflow-hidden border-x-2",
+            m.status === "planned" ? "border-dashed border-ink/40" : "border-ink bg-[#E9DCCB]",
+            i === 0 && "rounded-t-full border-t-2",
+            i === rows.length - 1 && "border-b-2",
+          ]}
+        >
+          {m.status !== "planned" && (
+            <svg viewBox="0 0 40 100" preserveAspectRatio="none" class="absolute inset-0 h-full w-full" fill="none">
+              {m.rings.map((r) => (
+                <path d={`M0 ${r.y}Q20 ${r.y - 3} 40 ${r.y}`} stroke="#7A4A32" stroke-opacity={m.status === "building" ? 0.3 : 0.6} stroke-width={r.w} vector-effect="non-scaling-stroke" stroke-dasharray={m.status === "building" ? "4 4" : undefined} />
+              ))}
+              <path d="M0 99.5H40" stroke="#D81E2C" stroke-width="3" vector-effect="non-scaling-stroke" />
+            </svg>
+          )}
+        </div>
+        <div class:list={["grid gap-x-[34px] gap-y-[8px] py-[21px] lg:grid-cols-[1fr_1fr_1fr] lg:py-[34px]", i > 0 && "border-t border-ink/15"]}>
+          <div>
+            <p class="text-sm text-ink-70">{m.when}</p>
+            <h3 class="mt-[3px] font-heading text-[1.3125rem] leading-[1.2] font-extrabold text-balance">{m.title}</h3>
+          </div>
+          <p class="text-pretty text-ink-70"><span class="block font-heading text-[0.95rem] font-bold text-ink">The problem</span>{m.problem}</p>
+          <p class="text-pretty text-ink-70"><span class="block font-heading text-[0.95rem] font-bold text-ink">{m.status === "working" ? "What we built" : "What we'll do"}</span>{m.built}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

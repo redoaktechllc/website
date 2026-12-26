@@ -1,0 +1,50 @@
+[
+  {
+    "id": "software", "name": "Build software", "intro": "How a one-line request becomes a tested change.",
+    "honest": "This is how our engineering jobs run today.",
+    "steps": [
+      { "name": "Request", "who": "Founder", "says": "The founder types a sentence: add a search box to the notes list.", "status": "working" },
+      { "name": "Command", "who": "Software", "says": "Command recognizes a job, picks which AI should build and which should review, and names the project it belongs to.", "status": "working" },
+      { "name": "Core", "who": "Software", "says": "Core drafts the job as a document: the goal, the limits, and how we'll know it's done. Then it stops and waits.", "status": "working" },
+      { "name": "Ledger approval", "who": "Founder", "says": "The founder reads the job and approves it. From here the document is frozen, so nobody can quietly change the assignment.", "status": "working" },
+      { "name": "Engineering", "who": "AI", "says": "The first AI builds it in a separate copy of the project and runs the tests. It can't touch the live version.", "status": "working" },
+      { "name": "Technical review", "who": "AI", "says": "A different AI reads the change and either sends it back or signs off. There's a limit on the rounds, so it can't go in circles.", "status": "working" },
+      { "name": "Completed work", "who": "Founder", "says": "A draft change opens with the whole conversation attached. The founder merges it, or doesn't.", "status": "working" }
+    ]
+  },
+  {
+    "id": "article", "name": "Publish an article", "intro": "How a finished milestone becomes something you can read here.",
+    "honest": "Every step is built. The first article hasn't gone through it yet.",
+    "steps": [
+      { "name": "Milestone", "who": "Founder", "says": "Something worth explaining gets finished, like a new part of Core.", "status": "working" },
+      { "name": "Evidence", "who": "Software", "says": "Publisher gathers the project's own finished documents and changes. Unfinished work doesn't count.", "status": "working" },
+      { "name": "Publisher", "who": "AI", "says": "Claude writes a first draft. Publisher then flags private details and any claim it can't back up.", "status": "working" },
+      { "name": "Stack Snapshot", "who": "Software", "says": "If the story is about a system, Core draws its diagram from a list of parts and marks what changed since the last one.", "status": "working" },
+      { "name": "Editorial review", "who": "Founder", "says": "The founder edits, checks every box in the diagram and approves that exact text with a fingerprint.", "status": "working" },
+      { "name": "Website", "who": "Software", "says": "The site's own checks run. If they pass, the article goes live and Publisher reads the page back to be sure.", "status": "building" }
+    ]
+  },
+  {
+    "id": "knowledge", "name": "Capture an idea", "intro": "How a rough thought becomes a note we can find again.",
+    "honest": "This is how our notes are made today.",
+    "steps": [
+      { "name": "Idea", "who": "Founder", "says": "A rough thought, typed or spoken: I keep forgetting which garden beds I watered.", "status": "working" },
+      { "name": "Core", "who": "Software", "says": "Core saves the exact words first. Whatever happens next, the original is safe.", "status": "working" },
+      { "name": "Local AI", "who": "AI", "says": "Gemma reads it on our own machine. If that machine is off, the idea waits its turn.", "status": "working" },
+      { "name": "Structured draft", "who": "AI", "says": "Back comes a summary, findings, tasks and open questions, each drawn from the original.", "status": "working" },
+      { "name": "Founder review", "who": "Founder", "says": "Original and draft sit side by side. The founder approves it, rejects it or asks for another try.", "status": "working" },
+      { "name": "Knowledge base", "who": "Software", "says": "The approved draft is saved as a plain text note that our AI tools can look up later.", "status": "working" }
+    ]
+  },
+  {
+    "id": "learning", "name": "Learn a skill", "intro": "How a goal becomes a path of lessons and a real project.",
+    "honest": "The survey and planner work. The lessons themselves are still being written.",
+    "steps": [
+      { "name": "Goal", "who": "Learner", "says": "A learner says what they want to make and what they already know.", "status": "working" },
+      { "name": "Learning Engine", "who": "AI", "says": "Our own model picks the lessons that matter most for that goal and explains why.", "status": "working" },
+      { "name": "Curriculum", "who": "Software", "says": "Core puts each lesson after the ones it depends on. A teacher reads the plan before the learner sees it.", "status": "working" },
+      { "name": "Project lessons", "who": "Learner", "says": "Each lesson adds a piece to the learner's own project, so practice produces something real.", "status": "building" },
+      { "name": "Progress and review", "who": "Learner", "says": "Progress counts when work is shown, and a teacher reviews it.", "status": "building" }
+    ]
+  }
+]

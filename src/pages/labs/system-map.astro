@@ -1,0 +1,57 @@
+---
+// The founder's interactive system map, full screen. The page is src/assets/labs/red-oak-system-map.html
+// as designed; to update it, replace that file. This wrapper adds the fonts, search details and a way back.
+import "@fontsource-variable/archivo";
+import "@fontsource-variable/inter";
+import map from "@/assets/labs/red-oak-system-map.html?raw";
+import { site } from "@/lib/site";
+
+const part = (tag: string) => {
+  const found = map.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*)</${tag}>`))?.[1];
+  if (!found) throw new Error(`red-oak-system-map.html has no <${tag}>`);
+  return found;
+};
+const title = "Red Oak Core system map | Red Oak";
+const description = "Explore how Red Oak's systems connect: pick a part to see what it does, or follow a piece of work from idea to result.";
+const url = `${site.canonicalUrl}/labs/system-map`;
+const image = `${site.canonicalUrl}/assets/labs/og.png`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111013" />
+    <style is:inline set:html={part("style")} />
+    <style is:inline>
+      body { font-family: "Inter Variable", Arial, sans-serif; }
+      h1 { font-family: "Archivo Variable", "Inter Variable", Arial, sans-serif; }
+      .back { display: inline-flex; align-items: center; min-height: 44px; margin: 14px 0 -30px 46px; color: #f7f6f4; font-size: 15px; font-weight: 600; text-underline-offset: 4px; }
+      .back:focus-visible { outline: 2px solid #ff7a82; outline-offset: 4px; }
+      @media (max-width: 1150px) { .back { margin: 10px 0 -18px 22px; } }
+      @media (max-width: 800px) { .back { margin-left: 15px; } }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="/labs#engines">&larr;&nbsp;Back to Labs</a>
+    <noscript><p style="padding:24px">This map needs JavaScript. <a href="/labs#map" style="color:#fff">The Labs page has a version you can read as text.</a></p></noscript>
+    <Fragment set:html={part("body")} />
+    <script is:inline>
+      // On a phone the details sit below the tiles, so bring them into view after a tap.
+      document.querySelector("#mobile")?.addEventListener("click", (e) => {
+        if (!e.target.closest("button")) return;
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.querySelector("#detail")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      });
+    </script>
+  </body>
+</html>

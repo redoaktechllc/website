@@ -1,0 +1,63 @@
+---
+// The engineering detail behind one engine, folded away so the exhibit reads quickly.
+import { engines, relations, technologiesOf } from "@/lib/showcase/index";
+import { linksOf, shortName } from "@/lib/showcase/map";
+import type { Engine } from "@/lib/showcase/schema";
+import { getPublishedPosts, postPath } from "@/lib/newsletter/posts";
+import { textLink } from "@/lib/ui";
+
+interface Props {
+  engine: Engine;
+}
+const { engine } = Astro.props;
+const links = linksOf(engine.id, relations).map((r) => ({
+  r,
+  other: engines.find((e) => e.id === (r.from === engine.id ? r.to : r.from))!,
+}));
+const tech = technologiesOf(engine.id);
+const posts = (await getPublishedPosts()).filter((p) => engine.articles.includes(p.id));
+const h = "font-heading text-[0.95rem] font-bold";
+---
+
+<details class="group border-y border-ink/20">
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-[13px] py-[8px] font-medium hover:text-brand-ink [&::-webkit-details-marker]:hidden">
+    <span>How {shortName(engine)} is built</span>
+    <svg viewBox="0 0 12 12" aria-hidden="true" class="size-[13px] shrink-0 text-ink-70 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"><path d="M6 0v12M0 6h12" stroke="currentColor" stroke-width="1.5"></path></svg>
+  </summary>
+  <div class="grid gap-x-[34px] gap-y-[21px] pt-[8px] pb-[21px] text-[0.95rem] sm:grid-cols-2">
+    <div>
+      <h4 class={h}>What it's responsible for</h4>
+      <ul class="mt-[5px] space-y-[5px] text-ink-70">{engine.does.map((d) => <li class="text-pretty">{d}</li>)}</ul>
+    </div>
+    <div>
+      <h4 class={h}>How it connects</h4>
+      <ul class="mt-[5px] space-y-[5px] text-ink-70">
+        {links.map(({ r, other }) => <li class="text-pretty"><span class="font-medium text-ink">{shortName(other)}.</span> {r.says}</li>)}
+      </ul>
+    </div>
+    {engine.today.length > 0 && (
+      <div>
+        <h4 class={h}>Works today</h4>
+        <ul class="mt-[5px] space-y-[3px] text-ink-70">{engine.today.map((t) => <li>{t}</li>)}</ul>
+      </div>
+    )}
+    {engine.next.length > 0 && (
+      <div>
+        <h4 class={h}>Still to come</h4>
+        <ul class="mt-[5px] space-y-[3px] text-ink-70">{engine.next.map((t) => <li>{t}</li>)}</ul>
+      </div>
+    )}
+    {tech.length > 0 && (
+      <div class="sm:col-span-2">
+        <h4 class={h}>Built with</h4>
+        <p class="mt-[5px] text-ink-70">{tech.map((t) => t.name + (t.status === "planned" ? " (planned)" : "")).join(", ")}</p>
+      </div>
+    )}
+    {posts.length > 0 && (
+      <div class="sm:col-span-2">
+        <h4 class={h}>Read more</h4>
+        <ul class="mt-[5px]">{posts.map((p) => <li><a href={postPath(p)} class={textLink + " inline-flex min-h-11 items-center"}>{p.data.title}</a></li>)}</ul>
+      </div>
+    )}
+  </div>
+</details>
