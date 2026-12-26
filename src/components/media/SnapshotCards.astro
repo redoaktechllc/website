@@ -1,0 +1,30 @@
+---
+// Stack Snapshots as pictures: the top of each diagram, its title and date. The diagram itself is
+// explained on the post page, so here it is decoration next to the linked title.
+import { postPath, formatShortDate, isoDay, type Post } from "@/lib/newsletter/posts";
+
+interface Props {
+  posts: Post[];
+  level?: 2 | 3;
+}
+const { posts, level = 3 } = Astro.props;
+const H = level === 2 ? "h2" : "h3";
+---
+
+<ul class="grid gap-x-[34px] gap-y-[34px] sm:grid-cols-2 lg:grid-cols-3">
+  {
+    posts.map((post) => (
+      <li class="group relative">
+        <div class="aspect-[4/3] overflow-hidden rounded-[13px] border border-line bg-paper transition-colors duration-200 group-hover:border-ink/40">
+          <img src={post.data.picture} alt="" width="1080" height="810" loading="lazy" decoding="async" class="h-full w-full object-cover object-top" />
+        </div>
+        <H class="mt-[13px] font-heading text-[1.1875rem] font-extrabold leading-[1.25] text-balance text-ink">
+          <a href={postPath(post)} class="underline-offset-4 after:absolute after:inset-0 group-hover:underline">{post.data.title}</a>
+        </H>
+        <p class="mt-[5px] text-[0.9rem] text-ink-70">
+          <time datetime={isoDay(post.data.pubDate)} class="tabular-nums">{formatShortDate(post.data.pubDate)}</time>
+        </p>
+      </li>
+    ))
+  }
+</ul>

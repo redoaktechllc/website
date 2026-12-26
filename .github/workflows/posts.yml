@@ -1,4 +1,4 @@
-# Newsletter post check: runs on every pull request that adds or changes a post.
+# Media post check: runs on every pull request that adds or changes a post.
 # The automation opens one PR per post on a post/<slug> branch (docs/runbooks/newsletter.md);
 # this check must pass before the owner merges, and the merge publishes the post.
 name: Newsletter posts

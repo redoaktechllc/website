@@ -4,7 +4,7 @@
 //
 // Rules (docs/runbooks/newsletter.md explains them for writers):
 //  1. Front matter parses and matches the site's schema (src/lib/newsletter/schema.ts); no unknown keys.
-//  2. The file name is the slug: kebab-case, .md.
+//  2. The file name is the slug: kebab-case, .md, and not the address of a /media section.
 //  3. `news` posts have at least one source, and every source URL is https.
 //  4. No blockquote longer than 50 words (quote briefly, summarize the rest: copyright).
 //  5. No banned words or emoji (vault voice note, see banned-words.ts).
@@ -18,6 +18,7 @@ import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import { postFields, postSchema } from "../../src/lib/newsletter/schema.ts";
+import { RESERVED_SLUGS } from "../../src/lib/newsletter/sections.ts";
 import { BANNED_PHRASES } from "./banned-words.ts";
 
 export const POSTS_DIR = "src/content/newsletter";
@@ -147,6 +148,8 @@ export function validatePost(file: string, source: string): CheckResult {
   if (!name.endsWith(".md")) err("posts must be .md files");
   const slug = name.replace(/\.md$/, "");
   if (!SLUG_RE.test(slug)) err(`file name "${name}" must be kebab-case (a-z, 0-9 and single hyphens); it becomes the URL slug`);
+
+  if (RESERVED_SLUGS.includes(slug)) err(`"${slug}" is a page of the site; give the post another file name`);
 
   const parts = splitFrontMatter(source);
   if (!parts) {

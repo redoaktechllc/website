@@ -1,0 +1,160 @@
+---
+// /media: the newest post, Stack Snapshots as pictures, then the other sections as short lists.
+// A section shows up here, in the tabs and in the sitemap once it has a post.
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import PageHero from "@/components/site/PageHero.astro";
+import SectionTabs from "@/components/media/SectionTabs.astro";
+import SnapshotCards from "@/components/media/SnapshotCards.astro";
+import Signup from "@/components/newsletter/Signup.astro";
+import { filledSections, formatDate, formatShortDate, getPublishedPosts, isoDay, postPath } from "@/lib/newsletter/posts";
+import { SECTIONS, sectionOf, sectionPath } from "@/lib/newsletter/sections";
+import { h2, h3, sectionTight, textLink } from "@/lib/ui";
+import { site } from "@/lib/site";
+
+const LISTED = 4;
+const posts = await getPublishedPosts();
+const filled = filledSections(posts);
+const [newest, ...rest] = posts;
+const snapshots = rest.filter((p) => p.data.kind === "snapshot").slice(0, 3);
+const lists = filled
+  .filter(({ section }) => section.slug !== "stack-snapshots")
+  .map(({ section, posts }) => ({ section, posts: posts.filter((p) => p !== newest).slice(0, LISTED) }))
+  .filter(({ posts }) => posts.length > 0);
+const columns = ["", "", "md:grid-cols-2", "md:grid-cols-2 lg:grid-cols-3"][lists.length];
+
+const description = "AI news in plain English, practical guides for people and small businesses, and a look inside the systems Red Oak builds.";
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Red Oak Media",
+    url: new URL("/media", site.canonicalUrl).href,
+    description,
+    isPartOf: { "@type": "WebSite", name: site.name, url: site.canonicalUrl + "/" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site.canonicalUrl + "/" },
+      { "@type": "ListItem", position: 2, name: "Media", item: new URL("/media", site.canonicalUrl).href },
+    ],
+  },
+];
+---
+
+<Base title="Media: AI news, guides and Stack Snapshots" description={description} path="/media" schema={schema}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Red Oak Media" href="/media/rss.xml" />
+
+  <PageHero title="Red Oak Media" lede="AI news, guides and a look inside what we build." blueprint>
+    <p id="subscribed-note" role="status" hidden class="mt-[21px] border-l-2 border-brand pl-4 font-semibold text-ink">
+      Check your inbox to confirm.
+    </p>
+    <SectionTabs sections={filled.map((f) => f.section)} />
+  </PageHero>
+
+  {
+    newest ? (
+      <section class="border-t border-line py-[55px] md:py-[89px]" aria-label="Newest post">
+        <Container>
+          <article class:list={["grid gap-[34px]", newest.data.picture && "md:grid-cols-[1.618fr_1fr] md:items-center md:gap-[55px]"]}>
+            <div>
+              <p class="text-[0.95rem] text-ink-70">
+                <a href={sectionPath(sectionOf(newest.data.kind))} class="font-semibold text-brand-ink underline-offset-4 hover:underline">
+                  {sectionOf(newest.data.kind).one}
+                </a>
+                <span aria-hidden="true"> · </span>
+                <time datetime={isoDay(newest.data.pubDate)}>{formatDate(newest.data.pubDate)}</time>
+              </p>
+              <h2 class={h2 + " mt-[13px] max-w-[24ch]"}>
+                <a href={postPath(newest)} class="underline-offset-4 decoration-2 hover:underline">{newest.data.title}</a>
+              </h2>
+              <p class="mt-[13px] max-w-[60ch] text-lede text-pretty text-ink-70">{newest.data.description}</p>
+              <p class="mt-[21px]">
+                <a href={postPath(newest)} class={textLink + " inline-flex min-h-11 items-center"} aria-label={`Read: ${newest.data.title}`}>
+                  Read it<span aria-hidden="true" class="ml-1">&rarr;</span>
+                </a>
+              </p>
+            </div>
+            {newest.data.picture && (
+              <a href={postPath(newest)} tabindex="-1" aria-hidden="true" class="block aspect-[4/3] overflow-hidden rounded-[13px] border border-line bg-paper">
+                <img src={newest.data.picture} alt="" width="1080" height="810" decoding="async" class="h-full w-full object-cover object-top" />
+              </a>
+            )}
+          </article>
+        </Container>
+      </section>
+    ) : (
+      <section class="border-t border-line py-[55px] md:py-[89px]" aria-labelledby="coming-heading">
+        <Container>
+          <h2 id="coming-heading" class={h2}>What you'll find here</h2>
+          <dl class="mt-[34px] border-t border-line">
+            {SECTIONS.map((s) => (
+              <div class="grid gap-x-[34px] gap-y-[5px] border-b border-line py-[21px] md:grid-cols-[1fr_1.618fr]">
+                <dt class={h3}>{s.label}</dt>
+                <dd class="max-w-[60ch] text-pretty text-ink-70">{s.about}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-[34px] text-ink-70">The first posts are on their way.</p>
+        </Container>
+      </section>
+    )
+  }
+
+  {
+    snapshots.length > 0 && (
+      <section class={sectionTight + " bg-sand/60"} aria-labelledby="snapshots-heading">
+        <Container>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-[21px]">
+            <h2 id="snapshots-heading" class={h2}>Stack Snapshots</h2>
+            <a href="/media/stack-snapshots" class={textLink + " inline-flex min-h-11 items-center"}>All Stack Snapshots</a>
+          </div>
+          <div class="mt-[21px]"><SnapshotCards posts={snapshots} /></div>
+        </Container>
+      </section>
+    )
+  }
+
+  {
+    lists.length > 0 && (
+      <section class:list={[sectionTight, snapshots.length === 0 && "border-t border-line"]} aria-label="More posts">
+        <Container>
+          <div class:list={["grid gap-x-[55px] gap-y-[55px]", columns]}>
+            {lists.map(({ section, posts }) => (
+              <section aria-labelledby={section.slug}>
+                <h2 id={section.slug} class={h3}>{section.label}</h2>
+                <ul class="mt-[13px] border-t border-line">
+                  {posts.map((post) => (
+                    <li class="border-b border-line py-[13px]">
+                      <a href={postPath(post)} class="block max-w-[60ch] font-semibold leading-snug text-pretty text-ink underline-offset-4 hover:text-brand-ink hover:underline">
+                        {post.data.title}
+                      </a>
+                      <time datetime={isoDay(post.data.pubDate)} class="mt-[3px] block text-[0.9rem] tabular-nums text-ink-70">{formatShortDate(post.data.pubDate)}</time>
+                    </li>
+                  ))}
+                </ul>
+                <a href={sectionPath(section)} class={textLink + " mt-[8px] inline-flex min-h-11 items-center"}>All {section.label}</a>
+              </section>
+            ))}
+          </div>
+        </Container>
+      </section>
+    )
+  }
+
+  <section class="border-t border-line py-[55px] md:py-[89px]">
+    <Container>
+      <Signup id="media-newsletter-email" title="Get new posts by email" sub="A short weekly email. Unsubscribe any time." primary />
+    </Container>
+  </section>
+</Base>
+
+<script is:inline>
+  // Kit sends confirmed signups back here with ?subscribed=1.
+  if (new URLSearchParams(location.search).get("subscribed") === "1") {
+    var note = document.getElementById("subscribed-note");
+    if (note) note.hidden = false;
+  }
+</script>
