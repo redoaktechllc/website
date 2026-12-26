@@ -1,25 +1,24 @@
 ---
-// /newsletter/<slug>: one post. Drafts never get a page (getPublishedPosts filters them).
-import type { GetStaticPaths } from "astro";
+// One post, at /media/<slug>.
 import { render } from "astro:content";
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/PageHero.astro";
-import PostList from "@/components/newsletter/PostList.astro";
+import PostList from "@/components/media/PostList.astro";
 import Signup from "@/components/newsletter/Signup.astro";
-import { getPublishedPosts, relatedPosts, postPath, formatDate, isoDay, type Post } from "@/lib/newsletter/posts";
+import { postPath, formatDate, isoDay, type Post } from "@/lib/newsletter/posts";
 import { readingMinutes, tagSlug } from "@/lib/newsletter/schema";
-import { KIND_LABEL } from "@/lib/newsletter/labels";
+import { sectionOf, sectionPath } from "@/lib/newsletter/sections";
 import { site } from "@/lib/site";
 
-export const getStaticPaths = (async () => {
-  const posts = await getPublishedPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post, related: relatedPosts(post, posts) } }));
-}) satisfies GetStaticPaths;
-
-const { post, related } = Astro.props as { post: Post; related: Post[] };
+interface Props {
+  post: Post;
+  related: Post[];
+}
+const { post, related } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
+const section = sectionOf(d.kind);
 const path = postPath(post);
 const url = new URL(path, site.canonicalUrl).href;
 const image = new URL(d.ogImage ?? "/assets/og.png", site.canonicalUrl).href;
@@ -52,8 +51,9 @@ const breadcrumbs = {
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: site.canonicalUrl + "/" },
-    { "@type": "ListItem", position: 2, name: "Newsletter", item: new URL("/newsletter", site.canonicalUrl).href },
-    { "@type": "ListItem", position: 3, name: d.title, item: url },
+    { "@type": "ListItem", position: 2, name: "Media", item: new URL("/media", site.canonicalUrl).href },
+    { "@type": "ListItem", position: 3, name: section.label, item: new URL(sectionPath(section), site.canonicalUrl).href },
+    { "@type": "ListItem", position: 4, name: d.title, item: url },
   ],
 };
 ---
@@ -63,12 +63,12 @@ const breadcrumbs = {
     <meta property="article:published_time" content={d.pubDate.toISOString()} />
     {d.updatedDate && <meta property="article:modified_time" content={d.updatedDate.toISOString()} />}
     {d.tags.map((t) => <meta property="article:tag" content={t} />)}
-    <link rel="alternate" type="application/rss+xml" title="Red Oak AI newsletter" href="/newsletter/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Red Oak Media" href="/media/rss.xml" />
   </Fragment>
 
-  <PageHero backLabel="All issues" backHref="/newsletter" tag={KIND_LABEL[d.kind]} title={d.title} />
+  <PageHero backLabel="Media" backHref="/media" tag={section.one} title={d.title} />
 
-  <article class="py-12 sm:py-16">
+  <article class="pt-12 pb-[89px] sm:pt-16 md:pb-[144px]">
     <Container>
       <div class="max-w-[68ch]">
         <p class="flex flex-wrap gap-x-2 text-[0.95rem] text-ink-70">
@@ -112,7 +112,7 @@ const breadcrumbs = {
             <ul class="mt-8 flex flex-wrap gap-x-5" aria-label="Topics">
               {d.tags.map((t) => (
                 <li>
-                  <a href={`/newsletter/tag/${tagSlug(t)}`} class="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-brand-ink underline-offset-4 hover:underline">
+                  <a href={`/media/tag/${tagSlug(t)}`} class="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-brand-ink underline-offset-4 hover:underline">
                     {t}
                   </a>
                 </li>
@@ -138,8 +138,8 @@ const breadcrumbs = {
       }
 
       <p class="mt-12">
-        <a href="/newsletter" class="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:text-brand-ink hover:underline">
-          &larr; All issues
+        <a href={sectionPath(section)} class="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:text-brand-ink hover:underline">
+          &larr; More {section.label}
         </a>
       </p>
     </Container>

@@ -1,0 +1,31 @@
+---
+// /media/<slug>: a section (AI News, Guides, ...) or one post. One route for both, so they can't
+// both claim an address; posts:check refuses a post named like a section.
+// Drafts and empty sections never get a page.
+import type { GetStaticPaths } from "astro";
+import PostPage from "@/components/media/PostPage.astro";
+import SectionPage from "@/components/media/SectionPage.astro";
+import { filledSections, getPublishedPosts, PAGE_SIZE, relatedPosts, type Post } from "@/lib/newsletter/posts";
+import type { Section } from "@/lib/newsletter/sections";
+
+type Props =
+  | { post: Post; related: Post[] }
+  | { section: Section; sections: Section[]; posts: Post[]; page: number; lastPage: number };
+
+export const getStaticPaths = (async () => {
+  const posts = await getPublishedPosts();
+  const filled = filledSections(posts);
+  const sections = filled.map((f) => f.section);
+  return [
+    ...filled.map(({ section, posts }) => ({
+      params: { slug: section.slug },
+      props: { section, sections, posts: posts.slice(0, PAGE_SIZE), page: 1, lastPage: Math.ceil(posts.length / PAGE_SIZE) },
+    })),
+    ...posts.map((post) => ({ params: { slug: post.id }, props: { post, related: relatedPosts(post, posts) } })),
+  ];
+}) satisfies GetStaticPaths;
+
+const props = Astro.props as Props;
+---
+
+{"post" in props ? <PostPage {...props} /> : <SectionPage {...props} />}

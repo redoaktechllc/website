@@ -1,10 +1,11 @@
-// Front matter for one newsletter post (src/content/newsletter/<slug>.md).
+// Front matter for one post on /media (src/content/newsletter/<slug>.md; the folder kept its first name).
 // Shared by the content collection (src/content.config.ts) and the publishing check
 // (scripts/posts/validate.ts), so the site and the check can never disagree.
 // Plain Node runs this file directly (type stripping), so: relative imports only, no enums.
 import { z } from "astro/zod";
 
-export const POST_KINDS = ["news", "guide", "issue"] as const;
+// news = one story, issue = the weekly roundup, note = a Build Note. Sections: ./sections.ts.
+export const POST_KINDS = ["news", "issue", "snapshot", "guide", "note"] as const;
 export const DESCRIPTION_MAX = 160;
 export const DEFAULT_AUTHOR = "Red Oak AI";
 
@@ -35,6 +36,11 @@ export const postFields = z.object({
     .string()
     .refine((v) => v.startsWith("https://") || v.startsWith("/"), "must be https:// or a /public path")
     .optional(),
+  /** A Stack Snapshot's diagram, for its card on /media. It lives in public/assets/snapshots/. */
+  picture: z
+    .string()
+    .regex(/^\/assets\/snapshots\/[a-z0-9-]+\.svg$/, "must be /assets/snapshots/<name>.svg")
+    .optional(),
   /** Drafts never build. */
   draft: z.boolean().default(false),
 });
@@ -43,6 +49,9 @@ export const postSchema = postFields.superRefine((post, ctx) => {
   if (post.kind === "news" && post.sources.length === 0) {
     ctx.addIssue({ code: "custom", path: ["sources"], message: "news posts need at least one source" });
   }
+  if (post.kind === "snapshot" && !post.picture) {
+    ctx.addIssue({ code: "custom", path: ["picture"], message: "a Stack Snapshot needs its picture" });
+  }
   if (post.updatedDate && post.updatedDate < post.pubDate) {
     ctx.addIssue({ code: "custom", path: ["updatedDate"], message: "updatedDate is before pubDate" });
   }
@@ -50,7 +59,7 @@ export const postSchema = postFields.superRefine((post, ctx) => {
 
 export type PostData = z.output<typeof postSchema>;
 
-/** "AI Tools" → "ai-tools", for /newsletter/tag/<tag>. */
+/** "AI Tools" → "ai-tools", for /media/tag/<tag>. */
 export function tagSlug(tag: string): string {
   return tag
     .toLowerCase()

@@ -4,11 +4,13 @@
 //   Google only trusts lastmod when it's accurate, so if git has no date (shallow clone),
 //   the tag is left out instead of guessed.
 // - No <priority>/<changefreq>: Google ignores both.
-// - Newsletter posts come from the content collection (published only, never drafts), with
-//   <lastmod> = updatedDate or pubDate. Tag and archive pages 2+ are left out (thin lists).
+// - Media posts come from the content collection (published only, never drafts), with
+//   <lastmod> = updatedDate or pubDate, and so does each /media section that has a post.
+//   Tag pages and section pages 2+ are left out (thin lists).
 // - Never listed: /portal (signed-in pages).
 import type { APIRoute } from "astro";
-import { getPublishedPosts, postPath, isoDay } from "@/lib/newsletter/posts";
+import { filledSections, getPublishedPosts, postPath, isoDay } from "@/lib/newsletter/posts";
+import { sectionPath } from "@/lib/newsletter/sections";
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { site } from "@/lib/site";
@@ -18,7 +20,7 @@ const pages = (readdirSync("src/pages", { recursive: true }) as string[])
   .filter((f) => f.endsWith(".astro"))
   .map((f) => "./" + f.split("\\").join("/"));
 const SHARED = ["src/layouts/Base.astro"];
-const EXCLUDE = [/(^|\/)_/, /\[/, /^404$/, /^checkout\//, /^prototype\//, /^portal(\/|$)/, /^newsletter\/(page|tag)\//];
+const EXCLUDE = [/(^|\/)_/, /\[/, /^404$/, /^checkout\//, /^prototype\//, /^portal(\/|$)/];
 
 function route(key: string) {
   const p = key.replace(/^\.\//, "").replace(/\.astro$/, "").replace(/(^|\/)index$/, "");
@@ -35,10 +37,12 @@ function lastmod(file: string): string | undefined {
 }
 
 export const GET: APIRoute = async () => {
-  const posts = (await getPublishedPosts()).map((p) => {
-    const mod = isoDay(p.data.updatedDate ?? p.data.pubDate);
-    return `  <url><loc>${site.canonicalUrl}${postPath(p)}</loc><lastmod>${mod}</lastmod></url>`;
-  });
+  const published = await getPublishedPosts();
+  const entry = (path: string, day: Date) => `  <url><loc>${site.canonicalUrl}${path}</loc><lastmod>${isoDay(day)}</lastmod></url>`;
+  const posts = [
+    ...filledSections(published).map(({ section, posts }) => entry(sectionPath(section), posts[0].data.pubDate)),
+    ...published.map((p) => entry(postPath(p), p.data.updatedDate ?? p.data.pubDate)),
+  ];
   const urls = pages
     .map((key) => ({ path: route(key), file: "src/pages/" + key.replace(/^\.\//, "") }))
     .filter(({ path }) => !EXCLUDE.some((re) => re.test(path)))

@@ -1,0 +1,20 @@
+---
+// /media/<section>/page/2 and on. Page 1 is /media/<section>.
+import type { GetStaticPaths } from "astro";
+import SectionPage from "@/components/media/SectionPage.astro";
+import { filledSections, getPublishedPosts, PAGE_SIZE } from "@/lib/newsletter/posts";
+
+export const getStaticPaths = (async () => {
+  const filled = filledSections(await getPublishedPosts());
+  const sections = filled.map((f) => f.section);
+  return filled.flatMap(({ section, posts }) => {
+    const lastPage = Math.ceil(posts.length / PAGE_SIZE);
+    return Array.from({ length: lastPage - 1 }, (_, i) => i + 2).map((page) => ({
+      params: { section: section.slug, page: String(page) },
+      props: { section, sections, posts: posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), page, lastPage },
+    }));
+  });
+}) satisfies GetStaticPaths;
+---
+
+<SectionPage {...Astro.props} />

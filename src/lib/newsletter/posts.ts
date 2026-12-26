@@ -1,7 +1,8 @@
-// Published newsletter posts, newest first. Drafts are filtered out here and nowhere else,
+// Published posts for /media, newest first. Drafts are filtered out here and nowhere else,
 // so a draft can't reach a page, the RSS feed or the sitemap.
 import { getCollection, type CollectionEntry } from "astro:content";
 import { tagSlug } from "./schema.ts";
+import { SECTIONS, sectionOf, type Section } from "./sections.ts";
 
 export type Post = CollectionEntry<"newsletter">;
 
@@ -13,7 +14,14 @@ export async function getPublishedPosts(): Promise<Post[]> {
 }
 
 export function postPath(post: Post): string {
-  return `/newsletter/${post.id}`;
+  return `/media/${post.id}`;
+}
+
+/** The sections that have at least one post, in menu order. Empty ones stay hidden. */
+export function filledSections(posts: Post[]): { section: Section; posts: Post[] }[] {
+  return SECTIONS.map((section) => ({ section, posts: posts.filter((p) => section.kinds.includes(p.data.kind)) })).filter(
+    ({ posts }) => posts.length > 0,
+  );
 }
 
 /** Every tag in use, with its slug and the posts that carry it (newest first). */
@@ -31,13 +39,14 @@ export function tagIndex(posts: Post[]): Map<string, { label: string; posts: Pos
   return map;
 }
 
-/** Up to `limit` other posts, ranked by shared tags, then by date. */
+/** Up to `limit` other posts with a shared tag or from the same section: most shared tags first, then newest. */
 export function relatedPosts(post: Post, posts: Post[], limit = 3): Post[] {
   const mine = new Set(post.data.tags.map(tagSlug));
+  const section = sectionOf(post.data.kind);
   return posts
     .filter((p) => p.id !== post.id)
     .map((p) => ({ p, shared: p.data.tags.filter((t) => mine.has(tagSlug(t))).length }))
-    .filter(({ shared }) => shared > 0)
+    .filter(({ p, shared }) => shared > 0 || section.kinds.includes(p.data.kind))
     .sort((a, b) => b.shared - a.shared || b.p.data.pubDate.getTime() - a.p.data.pubDate.getTime())
     .slice(0, limit)
     .map(({ p }) => p);

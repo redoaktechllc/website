@@ -1,10 +1,10 @@
 ---
-// /newsletter/tag/<tag>: every published post with that tag, newest first.
+// /media/tag/<tag>: every published post with that tag, newest first.
 import type { GetStaticPaths } from "astro";
 import Base from "@/layouts/Base.astro";
 import Container from "@/components/Container.astro";
 import PageHero from "@/components/PageHero.astro";
-import PostList from "@/components/newsletter/PostList.astro";
+import PostList from "@/components/media/PostList.astro";
 import Signup from "@/components/newsletter/Signup.astro";
 import { getPublishedPosts, tagIndex } from "@/lib/newsletter/posts";
 import { site } from "@/lib/site";
@@ -16,14 +16,14 @@ export const getStaticPaths = (async () => {
 
 const { label, posts } = Astro.props;
 const { tag } = Astro.params;
-const path = `/newsletter/tag/${tag}`;
+const path = `/media/tag/${tag}`;
 const schema = [
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: site.canonicalUrl + "/" },
-      { "@type": "ListItem", position: 2, name: "Newsletter", item: new URL("/newsletter", site.canonicalUrl).href },
+      { "@type": "ListItem", position: 2, name: "Media", item: new URL("/media", site.canonicalUrl).href },
       { "@type": "ListItem", position: 3, name: label, item: new URL(path, site.canonicalUrl).href },
     ],
   },
@@ -31,12 +31,12 @@ const schema = [
 ---
 
 <Base
-  title={`${label}: AI newsletter`}
-  description={`Red Oak newsletter posts about ${label}, newest first.`}
+  title={`${label}: news and guides`}
+  description={`Red Oak posts about ${label}, newest first.`}
   path={path}
   schema={schema}
 >
-  <PageHero backLabel="All issues" backHref="/newsletter" tag="Topic" title={label} />
+  <PageHero backLabel="Media" backHref="/media" tag="Topic" title={label} />
   <section class="py-16 sm:py-20">
     <Container>
       <PostList posts={posts} />

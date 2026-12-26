@@ -57,6 +57,21 @@ describe("posts:check", () => {
     expect(check("Text.\n", fm(), "my-post.mdx").join()).toMatch(/\.md files/);
   });
 
+  it("requires a picture on a Stack Snapshot, kept in the snapshots folder", () => {
+    const snapshot = (picture = "") => fm({ kind: "snapshot", picture });
+    expect(check("Text.\n", snapshot()).join()).toMatch(/needs its picture/);
+    expect(check("Text.\n", snapshot('"https://example.com/a.svg"')).join()).toMatch(/picture/);
+    expect(check("Text.\n", snapshot('"/assets/snapshots/core.svg"'))).toEqual([]);
+  });
+
+  it("accepts a Build Note", () => {
+    expect(check("Text.\n", fm({ kind: "note" }))).toEqual([]);
+  });
+
+  it("refuses a post that would take a section's address", () => {
+    expect(check("Text.\n", fm(), "ai-news.md").join()).toMatch(/page of the site/);
+  });
+
   it("rejects a blockquote over 50 words and allows a short one", () => {
     const long = "> " + Array.from({ length: 51 }, () => "word").join(" ") + "\n";
     expect(check(long).join()).toMatch(/blockquote is 51 words/);

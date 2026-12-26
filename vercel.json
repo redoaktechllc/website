@@ -12,12 +12,22 @@
     },
     {
       "source": "/insights",
-      "destination": "/newsletter",
+      "destination": "/media",
       "permanent": true
     },
     {
       "source": "/insights/:slug*",
-      "destination": "/newsletter",
+      "destination": "/media",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter",
+      "destination": "/media",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter/:path*",
+      "destination": "/media/:path*",
       "permanent": true
     },
     {

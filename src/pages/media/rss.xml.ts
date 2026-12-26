@@ -1,4 +1,4 @@
-// /newsletter/rss.xml: the 50 newest published posts. Drafts never appear (getPublishedPosts).
+// /media/rss.xml: the 50 newest published posts. Drafts never appear (getPublishedPosts).
 import type { APIRoute } from "astro";
 import { getPublishedPosts, postPath } from "@/lib/newsletter/posts";
 import { site } from "@/lib/site";
@@ -8,8 +8,8 @@ const esc = (s: string) =>
 
 export const GET: APIRoute = async () => {
   const posts = (await getPublishedPosts()).slice(0, 50);
-  const feed = new URL("/newsletter/rss.xml", site.canonicalUrl).href;
-  const home = new URL("/newsletter", site.canonicalUrl).href;
+  const feed = new URL("/media/rss.xml", site.canonicalUrl).href;
+  const home = new URL("/media", site.canonicalUrl).href;
   const items = posts.map((p) => {
     const url = new URL(postPath(p), site.canonicalUrl).href;
     return [
@@ -26,10 +26,10 @@ export const GET: APIRoute = async () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Red Oak AI newsletter</title>
+    <title>Red Oak Media</title>
     <link>${home}</link>
     <atom:link href="${feed}" rel="self" type="application/rss+xml" />
-    <description>Useful AI news and practical how-tos from ${esc(site.legalName)}, in plain English.</description>
+    <description>AI news, practical guides and a look inside what we build, from ${esc(site.legalName)}, in plain English.</description>
     <language>en-us</language>
 ${posts[0] ? `    <lastBuildDate>${(posts[0].data.updatedDate ?? posts[0].data.pubDate).toUTCString()}</lastBuildDate>\n` : ""}${items.join("\n")}
   </channel>

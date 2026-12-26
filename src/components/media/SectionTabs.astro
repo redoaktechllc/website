@@ -1,0 +1,37 @@
+---
+// All · AI News · Stack Snapshots · ... Only sections that have a post. Plain links, so each
+// section is a real page that search engines can list. Scrolls sideways on phones.
+import type { Section } from "@/lib/newsletter/sections";
+import { sectionPath } from "@/lib/newsletter/sections";
+
+interface Props {
+  sections: Section[];
+  /** Slug of the section on screen; empty on /media. */
+  current?: string;
+}
+const { sections, current = "" } = Astro.props;
+const items = [{ label: "All", href: "/media", slug: "" }, ...sections.map((s) => ({ label: s.label, href: sectionPath(s), slug: s.slug }))];
+---
+
+{
+  sections.length > 0 && (
+    <nav aria-label="Media sections" class="-mx-5 mt-[34px] overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <ul class="flex w-max gap-x-[21px] border-b border-line sm:gap-x-[34px]">
+        {items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={item.slug === current ? "page" : undefined}
+              class:list={[
+                "-mb-px inline-flex min-h-11 items-center border-b-2 font-semibold whitespace-nowrap transition-colors duration-200",
+                item.slug === current ? "border-brand text-ink" : "border-transparent text-ink-70 hover:text-ink",
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
