@@ -118,7 +118,7 @@ export default function EcosystemMap({ engines, relations, builtWith }: Props) {
       </div>
 
       <div className="mt-[21px] hidden gap-[34px] md:grid xl:grid-cols-[1fr_19rem]">
-        <div className="relative aspect-[960/760] w-full border border-ink/20 bg-paper">
+        <div className="relative aspect-[960/760] w-full on-dark overflow-hidden bg-char">
           {wide ? (
             <Suspense fallback={still}>
               <MapCanvas engines={engines} relations={relations} selected={selected} area={area} onSelect={pick} />

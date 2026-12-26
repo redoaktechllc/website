@@ -13,7 +13,7 @@ await page.evaluate(() => {
   const map = document.querySelector("[data-map-still]").outerHTML;
   // Laid over the page, because the page carries the font styles.
   document.body.insertAdjacentHTML("beforeend", `
-    <div style="position:fixed;inset:0;z-index:99;background:#F7F6F4;overflow:hidden;color:#17161A">
+    <div style="position:fixed;inset:0;z-index:99;background:#161419;overflow:hidden;color:#fff">
         <div style="position:absolute;left:440px;top:18px;width:750px">${map}</div>
       <div style="position:absolute;left:52px;top:52px;font:800 26px 'Archivo Variable'">Red Oak Labs</div>
       <div style="position:absolute;left:48px;bottom:52px;width:390px;font:900 66px/0.98 'Archivo Variable';letter-spacing:-0.03em">More than a website.</div>

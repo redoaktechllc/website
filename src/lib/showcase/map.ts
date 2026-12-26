@@ -8,16 +8,22 @@ export const CORE = { id: "core", radius: 58 } as const;
 
 type Point = { x: number; y: number };
 
-/** Growth rings around Core: a little uneven, like a real tree. rx, ry and a small tilt. */
-export const RINGS = [
-  { rx: 96, ry: 86, tilt: -4 },
-  { rx: 150, ry: 128, tilt: 3 },
-  { rx: 212, ry: 172, tilt: -2 },
-  { rx: 268, ry: 222, tilt: 4 },
-  { rx: 334, ry: 268, tilt: -3 },
-  { rx: 398, ry: 318, tilt: 2 },
-  { rx: 462, ry: 366, tilt: -1 },
-] as const;
+/** Growth rings around Core, uneven like a real trunk. Each ring keeps the bumps of the one inside
+    it and adds a little of its own. Every fourth is a strong year. */
+export const RINGS: { path: string; strong: boolean }[] = Array.from({ length: 17 }, (_, i) => {
+  const size = 80 + i * 24;
+  const points = Array.from({ length: 48 }, (_, k) => {
+    const a = (k / 48) * Math.PI * 2;
+    const bump = 0.03 * Math.sin(3 * a + 0.6) + 0.022 * Math.sin(5 * a + 2.1) + 0.014 * Math.sin(8 * a + i * 0.35);
+    const r = size * (1 + bump);
+    return { x: 480 + Math.cos(a) * r * 1.12, y: 350 + Math.sin(a) * r * 0.92 };
+  });
+  // Smooth closed curve through the midpoints.
+  const mid = (p: Point, q: Point) => `${Math.round((p.x + q.x) * 5) / 10} ${Math.round((p.y + q.y) * 5) / 10}`;
+  const at = (k: number) => points[k % points.length];
+  const path = `M${mid(at(47), at(0))}` + points.map((p, k) => `Q${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10} ${mid(p, at(k + 1))}`).join("") + "Z";
+  return { path, strong: i % 4 === 3 };
+});
 
 /** Where a line leaving `from` toward `to` crosses the edge of the box (or of Core's circle). */
 export function edgePoint(id: string, at: Point, toward: Point, gap = 5): Point {

@@ -1,12 +1,12 @@
 // React Flow canvas for the ecosystem map. Loaded lazily by EcosystemMap, so @xyflow/react and its
 // CSS only reach people who scroll to the map on a tablet or larger.
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { BaseEdge, Controls, Handle, Position, ReactFlow, ReactFlowProvider, ViewportPortal, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { Area, Engine, Relation } from "@/lib/showcase/schema";
 import { STATUS_LABEL } from "@/lib/showcase/labels";
 import { BOX, CORE, MAP, linksOf, relationKey, relationPaths, shortName } from "@/lib/showcase/map";
-import { Rings, strokeOf } from "./MapStill";
+import { Dial, Rings, strokeOf } from "./MapStill";
 import { StatusMark } from "./Status";
 import { cn } from "cn";
 
@@ -28,14 +28,19 @@ const EngineNode = memo(function EngineNode({ data: { engine, selected, look, on
         style={core ? { width: CORE.radius * 2, height: CORE.radius * 2 } : { width: BOX.width, height: BOX.height }}
         className={cn(
           "nodrag flex cursor-pointer flex-col justify-center transition-[opacity,box-shadow,border-color] duration-200 motion-reduce:transition-none",
-          core ? "items-center rounded-full bg-ink text-white" : "items-start border-[1.25px] border-ink bg-white px-[13px] text-left text-ink hover:shadow-[inset_0_0_0_1px_#17161A]",
+          core ? "relative isolate items-center rounded-full text-white" : "items-start border-[1.25px] border-white/45 bg-char-800 px-[13px] text-left text-white hover:border-white",
           engine.status === "planned" && "border-dashed",
-          selected && (core ? "shadow-[0_0_0_4px_#F7F6F4,0_0_0_7px_#D81E2C]" : "border-solid border-brand shadow-[inset_0_0_0_1.5px_#D81E2C]!"),
-          look === "off" && "opacity-30 hover:opacity-100 focus-visible:opacity-100",
+          selected && (core ? "shadow-[0_0_0_4px_#161419,0_0_0_6px_#F2616B]" : "border-solid border-brand-300 shadow-[inset_0_0_0_1px_#F2616B]"),
+          look === "off" && "opacity-50 hover:opacity-100 focus-visible:opacity-100",
         )}
       >
+        {core && (
+          <svg viewBox="-58 -58 116 116" aria-hidden="true" className="absolute inset-0 -z-10 size-full">
+            <Dial />
+          </svg>
+        )}
         <span className={cn("font-heading leading-tight font-extrabold tracking-[-0.01em]", core ? "text-[25px]" : "text-[17px]")}>{shortName(engine)}</span>
-        <span className={cn("mt-[2px] inline-flex items-center gap-[6px] text-[13.5px] leading-tight", core ? "text-white/75" : "text-ink-70")}>
+        <span className={cn("mt-[2px] inline-flex items-center gap-[6px] text-[13.5px] leading-tight", "text-white/72")}>
           <StatusMark status={engine.status} />
           {STATUS_LABEL[engine.status]}
         </span>
@@ -49,11 +54,11 @@ function LinkEdge({ id, data }: EdgeProps<Edge<LinkData>>) {
   if (!data) return null;
   const on = data.look === "on";
   const style = {
-    stroke: on ? "#D81E2C" : "#6F6B74",
+    stroke: on ? "#F2616B" : "#A9A5AE",
     strokeWidth: on ? 2.25 : 1.4,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
-    opacity: data.look === "off" ? 0.16 : 1,
+    opacity: data.look === "off" ? 0.22 : 1,
     fill: "none",
     transition: "opacity 200ms, stroke 200ms",
   };
@@ -138,6 +143,7 @@ function Canvas({ engines, relations, selected, area, onSelect }: Props) {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onInit={fit}
+        style={{ "--xy-attribution-background-color": "transparent" } as CSSProperties}
         minZoom={0.4}
         maxZoom={2}
         translateExtent={[[-60, -60], [MAP.width + 60, MAP.height + 60]]}
