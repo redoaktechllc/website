@@ -85,4 +85,4 @@ const fields = [
     </figure>
   )
 }
-<a href="/newsletter" class={textLink + " mt-[21px] inline-flex min-h-11 items-center gap-[8px]"}>Go to the newsletter<span aria-hidden="true">&rarr;</span></a>
+<a href={snapshots.length > 0 ? "/media/stack-snapshots" : "/media"} class={textLink + " mt-[21px] inline-flex min-h-11 items-center gap-[8px]"}>{snapshots.length > 0 ? "See every snapshot" : "See what we publish"}<span aria-hidden="true">&rarr;</span></a>

@@ -56,16 +56,12 @@ describe("map", () => {
 });
 
 describe("snapshots", () => {
-  const post = (id: string, data = {}, body = "") => ({
-    id, body, data: { title: id, description: "", pubDate: new Date("2027-01-01"), kind: "guide", ...data },
-  });
-
-  it("finds a snapshot by its picture, wherever the post keeps it", () => {
+  it("shows only Stack Snapshot posts, with any extra facts", () => {
     const found = snapshotsFrom(
       [
-        post("core", {}, "![Diagram](https://www.redoakllc.tech/assets/snapshots/core.svg)\n\nText"),
-        post("site", { kind: "snapshot", picture: "/assets/snapshots/site.svg" }),
-        post("plain-guide", {}, "No picture."),
+        { id: "core", data: { kind: "snapshot", picture: "/assets/snapshots/core.svg" } },
+        { id: "site", data: { kind: "snapshot", picture: "/assets/snapshots/site.svg" } },
+        { id: "guide-with-picture", data: { kind: "guide", picture: "/assets/snapshots/other.svg" } },
       ],
       [{ post: "core", number: "002", technologies: [], can: [], cannot: [] }],
     );
