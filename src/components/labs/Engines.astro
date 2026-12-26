@@ -10,6 +10,7 @@ import review from "@/assets/labs/studio-review.png";
 import reviewCrop from "@/assets/labs/studio-review-crop.png";
 import workflow from "@/assets/labs/studio-workflow.png";
 import workflowCrop from "@/assets/labs/studio-workflow-crop.png";
+import ecosystem from "@/assets/labs/red-oak-core-ecosystem.png";
 import pulse from "@/assets/labs/relay-pulse.png";
 import command from "@/assets/labs/relay-command.png";
 
@@ -65,6 +66,13 @@ const path = [
       </div>
       <figcaption class={caption}>A rough idea and the draft our local AI made from it, waiting for a decision. Real software, made-up data.</figcaption>
     </figure>
+    <a href="/labs/system-map" class="group mt-[34px] block bg-char text-white on-dark">
+      <Image src={ecosystem} alt="Dark diagram of Red Oak Core at the center of oak growth rings, connected to Studio, Command, Ledger, Research, Publisher, Academy, Relay and Growth, and resting on knowledge, an AI workforce and private infrastructure." widths={[750, 1200, 1600]} sizes="(min-width: 1120px) 1008px, 92vw" class="w-full" />
+      <span class="flex min-h-[55px] items-center justify-between gap-[13px] border-t border-white/20 px-[21px] py-[13px]">
+        <span class="font-heading text-[1.125rem] font-extrabold underline-offset-4 group-hover:underline">Explore Core full screen</span>
+        <span aria-hidden="true">&rarr;</span>
+      </span>
+    </a>
     <div class="mt-[21px]"><EngineFacts engine={core} /></div>
   </article>
 

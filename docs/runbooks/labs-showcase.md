@@ -33,6 +33,8 @@ the map, text version, engine details, technology index and timeline all follow.
   and what works, add an entry to `snapshots.json`.
 - **A new system:** add it to `engines.json` with an `at` position, then its relations. A test fails if a
   line would run under another box; nudge `bend` on that relation.
+- **The full-screen system map** (`/labs/system-map`): replace `src/assets/labs/red-oak-system-map.html`. It keeps
+  its own statuses, so change them there and in the ecosystem graphic when `engines.json` changes.
 - **The sharing image:** build, serve the site, then run `node scripts/labs/share-image.mjs <address>`.
 
 The build stops with a plain message if a record is missing a field or points at something that

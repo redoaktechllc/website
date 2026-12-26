@@ -1,7 +1,7 @@
 ---
 // "Inside Red Oak": the exhibition on /labs. Order and floor plan: exhibits.ts. Content:
 // src/data/showcase/*.json (public records only; see docs/runbooks/labs-showcase.md).
-// TODO(copy): draft wording, waiting for the owner's approval.
+// Wording approved by the owner 2026-12-25.
 import Container from "@/components/Container.astro";
 import ExhibitHead from "./ExhibitHead.astro";
 import EcosystemMap from "./EcosystemMap.tsx";
@@ -9,6 +9,8 @@ import InfraBlueprint from "./InfraBlueprint.tsx";
 import WorkflowPlayer from "./WorkflowPlayer.tsx";
 import TechIndex from "./TechIndex.tsx";
 import Engines from "./Engines.astro";
+import { Image } from "astro:assets";
+import workflowArt from "@/assets/labs/red-oak-core-workflow.png";
 import AiTeam from "./AiTeam.astro";
 import Snapshots from "./Snapshots.astro";
 import CoreSample from "./CoreSample.astro";
@@ -131,6 +133,12 @@ const summary = "inline-flex min-h-11 cursor-pointer items-center font-medium un
     <ExhibitHead id="workflows" title="Follow the workflow.">
       <p>Pick an example and press Play. This is a demonstration with made-up requests, and nothing here touches our live systems.</p>
     </ExhibitHead>
+    <figure class="mt-[34px] md:mt-[55px]">
+      <div class="overflow-x-auto border border-ink/20" tabindex="0" role="group" aria-label="Workflow overview, scrolls sideways on small screens">
+        <Image src={workflowArt} alt="Four stages. The founder sets the objective. Core and Command find approved knowledge and prepare a plan. Ledger and AI agents do the work and check it. The result is delivered and Publisher writes it up. What was learned feeds the next decision." widths={[1000, 1600]} sizes="(min-width: 1120px) 1008px, 760px" class="w-full min-w-[720px] max-w-none" />
+      </div>
+      <figcaption class="mt-[8px] text-sm text-ink-70">The overall pattern. The four examples below follow it step by step.</figcaption>
+    </figure>
     <div class="mt-[34px] md:mt-[55px]">
       <WorkflowPlayer client:visible workflows={workflows} />
     </div>
