@@ -21,7 +21,7 @@ const d = post.data;
 const section = sectionOf(d.kind);
 const path = postPath(post);
 const url = new URL(path, site.canonicalUrl).href;
-const image = new URL(d.ogImage ?? "/assets/og.png", site.canonicalUrl).href;
+const image = new URL(d.ogImage ?? site.shareImage, site.canonicalUrl).href;
 const minutes = readingMinutes(post.body ?? "");
 
 const article = {
