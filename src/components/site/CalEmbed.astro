@@ -8,13 +8,15 @@ interface Props {
   url: string;
   /** Cal.com namespace: any short name. */
   ns: string;
+  /** Notes the page may prefill, keyed by ?task=. Anything else in the address is ignored. */
+  notes?: Record<string, string>;
 }
-const { url, ns } = Astro.props;
+const { url, ns, notes = {} } = Astro.props;
 // Cal.com wants "user/event", not the full URL.
 const calPath = new URL(url).pathname.replace(/^\/+|\/+$/g, "");
 ---
 
-<div id="cal-inline" data-cal-path={calPath} data-cal-ns={ns} class="min-h-[560px] w-full">
+<div id="cal-inline" data-cal-path={calPath} data-cal-ns={ns} data-cal-notes={JSON.stringify(notes)} class="min-h-[560px] w-full">
   <p id="cal-loading" class="p-[21px] text-ink-70">
     Loading the calendar… If it doesn't appear,{" "}
     <a href={url} target="_blank" rel="noopener" class={textLink}>open it in a new tab</a>.
@@ -44,11 +46,20 @@ const calPath = new URL(url).pathname.replace(/^\/+|\/+$/g, "");
     var el = document.getElementById("cal-inline");
     if (!el) return;
     var ns = el.dataset.calNs;
+    var config = { layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "light" };
+    var query = new URLSearchParams(location.search);
+    var notes = JSON.parse(el.dataset.calNotes || "{}");
+    var task = query.get("task");
+    if (task && Object.prototype.hasOwnProperty.call(notes, task)) config.notes = notes[task];
+    // Which post or page the booking came from.
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+      if (query.get(k)) config[k] = query.get(k);
+    });
     Cal("init", ns, { origin: "https://app.cal.com" });
     Cal.ns[ns]("inline", {
       elementOrSelector: "#cal-inline",
       calLink: el.dataset.calPath,
-      config: { layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "light" },
+      config: config,
     });
     Cal.ns[ns]("ui", {
       theme: "light",
@@ -67,7 +78,11 @@ const calPath = new URL(url).pathname.replace(/^\/+|\/+$/g, "");
     Cal.ns[ns]("on", {
       action: "bookingSuccessfulV2",
       callback: function () {
-        if (typeof window.va === "function") window.va("event", { name: "book_confirmed", data: { path: location.pathname } });
+        if (typeof window.va !== "function") return;
+        window.va("event", { name: "book_confirmed", data: { path: location.pathname } });
+        // Our Vercel plan counts page views but not custom events, so count the booking as one too.
+        var confirmed = location.pathname.replace(/\/$/, "") + "/confirmed";
+        window.va("pageview", { route: confirmed, path: confirmed });
       },
     });
   })();

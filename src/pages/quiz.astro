@@ -1,0 +1,32 @@
+---
+// The free quiz: the step between seeing a post and booking a call. Copy and logic: src/lib/quiz.ts.
+import Base from "@/layouts/Base.astro";
+import Container from "@/components/Container.astro";
+import LevelQuiz from "@/components/islands/LevelQuiz";
+import { h1, lede, textLink } from "@/lib/ui";
+---
+
+<Base
+  title="What's your AI level? A free 60-second quiz"
+  description="Four quick questions. Find out where you stand with AI and get a prompt you can use today. Free, no email needed."
+  path="/quiz"
+>
+  <section class="pt-[34px] pb-[55px] lg:pt-[89px] lg:pb-[144px]">
+    <Container>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-[34px] lg:grid-cols-[1fr_1.25fr] lg:gap-[89px]">
+        <div>
+          <h1 class={h1}>What's your AI level?</h1>
+          <p class={lede + " mt-[13px] max-w-[34rem] text-ink-70 lg:mt-[21px]"}>
+            Four questions, about a minute. You'll get a prompt you can use today. We don't ask for your email.
+          </p>
+        </div>
+        <div data-primary-cta>
+          <LevelQuiz client:load />
+          <noscript>
+            <p class="mt-[21px]">The quiz needs JavaScript. You can still <a href="/book" class={textLink}>book the free call</a>.</p>
+          </noscript>
+        </div>
+      </div>
+    </Container>
+  </section>
+</Base>
