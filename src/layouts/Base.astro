@@ -201,7 +201,12 @@ const ldJson = [org, ...schema];
     </div>
 
     <script>
-      import { track } from "@vercel/analytics";
+      import { pageview, track } from "@vercel/analytics";
+      import { sourcePath } from "@/lib/visit-source";
+
+      // Which post brought them here. Pages with analytics off have no window.va, so nothing is counted there.
+      const from = sourcePath(location.search, document.referrer, location.origin);
+      if (from && "va" in window) pageview({ route: "/from/[source]/[post]", path: from });
 
       // Custom events: any link or button with data-event="<name>" (optional data-offer) is counted on click.
       document.addEventListener("click", (e) => {

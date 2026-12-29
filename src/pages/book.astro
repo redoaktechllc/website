@@ -6,6 +6,8 @@ import Container from "@/components/Container.astro";
 import CalEmbed from "@/components/site/CalEmbed.astro";
 import ContactForm from "@/components/islands/ContactForm";
 import { site } from "@/lib/site";
+import { bookingNotes } from "@/lib/quiz";
+import { offer, usd } from "@/lib/offers";
 import { h1, h3, lede, textLink } from "@/lib/ui";
 
 const expect = [
@@ -14,6 +16,7 @@ const expect = [
   { title: "Hear the right next step", text: "An honest recommendation, even if it's free resources." },
 ];
 
+const session = offer("coaching-session");
 const calPath = !!site.clarityCallLink;
 ---
 
@@ -63,7 +66,7 @@ const calPath = !!site.clarityCallLink;
           {
             calPath ? (
               <div data-primary-cta>
-                <CalEmbed url={site.clarityCallLink} ns="clarity" />
+                <CalEmbed url={site.clarityCallLink} ns="clarity" notes={bookingNotes} />
               </div>
             ) : (
               <ContactForm client:load />
@@ -85,7 +88,10 @@ const calPath = !!site.clarityCallLink;
               ))
             }
           </ol>
-          <p class="mt-[21px] text-sm text-ink-70">On Zoom, Google Meet or the phone. Anywhere in the US.</p>
+          <p class="mt-[21px] max-w-[60ch] text-pretty text-ink-70">
+            The call is free and you don't need a card. If you want to keep going, a one-hour session is {usd(session.full!)}. If not, keep what you learned.
+          </p>
+          <p class="mt-[13px] text-sm text-ink-70">On Zoom, Google Meet or the phone. Anywhere in the US.</p>
         </div>
       </div>
     </Container>

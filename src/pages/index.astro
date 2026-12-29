@@ -22,7 +22,7 @@ import FinalCta from "@/components/site/FinalCta.astro";
 import { copy, coach, homeC, homeFaq, homeSteps, promptParts, pricingValue } from "@/lib/content";
 import MagicBento from "@/components/islands/MagicBento.tsx";
 import { offer, usd } from "@/lib/offers";
-import { h2, h3, display, lede, section, split, cta, outline } from "@/lib/ui";
+import { h2, h3, display, lede, section, split, cta, outline, textLink } from "@/lib/ui";
 
 const session = offer("coaching-session");
 const weekly = offer("weekly-coaching");
@@ -71,6 +71,9 @@ const more = [homeC.more.business, homeC.more.build, homeC.more.labs].map((m) =>
             >
           </div>
           <p class="mt-[13px] text-sm text-ink-70">Free, 20 minutes, no card. Sessions after that are {usd(session.full!)}.</p>
+          <p class="mt-[5px] text-sm text-ink-70">
+            Not ready to talk? <a href="/quiz" class={textLink}>Take the 60-second AI level quiz</a>.
+          </p>
         </div>
 
         <div class="relative">
