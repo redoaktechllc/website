@@ -51,9 +51,12 @@ const calPath = new URL(url).pathname.replace(/^\/+|\/+$/g, "");
     var notes = JSON.parse(el.dataset.calNotes || "{}");
     var task = query.get("task");
     if (task && Object.prototype.hasOwnProperty.call(notes, task)) config.notes = notes[task];
-    // Which post or page the booking came from.
+    // Which post or page the booking came from. Cal.com keeps utm_ tags for itself and doesn't return them with a
+    // booking, so they also go in as metadata, which it does return. Only short plain words, as in visit-source.ts.
     ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+      var word = (query.get(k) || "").toLowerCase();
       if (query.get(k)) config[k] = query.get(k);
+      if (/^[a-z0-9][a-z0-9_-]{0,39}$/.test(word)) config["metadata[" + k + "]"] = word;
     });
     Cal("init", ns, { origin: "https://app.cal.com" });
     Cal.ns[ns]("inline", {
